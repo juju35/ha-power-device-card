@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 - 2026-12-02
+
+### Features
+
+- Auto-off timer (#33): `timer` (a timer entity) draws its countdown as a ring around the power button with *Turns off in …* as the big reading's line; the hourglass on the button opens a popup at the top of the card to start it from presets (`timer_presets`, 15 min / 30 min / 1 h / 2 h by default), add or remove 15 minutes, pause, resume or cancel it; idle, only the hourglass shows. A blueprint (`blueprints/automation/power_device_auto_off.yaml`) turns the device off when the timer ends, and can start the timer when the device is turned on
+
 ## 1.3.5 - 2026-11-27
 
 ### Fixes

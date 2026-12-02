@@ -603,3 +603,52 @@ test("cost: each step priced at the price in force (a tariff that changes during
   await settle();
   assert.equal(card._items.cost, "€0.04");
 });
+
+test("timer: its countdown around the power button, the line, and the popup's services", async () => {
+  const timer = (state, attrs) => st("timer.fryer", state, { duration: "1:00:00", friendly_name: "Fryer timer", ...attrs });
+  const h = makeHass({ history: HISTORY });
+  h.states["timer.fryer"] = timer("active", { finishes_at: new Date(Date.now() + 23 * 60000 - 5000).toISOString(), remaining: "1:00:00" });
+  const card = make("power-device-card", { ...FRYER, timer: "timer.fryer" }, h);
+  await settle();
+  card._render();
+  const tm = card._items.timer;
+  assert.deepEqual([tm.state, tm.total, Math.ceil(tm.left / 60000)], ["active", 3600000, 23]);
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /Turns off in 23 min/);
+  assert.match(html, /class="pwr t-active"/);
+  assert.match(html, /class="tring"/);
+  assert.doesNotMatch(html, /class="tpop"/, "the popup opens on demand");
+  card._tmOpen = true;
+  card._sig = null;
+  card._render();
+  assert.match(card.shadowRoot.innerHTML, /class="tpop"/);
+  assert.match(card.shadowRoot.innerHTML, /data-k="tm-p15" data-m="15">15 min/);
+  // + within the duration changes the timer, past it restarts it; − changes it; a preset starts it, closing the popup.
+  card._tmDo("more");
+  card._items.timer = { ...card._items.timer, left: 50 * 60000 };
+  card._tmDo("more");
+  card._items.timer = tm;
+  card._tmDo("less");
+  card._tmDo("pause");
+  card._tmDo("p", 30);
+  assert.deepEqual(json(h.calls.slice(-5)), [
+    ["timer", "change", { entity_id: "timer.fryer", duration: "00:15:00" }],
+    ["timer", "start", { entity_id: "timer.fryer", duration: "01:05:00" }],
+    ["timer", "change", { entity_id: "timer.fryer", duration: "-00:15:00" }],
+    ["timer", "pause", { entity_id: "timer.fryer" }],
+    ["timer", "start", { entity_id: "timer.fryer", duration: "00:30:00" }],
+  ]);
+  assert.equal(card._tmOpen, false);
+  // Paused: the time left; idle: no ring, the hourglass stays to start it.
+  h.states["timer.fryer"] = timer("paused", { remaining: "0:12:00" });
+  card.hass = { ...h };
+  assert.match(card.shadowRoot.innerHTML, /Timer paused · 12 min left/);
+  h.states["timer.fryer"] = timer("idle", {});
+  card.hass = { ...h };
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="tring"/);
+  assert.match(card.shadowRoot.innerHTML, /class="tmb" data-k="tm-open"/);
+  // Off the page, the popup closes.
+  card._tmOpen = true;
+  card.disconnectedCallback();
+  assert.equal(card._tmOpen, false);
+});

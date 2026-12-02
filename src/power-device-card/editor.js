@@ -18,6 +18,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "image", selector: { text: {} } },
   { name: "switch", selector: { entity: { domain: ["switch", "input_boolean"] } } },
   { name: "energy", selector: { entity: { domain: "sensor", device_class: "energy" } } },
+  { name: "timer", selector: { entity: { domain: "timer" } } },
   { name: "threshold", selector: { number: { min: 0, max: 5000, step: 1, mode: "box", unit_of_measurement: "W" } } },
   { name: "standby", selector: { number: { min: 0, max: 500, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
   // A price typed by hand (a sensor id in `price`, from before `price_entity`, keeps its text field).
@@ -42,7 +43,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   ...rcAdvanced(PD_I18N, lang, "language"),
 ];
 
-export const PD_HELPERS = ["entity", "title", "switch", "energy", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "zoom", "language"];
+export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "zoom", "language"];
 
 export const PowerDeviceCardEditor = rcEditor({
   card: PowerDeviceCard,

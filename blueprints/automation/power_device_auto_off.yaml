@@ -1,0 +1,94 @@
+blueprint:
+  name: Power Device Card — auto-off timer
+  description: >-
+    Turns a device off when its timer ends — the timer the power-device-card counts down around its power button.
+    Optionally starts the timer when the device is turned on, and cancels it when the device is turned off.
+  domain: automation
+  source_url: https://github.com/juju35/ha-power-device-card/blob/main/blueprints/automation/power_device_auto_off.yaml
+  input:
+    timer_entity:
+      name: Timer
+      description: The timer entity (a helper of the Timer kind) set as `timer` in the card.
+      selector:
+        entity:
+          domain: timer
+    target:
+      name: Device
+      description: The switch that turns the device off (usually the smart plug's).
+      selector:
+        entity:
+          domain: [switch, input_boolean, light, fan]
+    auto_start:
+      name: Start the timer when the device is turned on
+      default: false
+      selector:
+        boolean: {}
+    auto_start_duration:
+      name: Duration when started automatically
+      default:
+        hours: 1
+        minutes: 0
+        seconds: 0
+      selector:
+        duration: {}
+    cancel_on_off:
+      name: Cancel the timer when the device is turned off
+      default: true
+      selector:
+        boolean: {}
+
+mode: queued
+
+variables:
+  auto_start: !input auto_start
+  cancel_on_off: !input cancel_on_off
+
+triggers:
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: !input timer_entity
+    id: finished
+  - trigger: state
+    entity_id: !input target
+    from: "off"
+    to: "on"
+    id: turned_on
+  - trigger: state
+    entity_id: !input target
+    from: "on"
+    to: "off"
+    id: turned_off
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: finished
+        sequence:
+          - action: homeassistant.turn_off
+            target:
+              entity_id: !input target
+      - conditions:
+          - condition: trigger
+            id: turned_on
+          - condition: template
+            value_template: "{{ auto_start }}"
+        sequence:
+          - action: timer.start
+            target:
+              entity_id: !input timer_entity
+            data:
+              duration: !input auto_start_duration
+      - conditions:
+          - condition: trigger
+            id: turned_off
+          - condition: template
+            value_template: "{{ cancel_on_off }}"
+          - condition: state
+            entity_id: !input timer_entity
+            state: [active, paused]
+        sequence:
+          - action: timer.cancel
+            target:
+              entity_id: !input timer_entity

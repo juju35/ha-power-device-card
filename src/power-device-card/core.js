@@ -81,3 +81,17 @@ export const pdPlacePill = (head, row, ground) => {
     head.setAttribute("data-dot", "");
   }
 };
+
+// A timer's auto-off: the presets of its popup (minutes) and the step of its − / + buttons.
+export const PD_TIMER_PRESETS = [15, 30, 60, 120];
+export const PD_TIMER_STEP_MIN = 15;
+// A Home Assistant duration ("0:30:00", "1 day, 2:00:00") in ms; null when it is none.
+export const pdHms = (v) => {
+  const m = /^(?:(\d+) days?, )?(\d+):(\d{1,2}):(\d{1,2})/.exec(String(v ?? "").trim());
+  return m ? (((Number(m[1] || 0) * 24 + Number(m[2])) * 60 + Number(m[3])) * 60 + Number(m[4])) * 1000 : null;
+};
+// ms as the "HH:MM:SS" a timer service takes.
+export const pdHmsOut = (ms) => {
+  const s = Math.max(1, Math.round(ms / 1000));
+  return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+};

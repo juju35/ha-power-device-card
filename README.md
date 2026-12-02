@@ -50,6 +50,7 @@ The cards share the look of the other ha-* cards (illustrated header with a stat
 - **Three tiles**: this cycle's energy (or the last cycle's), today's energy (the device's daily energy sensor, else worked out from the power since midnight), today's cost (with `price`, a fixed price — `0.1684` or `"0,1684"` —, or `price_entity`, a price sensor: each of its changes today prices the power used while it was in force, so peak and off-peak hours, Tempo or a spot price are counted right; in Home Assistant's currency), else the curve's peak
 - **Chips**: today's cycles, their average length, how long ago the last one ended
 - **The plug's switch**: a round button turns the appliance on and off (the plug's switch, found on its device, or `switch`; `show_controls: false` removes it)
+- **Auto-off timer** (`timer`, a Home Assistant timer entity): its countdown is drawn as a ring around the power button and the big reading says *Turns off in 23 min* (*Timer paused · 12 min left* when paused). The small hourglass on the button opens a popup at the top of the card: presets to start or restart it (15 min, 30 min, 1 h, 2 h; `timer_presets` sets them), −/+ 15 min, pause, resume, cancel. While the timer is idle, only the hourglass shows. The [blueprint](#auto-off-timer) turns the device off when the timer ends
 - **Illustrated header**: a 90 px banner with the appliance drawn in its room — on a kitchen worktop, in a laundry, on a desk, in a living room, a garage or a server corner — on a ground strip edge to edge; the name, the area and the state on the wall at the left, beside a round badge whose icon (the appliance's) takes the state's colour. Running, the appliance comes alive: steam rises from the air fryer, the kettle and the coffee maker, frost twinkles by a cooling fridge or freezer, coffee drips into the filter coffee maker's jug, the toaster's slots glow, the drum of the washing machine or the dryer turns, the PC's fans spin, the rack's LEDs blink, notes rise from the piano; a halo in the state's colour shows behind it. Screens light up on standby too. By night (with a dark Home Assistant theme; `illustration_theme: day | night` forces it) the room is dark. `illustration: false` brings back the classic header
 - **Fridges and freezers**: their compressor runs in short cycles all day, so they never show as *done* — **cooling** (blue, frost twinkles while it runs) or *compressor off*, and the **duty cycle** over the last 24 hours (the share of the time the compressor ran) as the first tile. With a `temperature` sensor (and `freezer_temperature` for a fridge-freezer), the temperature is the big reading. **Alerts** (red): the door left open (`door`, a door sensor: the door is drawn open, the inside lit), **too warm** (above `max_temp`: 8 °C for a fridge, −12 °C for a freezer by default; −12 °C for a fridge-freezer's freezer), **no power** (the plug switched off, or no compressor cycle for 3 hours), **running non-stop** (the compressor running for 2 hours without a pause — a door ajar, a failing seal; `long_run` in minutes sets it)
 - **Radiators** (electric radiators, oil-filled radiators, towel rails): their thermostat heats in cycles all day, so they never show as *done* — **heating** (orange, the columns glow from the bottom up and heat rises) or **at temperature** (green), and the **duty cycle** over the last 24 hours as the first tile. With a `temperature` sensor the room's temperature is the big reading, to one decimal. **With its thermostat or pilot wire** (`climate`: a `climate` entity, or a pilot wire `select` as in [ha-heating-card](https://github.com/juju35/ha-heating-card)): the room's temperature and its target (*18.4 °C → 19°*), the order as a chip (*Comfort*, *Eco*, *Frost protection*, *Off*) and the radiator's glow in its colour (orange comfort, green eco, blue frost protection). **Alerts** (red): **window open** while it heats (`window`, a window sensor), **too cold** (below `min_temp`)
@@ -179,6 +180,12 @@ kind: radiator
 climate: select.office_radiator_pilot_wire
 window: binary_sensor.office_window
 
+# A TV on a plug, with an auto-off timer (see "Auto-off timer" below)
+type: custom:power-device-card
+entity: switch.living_room_tv
+timer: timer.tv_auto_off
+timer_presets: [30, 60, 90]
+
 # On a phone dashboard
 type: custom:power-device-mini-card
 entity: sensor.kettle_power
@@ -194,6 +201,8 @@ entity: sensor.kettle_power
 | `model` | string | `auto` | Both: a fridge's, a freezer's, a coffee maker's, a radiator's or an outbuilding's look — `single`, `combi`, `american`, `multi_door`; `drawers`, `chest`; `espresso`, `filter`; `column`, `oil`, `towel`; `shed`, `workshop`, `studio`, `pool_house`; `auto` finds it from the name |
 | `image` | string | | Your own picture of the appliance (`/local/…`), in place of the illustration |
 | `switch` | string | the plug's | The switch that turns the appliance on and off |
+| `timer` | entity | | Both: a `timer` entity — its countdown around the power button, set from the card (see [Auto-off timer](#auto-off-timer)) |
+| `timer_presets` | list | `[15, 30, 60, 120]` | YAML: the timer popup's presets, in minutes (up to 6) |
 | `energy` | string | the device's | An energy sensor; a daily one (*today*, *jour*, *heute*…) gives today's energy, else it is worked out from the power |
 | `threshold` | number | `10` | Watts at or above which the appliance runs |
 | `standby` | number | `1` | Watts at or above which it is on standby (below `threshold`) |
@@ -220,6 +229,31 @@ entity: sensor.kettle_power
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
 
+### Auto-off timer
+
+The card counts the timer down and drives it (`timer.start`, `timer.change`, `timer.pause`, `timer.cancel`); turning the device off when it ends is done by Home Assistant, so that it happens even with no dashboard open:
+
+1. Create a timer: **Settings → Devices & services → Helpers → Create helper → Timer** (e.g. `timer.tv_auto_off`, *Restore* on so a restart does not lose it).
+2. Import the blueprint and create an automation from it — the timer, the switch to turn off, and optionally: start the timer when the device is turned on (with its duration), cancel it when the device is turned off.
+
+   [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjuju35%2Fha-power-device-card%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpower_device_auto_off.yaml)
+
+3. Set `timer: timer.tv_auto_off` on the card (or pick it in the visual editor).
+
+Without the blueprint, the same automation in YAML:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.tv_auto_off
+actions:
+  - action: homeassistant.turn_off
+    target:
+      entity_id: switch.living_room_tv
+```
+
 ## Screenshots
 
 | Running (air fryer) | Done (washing machine) | Running (PC) |
@@ -236,6 +270,11 @@ entity: sensor.kettle_power
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-pc-night.png" alt="By night" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-compact.png" alt="Without the curve" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-pc-night-dark.png" alt="By night, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-compact-dark.png" alt="Without the curve, dark" width="400"> |
+
+| Auto-off timer | Timer popup |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-timer.png" alt="Auto-off timer" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-timer-popup.png" alt="Timer popup" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-timer-dark.png" alt="Auto-off timer, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-timer-popup-dark.png" alt="Timer popup, dark" width="400"> |
 
 | Fridge, cooling | Fridge-freezer, compressor off | American fridge | French door, door open |
 |---|---|---|---|
