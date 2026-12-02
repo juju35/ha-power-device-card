@@ -32,10 +32,11 @@ const scenes = [
   "outbuilding-door",
   "outbuilding-frost",
 ].flatMap((scene) => still(scene, { scene }));
+// The auto-off timer (pd-timer) and its popup open (pd-timer-popup) close the list.
 await shoot({
   prefix: "pd",
   tag: "power-device-card",
-  shots: [...scenes, ...still("pc-night", { scene: "pc", config: { illustration_theme: "night" } }), ...still("compact", { scene: "airfryer", config: { show_graph: false } })],
+  shots: [...scenes, ...still("pc-night", { scene: "pc", config: { illustration_theme: "night" } }), ...still("compact", { scene: "airfryer", config: { show_graph: false } }), ...still("timer", { scene: "pc-timer" }), ...still("timer-popup", { scene: "pc-timer", open: ".tmb" })],
   setup,
   ws: wsFor,
 });

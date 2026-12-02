@@ -57,6 +57,17 @@ const SCENES = {
     config: { threshold: 30, standby: 2 },
     history: [[-1440, 3.2], [-900, 3.1], [-560, 120], [-470, 3.2], [-200, 150], [-150, 240], [-90, 172], [-30, 205], [-2, 186]],
   },
+  // The same PC with an hour's auto-off timer, 23 minutes left.
+  "pc-timer": {
+    name: "Gaming PC",
+    area: "Office",
+    model: "Tapo P110",
+    watts: 186,
+    today: 0.94,
+    config: { threshold: 30, standby: 2, timer: "timer.pc_off" },
+    extra: [["timer.pc_off", "active", { friendly_name: "PC auto-off", duration: "1:00:00", remaining: "1:00:00", finishes_at: new Date(FIXED_NOW + 23 * 60000).toISOString() }, 37]],
+    history: [[-1440, 3.2], [-900, 3.1], [-560, 120], [-470, 3.2], [-200, 150], [-150, 240], [-90, 172], [-30, 205], [-2, 186]],
+  },
   // A kettle, boiled twice today, off now.
   kettle: {
     name: "Kettle",

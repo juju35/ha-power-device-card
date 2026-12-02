@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_SILENT_MS, PD_WEEK_MS, pdPlacePill } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -221,7 +221,31 @@ export class PowerDeviceCard extends RcCard {
       week: before != null && energy != null ? before + energy : null,
       switchId: sst && !rcUnavailable(sst) ? e.switch : null,
       switchOn: sst?.state === "on",
+      timer: this._timer(),
     };
+  }
+
+  // The `timer` entity's countdown: its state (active, paused, idle), the time left and its whole duration (ms).
+  _timer() {
+    const id = this._config.timer;
+    const st = id ? this._hass.states[id] : null;
+    if (!st || rcUnavailable(st) || !["active", "paused", "idle"].includes(st.state)) return null;
+    let left = null;
+    if (st.state === "active") {
+      const end = Date.parse(st.attributes.finishes_at);
+      left = Number.isFinite(end) ? Math.max(0, end - Date.now()) : pdHms(st.attributes.remaining);
+    } else if (st.state === "paused") left = pdHms(st.attributes.remaining);
+    return { id, state: st.state, left, total: pdHms(st.attributes.duration) };
+  }
+
+  // The time left, to the minute above ("Turns itself off in 1 min" until the end, not a frozen "42 s").
+  _tmLeft(tm) {
+    return pdDur(Math.max(60000, Math.ceil((tm.left || 0) / 60000) * 60000));
+  }
+
+  // The timer's line: counting down, or paused.
+  _tmLine(tm) {
+    return this._t(tm.state === "paused" ? "tm_paused" : "tm_off_in", { d: this._tmLeft(tm) });
   }
 
   // What a fridge, a freezer or a filter coffee maker adds: its compressor cooling or resting, its temperatures and
@@ -369,6 +393,8 @@ export class PowerDeviceCard extends RcCard {
   // The line under the big reading: how long it has run, how long ago it finished, or the state.
   _line(m) {
     const now = Date.now();
+    // A running timer says when the appliance turns off (an alert still comes first).
+    if (m.timer && m.timer.state !== "idle" && m.timer.left != null && m.state !== "alert") return this._tmLine(m.timer);
     if (m.state === "alert" && m.building) {
       if (m.alert === "door") return m.doorSince ? this._t("door_for", { d: pdDur(now - m.doorSince) }) : this._t("al_door");
       if (m.alert === "window") return m.windowSince ? this._t("window_for", { d: pdDur(now - m.windowSince) }) : this._t("al_window");
@@ -471,9 +497,16 @@ export class PowerDeviceCard extends RcCard {
       this._fitFrame = requestAnimationFrame(() => this._fitPill());
     });
     this._resize.observe(this);
+    // The timer's popup closes on a click anywhere else (a dialog opened from it aside).
+    this._tmOutside ??= (ev) => {
+      if (!this._tmOpen || rcInDialog(ev)) return;
+      if (ev.composedPath().some((n) => n.classList?.contains?.("tpop") || n.dataset?.k === "tm-open")) return;
+      this._tmClose();
+    };
+    window.addEventListener("click", this._tmOutside, true);
     // The durations ("Running for 18 min") move on by the minute.
     this._tick ??= setInterval(() => {
-      if (["running", "done", "cooling", "heating", "holding", "alert"].includes(this._items?.state) || this._items?.cold || this._items?.building) {
+      if (["running", "done", "cooling", "heating", "holding", "alert"].includes(this._items?.state) || this._items?.cold || this._items?.building || this._items?.timer?.state === "active") {
         this._sig = null;
         this._render();
       }
@@ -490,6 +523,80 @@ export class PowerDeviceCard extends RcCard {
     this.style.minHeight = "";
     clearInterval(this._tick);
     this._tick = undefined;
+    // Off the page (another view, a conditional card hidden): the popup closes, doing nothing.
+    if (this._tmOutside) window.removeEventListener("click", this._tmOutside, true);
+    this._tmOpen = false;
+  }
+
+  _tmClose() {
+    if (!this._tmOpen) return;
+    this._tmOpen = false;
+    this._sig = null;
+    this._render();
+  }
+
+  // The ring of the countdown around the power button: the share of the duration left.
+  _tmRing(tm) {
+    if (tm.state === "idle" || tm.left == null) return "";
+    const c = 2 * Math.PI * 28;
+    const share = tm.total ? Math.min(1, Math.max(0, tm.left / tm.total)) : 1;
+    return `<svg class="tring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" class="tbg"/><circle cx="30" cy="30" r="28" class="tfg" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c * (1 - share)).toFixed(2)}" transform="rotate(-90 30 30)"/></svg>`;
+  }
+
+  // The power button in the timer's ring, with the hourglass that opens the popup; the hourglass alone, ringed, with
+  // no switch to show.
+  _tmButton(m, power) {
+    const tm = m.timer;
+    const title = rcEsc(this._t("tm_title"));
+    const open = `data-k="tm-open" aria-haspopup="dialog" aria-expanded="${!!this._tmOpen}" aria-label="${title}" title="${title}"`;
+    const inner = power || `<button class="pw tmonly${tm.state !== "idle" ? " on" : ""}" ${open}>${pdIcon(PD_SVG.hourglass)}</button>`;
+    const badge = power ? `<button class="tmb" ${open}>${pdIcon(PD_SVG.hourglass)}</button>` : "";
+    return `<div class="pwr t-${tm.state}">${this._tmRing(tm)}${inner}${badge}</div>`;
+  }
+
+  // The timer's popup, at the top of the card: the time left, the presets to start (or restart) it, and − / + / pause /
+  // resume / cancel while it runs.
+  _tmPopup(m) {
+    const tm = m.timer;
+    if (!this._tmOpen || !tm) return "";
+    const c = this._config;
+    const list = (Array.isArray(c.timer_presets) && c.timer_presets.length ? c.timer_presets : PD_TIMER_PRESETS).map(Number).filter((n) => n > 0).slice(0, 6);
+    const step = PD_TIMER_STEP_MIN * 60000;
+    const btn = (k, icon, label) => `<button class="tc" data-k="tm-${k}" aria-label="${rcEsc(label)}" title="${rcEsc(label)}">${pdIcon(PD_SVG[icon])}</button>`;
+    const stepText = pdDur(step);
+    const ctl = [];
+    if (tm.state === "active") {
+      if (tm.left > step + 60000) ctl.push(btn("less", "minus", this._t("tm_less", { d: stepText })));
+      ctl.push(btn("more", "plus", this._t("tm_more", { d: stepText })), btn("pause", "pause", this._t("tm_pause")));
+    } else if (tm.state === "paused") ctl.push(btn("resume", "play", this._t("tm_resume")));
+    if (tm.state !== "idle") ctl.push(btn("cancel", "close", this._t("tm_cancel")));
+    const head = tm.state === "idle" || tm.left == null ? this._t("tm_idle") : this._tmLine(tm);
+    return `
+      <div class="tpop" role="dialog" aria-label="${rcEsc(this._t("tm_title"))}">
+        <div class="tph">${pdIcon(PD_SVG.hourglass)}<span>${rcEsc(head)}</span><button class="tc tx" data-k="tm-close" aria-label="${rcEsc(this._t("tm_close"))}" title="${rcEsc(this._t("tm_close"))}">${pdIcon(PD_SVG.close)}</button></div>
+        <div class="tps">${list.map((n) => `<button class="tp" data-k="tm-p${n}" data-m="${n}">${rcEsc(n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${String(n % 60).padStart(2, "0")}` : ""}`)}</button>`).join("")}</div>
+        ${ctl.length ? `<div class="tcs">${ctl.join("")}</div>` : ""}
+      </div>`;
+  }
+
+  // A popup button: timer.start with a preset, timer.change by a step (timer.start past the duration, which
+  // timer.change refuses), pause, resume, cancel.
+  _tmDo(k, minutes) {
+    const tm = this._items?.timer;
+    if (!tm) return;
+    const call = (service, data = {}) => rcCall(this._hass, "timer", service, { entity_id: tm.id, ...data });
+    const step = PD_TIMER_STEP_MIN * 60000;
+    if (k === "p") call("start", { duration: pdHmsOut(minutes * 60000) });
+    else if (k === "less" && tm.left > step) call("change", { duration: `-${pdHmsOut(step)}` });
+    else if (k === "more") {
+      if (tm.total && tm.left + step <= tm.total) call("change", { duration: pdHmsOut(step) });
+      else call("start", { duration: pdHmsOut(tm.left + step) });
+    } else if (k === "pause") call("pause");
+    else if (k === "resume") call("start");
+    else if (k === "cancel") call("cancel");
+    if (k === "p" || k === "cancel" || k === "close") this._tmOpen = false;
+    this._sig = null;
+    this._render();
   }
 
   // The 24-hour curve: the power as steps (a plug reports on change), its area, the running threshold dashed.
@@ -570,7 +677,8 @@ export class PowerDeviceCard extends RcCard {
     const tiles = this._tileList(m);
     const minute = Math.floor(Date.now() / 60000);
     const graph = this._graph(m);
-    const parts = [m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, m.switchId, m.switchOn, banner, night, this._dark(), minute];
+    const tm = m.timer;
+    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, m.switchId, m.switchOn, banner, night, this._dark(), minute];
     if (!this._changed(parts)) return;
     this._holdHeight();
     const pill = m.none ? "" : this._label(m);
@@ -596,12 +704,13 @@ export class PowerDeviceCard extends RcCard {
       m.switchId && c.show_controls !== false
         ? `<button class="pw${m.switchOn ? " on" : ""}" data-k="power" aria-pressed="${m.switchOn}" aria-label="${rcEsc(this._t(m.switchOn ? "turn_off" : "turn_on"))}" title="${rcEsc(this._t(m.switchOn ? "turn_off" : "turn_on"))}">${pdIcon(PD_SVG.power)}</button>`
         : "";
+    const control = m.timer && c.show_controls !== false ? this._tmButton(m, power) : power;
     const readout = `
       <div class="rd">
         <button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(this._line(m))}</span></button>
-        ${power}
+        ${control}
       </div>`;
-    this._paint(m.state, head + readout + graph, tiles.map((t) => this._tile(t)).join(""));
+    this._paint(m.state, head + readout + graph + this._tmPopup(m), tiles.map((t) => this._tile(t)).join(""));
     this._fitPill();
   }
 
@@ -620,6 +729,17 @@ export class PowerDeviceCard extends RcCard {
       ev.stopPropagation();
       rcCall(this._hass, m.switchId.split(".")[0], m.switchOn ? "turn_off" : "turn_on", { entity_id: m.switchId });
     }, this._on);
+    for (const el of root.querySelectorAll('[data-k^="tm-"]')) {
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const k = el.dataset.k.slice(3);
+        if (k === "open") {
+          this._tmOpen = !this._tmOpen;
+          this._sig = null;
+          this._render();
+        } else this._tmDo(k.startsWith("p") && el.dataset.m ? "p" : k, Number(el.dataset.m));
+      }, this._on);
+    }
   }
 
   static styles = `
@@ -651,6 +771,35 @@ export class PowerDeviceCard extends RcCard {
     .pw:hover { background: color-mix(in srgb, var(--c) 26%, transparent); }
     .pw:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .pw svg { width: 24px; height: 24px; }
+    /* The timer: its ring around the power button, the hourglass badge that opens its popup at the top of the card. */
+    .pwr { position: relative; flex: none; width: 60px; height: 60px; display: grid; place-items: center; }
+    .tring { position: absolute; inset: 0; width: 60px; height: 60px; pointer-events: none; }
+    .tring circle { fill: none; stroke-width: 3; }
+    .tring .tbg { stroke: var(--divider-color, rgba(127,127,127,.25)); }
+    .tring .tfg { stroke: var(--c); stroke-linecap: round; }
+    .t-paused .tring .tfg { stroke-dasharray: none; stroke: var(--secondary-text-color); opacity: .6; }
+    .tmb { all: unset; box-sizing: border-box; position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+           display: grid; place-items: center; color: var(--secondary-text-color); background: var(--card-background-color, var(--ha-card-background, #fff));
+           border: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
+    .t-active .tmb, .t-paused .tmb { color: color-mix(in srgb, var(--c) 75%, var(--primary-text-color, #212121)); }
+    .tmb svg { width: 13px; height: 13px; }
+    .tmb:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+    ha-card { position: relative; }
+    .tpop { position: absolute; z-index: 3; top: 8px; left: 8px; right: 8px; box-sizing: border-box; padding: 10px 12px; border-radius: 12px;
+            display: flex; flex-direction: column; gap: 10px; background: var(--card-background-color, var(--ha-card-background, #fff));
+            border: 1px solid var(--divider-color, rgba(127,127,127,.25)); box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+    .tph { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
+    .tph > svg { width: 18px; height: 18px; flex: none; color: var(--c); }
+    .tph span { flex: 1; min-width: 0; }
+    .tps, .tcs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tp, .tc { all: unset; box-sizing: border-box; cursor: pointer; display: inline-grid; place-items: center; color: var(--primary-text-color);
+               background: var(--secondary-background-color, rgba(127,127,127,.1)); }
+    .tp { padding: 6px 12px; border-radius: 16px; font-size: 13px; }
+    .tc { width: 36px; height: 36px; border-radius: 50%; }
+    .tc.tx { width: 30px; height: 30px; background: none; color: var(--secondary-text-color); }
+    .tc svg { width: 18px; height: 18px; }
+    .tp:hover, .tc:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
+    .tp:focus-visible, .tc:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     /* The 24-hour curve. */
     .gr { margin-top: 12px; }
     .gh { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--secondary-text-color); }
