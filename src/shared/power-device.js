@@ -190,7 +190,10 @@ export const pdDevices = (hass) => {
 // switch); `overrides` (`switch`, `energy`) win.
 export const pdFind = (hass, entity, overrides = {}) => {
   const device = entity && pdDeviceOf(hass, entity);
-  const ids = (device && pdDeviceEntities(hass)[device]) || [];
+  // An outlet of a multi-outlet plug is its own child device since Home Assistant 2026.12 (Matter, ZHA, HomeKit,
+  // UniFi): its own entities first, then those of the plug it belongs to (a power or energy sensor of the whole plug).
+  const parent = device && hass.devices?.[device]?.via_device_id;
+  const ids = [...((device && pdDeviceEntities(hass)[device]) || []), ...((parent && pdDeviceEntities(hass)[parent]) || [])];
   const plain = (id) => hass.states[id] && !hass.entities?.[id]?.entity_category;
   const isSwitch = (id) => /^(switch|input_boolean)\./.test(id);
   const power = entity && pdIsPower(hass, entity) ? entity : ids.find((id) => pdIsPower(hass, id) && plain(id)) || ids.find((id) => pdIsPower(hass, id));

@@ -53,6 +53,19 @@ test("discovery: the power sensors of smart plugs first; the switch and the dail
   assert.deepEqual(json(cards["power-device-card"].getStubConfig(h)), FRYER);
 });
 
+test("an outlet split into a child device (Home Assistant 2026.12) finds the power of the plug it belongs to", () => {
+  const h = makeHass();
+  h.devices = { ...h.devices, outlet1: { area_id: null, name: "Air fryer Outlet 1", via_device_id: "fryer" } };
+  h.entities = { ...h.entities, "switch.fryer_outlet_1": { device_id: "outlet1", platform: "matter" } };
+  h.states = { ...h.states, "switch.fryer_outlet_1": st("switch.fryer_outlet_1", "on", { friendly_name: "Outlet 1" }) };
+  const r = pd.pdFind(h, "switch.fryer_outlet_1");
+  assert.deepEqual([r.switch, r.power, r.energy], ["switch.fryer_outlet_1", "sensor.fryer_power", "sensor.fryer_energy_today"]);
+  // Its own power sensor wins over the plug's
+  h.entities = { ...h.entities, "sensor.outlet_1_power": { device_id: "outlet1", platform: "matter" } };
+  h.states = { ...h.states, "sensor.outlet_1_power": st("sensor.outlet_1_power", "12", { device_class: "power", unit_of_measurement: "W" }) };
+  assert.equal(pd.pdFind(h, "switch.fryer_outlet_1").power, "sensor.outlet_1_power");
+});
+
 test("kinds from the name, in several languages; a dishwasher is not a washer", () => {
   const cases = {
     "Air fryer": "airfryer",
