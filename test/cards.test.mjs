@@ -55,7 +55,7 @@ test("discovery: the power sensors of smart plugs first; the switch and the dail
 
 test("an outlet split into a child device (Home Assistant 2026.12) finds the power of the plug it belongs to", () => {
   const h = makeHass();
-  h.devices = { ...h.devices, outlet1: { area_id: null, name: "Air fryer Outlet 1", via_device_id: "fryer" } };
+  h.devices = { ...h.devices, outlet1: { area_id: null, name: "Air fryer Outlet 1", parent_device_id: "fryer" } };
   h.entities = { ...h.entities, "switch.fryer_outlet_1": { device_id: "outlet1", platform: "matter" } };
   h.states = { ...h.states, "switch.fryer_outlet_1": st("switch.fryer_outlet_1", "on", { friendly_name: "Outlet 1" }) };
   const r = pd.pdFind(h, "switch.fryer_outlet_1");
