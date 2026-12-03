@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 - 2026-12-03
+
+### Features
+
+- Christmas tree (`kind: tree`, found from the name: *Christmas tree*, *Sapin de Noël*…): drawn in the living room with presents at its feet, its bulbs twinkling while it is lit. It is *lit* or *off*, with no cycles, lit from 3 W by default (`threshold` still wins). The tiles show how long it stayed lit today, today's energy and today's cost. Under the curve, the season's calendar (`season`, `12-01/01-06` by default) shows each day more orange the longer the tree stayed lit (the recorder's hourly statistics of its power sensor), today ringed, with the season's energy and cost above it
+
 ## 1.4.0 - 2026-12-02
 
 ### Features

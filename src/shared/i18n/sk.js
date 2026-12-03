@@ -211,5 +211,10 @@ export default {
     tm_close: "Zavrieť",
     tm_more: "Pridať {d}",
     tm_less: "Ubrať {d}",
+    k_tree: "Vianočný stromček",
+    st_lit: "Svieti",
+    lit_for: "Svieti {d}",
+    t_lit_today: "Dnes svietil",
+    t_season: "Sezóna",
   },
 };

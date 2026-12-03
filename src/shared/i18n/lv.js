@@ -210,5 +210,10 @@ export default {
     tm_close: "Aizvērt",
     tm_more: "Pievienot {d}",
     tm_less: "Atņemt {d}",
+    k_tree: "Ziemassvētku eglīte",
+    st_lit: "Deg",
+    lit_for: "Deg {d}",
+    t_lit_today: "Šodien dega",
+    t_season: "Sezona",
   },
 };

@@ -82,16 +82,17 @@ export const pair = (file, extra = {}) => [
 // The screenshots' clock: fixed (Tuesday afternoon, Paris time), so that "today", the cycles and the 24-hour curve are
 // the same on every run and machine.
 export const FIXED_NOW = Date.parse("2026-11-17T14:30:00+01:00");
-const fixClock = (page) => page.clock.setFixedTime(FIXED_NOW);
+// A shot's own `now` wins (a Christmas tree in December).
+const fixClock = (page, now) => page.clock.setFixedTime(now ?? FIXED_NOW);
 
 export const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 
 // A page ready to host a card: theme variables, the <ha-*> stand-ins and the card bundle loaded.
 // A new page per shot: the card's script declares top-level names, which cannot be evaluated twice in one page.
 // `ws`: a recorder mock, as script source defining window.__ws (the card's hass.callWS).
-export const openPage = async (browser, { theme, width, icons = {}, label = "", ws = "" }) => {
+export const openPage = async (browser, { theme, width, icons = {}, label = "", ws = "", now }) => {
   const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 2000 }, timezoneId: "Europe/Paris" });
-  await fixClock(page);
+  await fixClock(page, now);
   page.on("pageerror", (err) => console.error(`pageerror${label ? ` (${label})` : ""}: ${err.message}`));
   await page.setContent(pageHtml(theme, width));
   await page.addScriptTag({ content: haElements(icons) + ws });
@@ -178,8 +179,8 @@ export const shoot = async ({ prefix, tag, shots, setup, icons = [], ws = "" }) 
   for (const s of shots) {
     const lang = "en";
     const width = widthFor(tag, s);
-    const { hass, config, open } = setup(s, lang);
-    const page = await openPage(browser, { theme: s.theme, width, icons: iconMap, label: `${prefix}-${s.file}`, ws: typeof ws === "function" ? ws(s) : ws });
+    const { hass, config, open, now } = setup(s, lang);
+    const page = await openPage(browser, { theme: s.theme, width, icons: iconMap, label: `${prefix}-${s.file}`, ws: typeof ws === "function" ? ws(s) : ws, now });
     await mountCard(page, { tag, hass, config, dark: s.theme === "dark", open });
     await page.waitForTimeout(400);
     const out = `screenshots/${prefix}-${s.file}.png`;

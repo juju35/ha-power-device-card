@@ -211,5 +211,10 @@ export default {
     tm_close: "Închide",
     tm_more: "Adaugă {d}",
     tm_less: "Scade {d}",
+    k_tree: "Brad de Crăciun",
+    st_lit: "Aprins",
+    lit_for: "Aprins de {d}",
+    t_lit_today: "Aprins azi",
+    t_season: "Sezon",
   },
 };

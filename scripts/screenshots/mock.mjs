@@ -308,6 +308,19 @@ const SCENES = {
     stats: [10, 12, 8, 11, 9, 10],
     history: [[-1440, 0], [-400, 600], [-380, 0]],
   },
+  // A Christmas tree on a smart plug, on a December evening: lit this morning and since 17:30, its season so far drawn
+  // from the recorder's hourly statistics (each past evening's hours lit, `season`).
+  tree: {
+    name: "Christmas tree",
+    area: "Living room",
+    model: "Tapo P110",
+    now: "2026-12-12T19:10:00+01:00",
+    watts: 48,
+    today: 0.14,
+    config: { price: 0.2516 },
+    season: { first: "2026-12-01", watts: 48, evenings: [[17, 22], [17, 23], [17.5, 22.5], [18, 21], [17, 23.5], [16.5, 23], [17, 22], null, [17.5, 22], [17, 22.5], [17, 23.5]] },
+    history: [[-1440, 48], [-1180, 0], [-730, 48], [-655, 0], [-100, 48]],
+  },
   offline: {
     name: "Garage plug",
     area: "Garage",
@@ -345,7 +358,23 @@ export const setup = (s) => {
     },
     config: { entity: `sensor.${id}_power`, ...v.config, ...s.config },
     open: s.open,
+    now: v.now ? Date.parse(v.now) : undefined,
   };
+};
+
+// A season's hourly mean statistics (W), as the recorder returns them: each evening lit from its first hour to its last
+// (fractions of an hour give a partial mean), at Paris time.
+const seasonRows = (season) => {
+  const rows = [];
+  if (!season) return rows;
+  season.evenings.forEach((ev, i) => {
+    const date = new Date(Date.parse(`${season.first}T12:00:00Z`) + i * 86400000).toISOString().slice(0, 10);
+    for (let h = 0; h < 24; h++) {
+      const lit = ev ? Math.max(0, Math.min(h + 1, ev[1]) - Math.max(h, ev[0])) : 0;
+      rows.push({ start: Date.parse(`${date}T${String(h).padStart(2, "0")}:00:00+01:00`), mean: Math.round(lit * season.watts * 10) / 10 });
+    }
+  });
+  return rows;
 };
 
 // The recorder's answer for the shot's scene (minimal response), relative to the page's (fixed) clock.
@@ -353,6 +382,8 @@ export const wsFor = (s) => `window.__ws = async (msg) => {
   const now = Date.now();
   const rows = ${JSON.stringify(SCENES[s.scene].history)}.map(([m, w]) => ({ s: String(w), lu: (now + m * 60000) / 1000 }));
   const stats = ${JSON.stringify(SCENES[s.scene].stats || [])}.map((mean) => ({ mean }));
+  const hourly = ${JSON.stringify(seasonRows(SCENES[s.scene].season))};
+  if (msg.type === "recorder/statistics_during_period" && msg.period === "hour") return hourly.length ? { [msg.statistic_ids[0]]: hourly } : {};
   if (msg.type === "recorder/statistics_during_period") return stats.length ? { [msg.statistic_ids.at(-1)]: stats } : {};
   return msg.type === "history/history_during_period" ? { [msg.entity_ids[0]]: rows } : {};
 };`;

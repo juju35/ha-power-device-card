@@ -212,5 +212,10 @@ export default {
     tm_close: "Zatvori",
     tm_more: "Dodaj {d}",
     tm_less: "Oduzmi {d}",
+    k_tree: "Novogodišnja jelka",
+    st_lit: "Upaljena",
+    lit_for: "Upaljena {d}",
+    t_lit_today: "Upaljena danas",
+    t_season: "Sezona",
   },
 };

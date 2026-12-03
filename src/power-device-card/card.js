@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -13,8 +13,14 @@ export class PowerDeviceCard extends RcCard {
     return entity ? { entity } : {};
   }
 
+  // Whether `threshold` was set: a Christmas tree's default is lower than the other kinds' (PD_TREE_W).
+  setConfig(config) {
+    this._ownThreshold = config?.threshold !== undefined && config?.threshold !== null && config?.threshold !== "";
+    super.setConfig(config);
+  }
+
   getCardSize() {
-    return this._config?.show_graph === false ? 4 : 6;
+    return (this._config?.show_graph === false ? 4 : 6) + (this._items?.season ? 2 : 0);
   }
 
   _cols() {
@@ -132,6 +138,31 @@ export class PowerDeviceCard extends RcCard {
     return this._weekStats.kwh;
   }
 
+  // The hours lit and the energy of each day of a tree's season before today, from the recorder's hourly statistics of
+  // its power sensor (pdSeasonDays). Fetched again every PD_SEASON_MS; null until it is there or with no statistics.
+  _seasonStats(id, season, midnight, threshold) {
+    const h = this._hass;
+    if (typeof h.callWS !== "function" || !id || midnight <= season.from) return midnight <= season.from ? new Map() : null;
+    const key = `${id}|${season.from}|${midnight}|${threshold}`;
+    const now = Date.now();
+    const cache = this._seasonCache;
+    if (cache?.key === key && (cache.pending || now - cache.at < PD_SEASON_MS)) return cache.days;
+    this._seasonCache = { key, at: now, pending: true, days: cache?.key === key ? cache.days : null };
+    Promise.resolve(
+      h.callWS({ type: "recorder/statistics_during_period", start_time: new Date(season.from).toISOString(), end_time: new Date(midnight).toISOString(), statistic_ids: [id], period: "hour", types: ["mean"], units: { power: "W" } }),
+    )
+      .then((res) => {
+        if (this._seasonCache?.key !== key) return;
+        this._seasonCache = { key, at: Date.now(), days: res?.[id]?.length ? pdSeasonDays(res[id], threshold) : null };
+        this._sig = null;
+        this._render();
+      })
+      .catch(() => {
+        if (this._seasonCache?.key === key) this._seasonCache = { key, at: Date.now(), days: null };
+      });
+    return this._seasonCache.days;
+  }
+
   // The power history of the last 24 hours, fetched once and again every PD_HISTORY_MS (or for another sensor).
   _history(id) {
     const h = this._hass;
@@ -166,7 +197,7 @@ export class PowerDeviceCard extends RcCard {
     const dev = h.devices?.[pdDeviceOf(h, id || "")];
     const name = c.title || dev?.name_by_user || dev?.name || (id && h.states[id]?.attributes.friendly_name) || this._t("title");
     const kind = c.kind && c.kind !== "auto" && PD_KINDS.includes(c.kind) ? c.kind : pdKindOf([name, dev?.model, id].filter(Boolean).join(" "));
-    const threshold = Number(c.threshold) >= 0 ? Number(c.threshold) : 10;
+    const threshold = PD_FESTIVE.has(kind) && !this._ownThreshold ? PD_TREE_W : Number(c.threshold) >= 0 ? Number(c.threshold) : 10;
     const gap = (c.cycle_gap != null && Number(c.cycle_gap) >= 0 ? Number(c.cycle_gap) : (PD_GAPS[kind] ?? 1)) * 60000;
     const standbyAt = Number(c.standby) >= 0 ? Number(c.standby) : 1;
     const watts = pst && !rcUnavailable(pst) ? pdWatts(pst) : null;
@@ -188,7 +219,7 @@ export class PowerDeviceCard extends RcCard {
     else state = "idle";
     const current = state === "running" && last && now - last.end < gap ? last : null;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
-    const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, now });
+    const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, now, midnight, id: e.power });
     // A towel rail says so, not "Radiator".
     const kindName = this._t(kind === "radiator" && model === "towel" ? "m_towel" : `k_${kind}`);
     const todays = a ? a.cycles.filter((x) => x.end > midnight) : [];
@@ -250,7 +281,7 @@ export class PowerDeviceCard extends RcCard {
 
   // What a fridge, a freezer or a filter coffee maker adds: its compressor cooling or resting, its temperatures and
   // alerts (door open, too warm, no power, running non-stop); a filter coffee maker brewing, then keeping warm.
-  _extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, now }) {
+  _extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, now, midnight, id }) {
     const h = this._hass;
     const c = this._config;
     if (kind === "coffee" && model === "filter" && state === "running" && current) {
@@ -261,6 +292,7 @@ export class PowerDeviceCard extends RcCard {
     }
     if (PD_WARM.has(kind)) return this._warm({ state });
     if (PD_BUILDING.has(kind)) return this._building({ state, w, standbyAt, switchedOff, series, now });
+    if (PD_FESTIVE.has(kind)) return this._festive({ state, w, threshold, series, now, midnight, id });
     if (!PD_COLD.has(kind)) return {};
     const temp = (id) => {
       const st = id && h.states[id];
@@ -347,9 +379,28 @@ export class PowerDeviceCard extends RcCard {
     return out;
   }
 
+  // What a Christmas tree adds: lit or not (no cycles, never done), how long it has been lit today, and its season —
+  // each day's hours lit and energy (the recorder's statistics, today from the history), and the season's energy.
+  _festive({ state, w, threshold, series, now, midnight, id }) {
+    const lit = state !== "offline" && (w ?? 0) >= threshold;
+    let litMs = 0;
+    for (const [i, p] of (series || []).entries()) {
+      const from = Math.max(p.t, midnight);
+      const end = Math.min(series[i + 1]?.t ?? now, now);
+      if (p.w >= threshold && end > from) litMs += end - from;
+    }
+    const out = { festive: true, litMs, state: state === "offline" ? undefined : lit ? "running" : "idle" };
+    const season = pdSeason(this._config.season || PD_SEASON, now);
+    if (!season) return out;
+    const stats = this._seasonStats(id, season, midnight, threshold);
+    out.season = { ...season, stats, today: midnight };
+    return out;
+  }
+
   // The status pill's words.
   _label(m) {
     if (m.state === "alert") return this._t(`al_${m.alert}`);
+    if (m.festive) return this._t(m.state === "running" ? "st_lit" : `st_${m.state}`);
     if (m.building) return this._t(m.state === "running" ? "st_in_use" : m.state === "idle" ? "st_nothing_on" : `st_${m.state}`);
     if (m.state === "cooling") return this._t("st_cooling");
     if (m.state === "heating") return this._t("st_heating");
@@ -402,6 +453,7 @@ export class PowerDeviceCard extends RcCard {
       if (m.alert === "cut") return m.quietSince ? this._t("no_power_for", { d: pdDur(now - m.quietSince) }) : this._t("cut_line");
       return this._t("night_line");
     }
+    if (m.festive) return this._t(m.state === "running" ? "lit_for" : `st_${m.state}`, { d: pdDur(now - (m.since ?? now)) });
     if (m.building) {
       if (m.state === "running" && m.since) return this._t("in_use_for", { d: pdDur(now - m.since) });
       if (m.state === "running") return this._t("st_in_use");
@@ -506,7 +558,7 @@ export class PowerDeviceCard extends RcCard {
     window.addEventListener("click", this._tmOutside, true);
     // The durations ("Running for 18 min") move on by the minute.
     this._tick ??= setInterval(() => {
-      if (["running", "done", "cooling", "heating", "holding", "alert"].includes(this._items?.state) || this._items?.cold || this._items?.building || this._items?.timer?.state === "active") {
+      if (["running", "done", "cooling", "heating", "holding", "alert"].includes(this._items?.state) || this._items?.cold || this._items?.building || this._items?.festive || this._items?.timer?.state === "active") {
         this._sig = null;
         this._render();
       }
@@ -629,6 +681,58 @@ export class PowerDeviceCard extends RcCard {
       </div>`;
   }
 
+  // A Christmas tree's season, as a calendar from its first day to its last: each day past as orange as it stayed lit
+  // long (the share of the longest day, 6 hours at least), today ringed, the days to come empty; Christmas Day starred.
+  // Above it, the season's dates, its energy and its cost (at today's price).
+  _season(m) {
+    const s = m.season;
+    if (!s || m.state === "offline") return "";
+    const lang = this._lang();
+    const day = (t, opts) => {
+      try {
+        return new Intl.DateTimeFormat(lang, opts).format(new Date(t));
+      } catch {
+        return new Date(t).toDateString();
+      }
+    };
+    const short = { day: "numeric", month: "short" };
+    const hours = (t) => (t === s.today ? m.litMs / 3.6e6 : t < s.today ? (s.stats?.get(t)?.hours ?? 0) : null);
+    const past = s.days.filter((t) => t <= s.today).map(hours);
+    const top = Math.max(6, ...past);
+    const cells = s.days
+      .map((t) => {
+        const h = hours(t);
+        const d = new Date(t);
+        const xmas = d.getMonth() === 11 && d.getDate() === 25;
+        const tip = `${day(t, short)}${h != null ? ` · ${h >= 1 / 60 ? pdDur(h * 3.6e6) : "0 min"}` : ""}`;
+        const cls = ["cd", h == null ? "fu" : h > 0 ? "lit" : "", t === s.today ? "td" : "", xmas ? "xm" : ""].filter(Boolean).join(" ");
+        const share = h > 0 ? Math.round(25 + (75 * Math.min(1, h / top))) : 0;
+        return `<span class="${cls}"${share ? ` style="--p:${share}%"` : ""} title="${rcEsc(tip)}">${d.getDate()}</span>`;
+      })
+      .join("");
+    const before = s.stats ? [...s.stats.entries()].filter(([t]) => t >= s.from && t < s.today).reduce((a, [, v]) => a + v.kwh, 0) : null;
+    const kwh = before != null && m.today != null ? before + m.today : null;
+    const price = this._unitPrice();
+    const total = kwh != null ? [`${this._kwh(kwh)} kWh`, price != null ? this._money(kwh * price) : null].filter(Boolean).join(" · ") : "";
+    const label = `${this._t("t_season")} · ${day(s.from, short)} → ${day(s.to, short)}`;
+    return `
+      <div class="ss">
+        <div class="gh">${pdIcon(PD_SVG.tree)}<span>${rcEsc(label)}</span>${total ? `<span class="gt">${rcEsc(total)}</span>` : ""}</div>
+        <div class="cal" role="img" aria-label="${rcEsc(label)}">${cells}</div>
+      </div>`;
+  }
+
+  // The price per kWh now: `price` (a number; a decimal comma is fine), else the price sensor's state; null with none.
+  _unitPrice() {
+    const c = this._config;
+    const ent = this._priceEntity();
+    if (ent) {
+      const st = this._hass.states[ent];
+      return st && !rcUnavailable(st) ? pdNum(st) : null;
+    }
+    return c.price == null || c.price === "" ? null : pdPrice(c.price);
+  }
+
   // Three tiles: this cycle's (or the last one's) energy, today's energy, today's cost — or the cycles and the peak.
   _tileList(m) {
     const kwh = (v) => (v != null ? [this._kwh(v), "kWh"] : null);
@@ -639,9 +743,10 @@ export class PowerDeviceCard extends RcCard {
       cost: ["cost", "t_cost", m.cost ? [m.cost, ""] : null],
       peak: ["peak", "t_peak", m.peak ? rcWatts(m.peak, this._lang()).split(" ") : null],
       week: ["bars", "t_week", kwh(m.week)],
+      lit: ["clock", "t_lit_today", m.litMs != null ? (m.litMs >= 60000 ? [pdDur(m.litMs), ""] : ["0", "min"]) : null],
     };
     if (m.state === "offline") return [];
-    return (m.building ? ["today", "cost", "week", "peak"] : m.cold ? ["duty", "today", "cost", "cycle"] : ["cycle", "today", "cost", "peak"])
+    return (m.festive ? ["lit", "today", "cost"] : m.building ? ["today", "cost", "week", "peak"] : m.cold ? ["duty", "today", "cost", "cycle"] : ["cycle", "today", "cost", "peak"])
       .map((k) => all[k])
       .filter((t) => t[2])
       .slice(0, 3);
@@ -655,7 +760,7 @@ export class PowerDeviceCard extends RcCard {
   _chips(m) {
     const now = Date.now();
     const out = [];
-    if (m.state === "offline") return "";
+    if (m.state === "offline" || m.festive) return "";
     // The order, with the target when no room temperature shows it beside the big reading.
     const aim = m.target != null && !m.temp ? ` · ${this._fmt(m.target, m.target % 1 ? 1 : 0)}°` : "";
     if (m.mode) out.push([PD_SVG.thermo, `${this._t(`pw_${m.mode}`)}${aim}`]);
@@ -677,8 +782,9 @@ export class PowerDeviceCard extends RcCard {
     const tiles = this._tileList(m);
     const minute = Math.floor(Date.now() / 60000);
     const graph = this._graph(m);
+    const season = this._season(m);
     const tm = m.timer;
-    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, m.switchId, m.switchOn, banner, night, this._dark(), minute];
+    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, season, m.switchId, m.switchOn, banner, night, this._dark(), minute];
     if (!this._changed(parts)) return;
     this._holdHeight();
     const pill = m.none ? "" : this._label(m);
@@ -710,7 +816,7 @@ export class PowerDeviceCard extends RcCard {
         <button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(this._line(m))}</span></button>
         ${control}
       </div>`;
-    this._paint(m.state, head + readout + graph + this._tmPopup(m), tiles.map((t) => this._tile(t)).join(""));
+    this._paint(m.state, head + readout + graph + season + this._tmPopup(m), tiles.map((t) => this._tile(t)).join(""));
     this._fitPill();
   }
 
@@ -811,6 +917,16 @@ export class PowerDeviceCard extends RcCard {
     .cv .ln { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
     .cv .ar { fill: var(--c); fill-opacity: .14; stroke: none; }
     .gx { display: flex; justify-content: space-between; font-size: 10px; color: var(--secondary-text-color); margin-top: 2px; }
+    /* A Christmas tree's season: a calendar of its days. */
+    .ss { margin-top: 14px; }
+    .cal { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+    .cd { position: relative; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-variant-numeric: tabular-nums;
+          color: var(--secondary-text-color); background: var(--secondary-background-color, rgba(127,127,127,.1)); }
+    .cd.lit { color: color-mix(in srgb, #f08c00 40%, var(--primary-text-color, #212121)); background: color-mix(in srgb, #f08c00 var(--p), var(--secondary-background-color, rgba(127,127,127,.1))); }
+    .cd.fu { opacity: .55; }
+    .cd.td { box-shadow: inset 0 0 0 2px var(--primary-text-color, #212121); font-weight: 600; }
+    .cd.xm::after { content: ""; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: #e0a800; }
+    @container (max-width: 340px) { .cal { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
     /* Three tiles. */
     .grid { margin-top: 12px; gap: 8px; }
     .xt { min-width: 0; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;

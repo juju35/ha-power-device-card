@@ -210,5 +210,10 @@ export default {
     tm_close: "Bezárás",
     tm_more: "{d} hozzáadása",
     tm_less: "{d} levonása",
+    k_tree: "Karácsonyfa",
+    st_lit: "Világít",
+    lit_for: "{d} óta világít",
+    t_lit_today: "Ma világított",
+    t_season: "Szezon",
   },
 };

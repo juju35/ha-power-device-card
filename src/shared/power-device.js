@@ -8,6 +8,7 @@ import { rcPerRegistry } from "./core.js";
 // The kinds of appliance, each with its illustration; found from the name (any of the card's languages), else `plug`.
 // Most specific first: a dishwasher is not a washer, a phone charger is not a laptop.
 export const PD_KIND_NAMES = [
+  ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
   ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
   ["airfryer", /air.?fr[iy]|friteuse|fritteuse|freidora|friggitrice|frytkownic|fritadeira|friteuz|frituregryde|fritös|фритюр|olajsüt|fritéz|cvrtnik|frituras|φριτέζα/],
   ["kettle", /kettle|bouilloire|wasserkocher|hervidor|bollitore|waterkoker|czajnik|chaleira|fierb[aă]tor|elkedel|vattenkokare|чайник|vízforral|kanvica|rychlovarn|grelnik|tējkanna|βραστήρ/],
@@ -52,6 +53,7 @@ export const PD_ROOM = {
   piano: "living",
   multiplug: "living",
   outbuilding: "garden",
+  tree: "living",
   plug: "wall",
 };
 export const pdKindOf = (text) => PD_KIND_NAMES.find(([, re]) => re.test(String(text || "").toLowerCase()))?.[0] || "plug";
@@ -97,6 +99,48 @@ export const PD_COLD = new Set(["fridge", "freezer"]);
 export const PD_WARM = new Set(["radiator"]);
 // Buildings: what they draw comes and goes with the day, so they have no cycles and never show as done.
 export const PD_BUILDING = new Set(["outbuilding"]);
+// Festive lights: lit or not (no cycles, never done), with how long they stayed lit and a season's calendar.
+export const PD_FESTIVE = new Set(["tree"]);
+
+// The season around `now` from `spec`, "MM-DD/MM-DD" (across the new year when the end comes first): its first day and
+// each of its days (local midnights); null outside it or with a spec that does not parse.
+export const pdSeason = (spec, now) => {
+  const m = /^\s*(\d{1,2})-(\d{1,2})\s*\/\s*(\d{1,2})-(\d{1,2})\s*$/.exec(String(spec || ""));
+  if (!m) return null;
+  const [m1, d1, m2, d2] = m.slice(1).map(Number);
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const y = today.getFullYear();
+  const across = m2 * 100 + d2 < m1 * 100 + d1;
+  let from = new Date(y, m1 - 1, d1);
+  let to = new Date(across ? y + 1 : y, m2 - 1, d2);
+  if (across && today < from) {
+    from = new Date(y - 1, m1 - 1, d1);
+    to = new Date(y, m2 - 1, d2);
+  }
+  if (today < from || today > to) return null;
+  const days = [];
+  for (const d = new Date(from); d <= to && days.length < 120; d.setDate(d.getDate() + 1)) days.push(d.getTime());
+  return { from: from.getTime(), to: to.getTime(), days };
+};
+
+// The hours lit and the energy of each day, from a power sensor's hourly mean statistics: an hour counts as lit by the
+// share of the brightest hour's mean it reached (an hour lit for 20 minutes counts a third), none under `threshold`.
+export const pdSeasonDays = (rows, threshold) => {
+  const out = new Map();
+  const list = (rows || [])
+    .map((r) => ({ t: typeof r.start === "number" ? (r.start < 1e12 ? r.start * 1000 : r.start) : Date.parse(r.start), w: Number(r.mean) }))
+    .filter((r) => Number.isFinite(r.t) && Number.isFinite(r.w));
+  const full = Math.max(0, ...list.map((r) => r.w));
+  for (const r of list) {
+    const day = new Date(r.t).setHours(0, 0, 0, 0);
+    const d = out.get(day) || { hours: 0, kwh: 0 };
+    d.kwh += Math.max(0, r.w) / 1000;
+    if (full >= threshold && r.w >= threshold) d.hours += Math.min(1, r.w / full);
+    out.set(day, d);
+  }
+  return out;
+};
 
 export const pdNum = (st) => {
   const v = Number.parseFloat(st?.state);

@@ -210,5 +210,10 @@ export default {
     tm_close: "Close",
     tm_more: "Add {d}",
     tm_less: "Remove {d}",
+    k_tree: "Christmas tree",
+    st_lit: "Lit",
+    lit_for: "Lit for {d}",
+    t_lit_today: "Lit today",
+    t_season: "Season",
   },
 };

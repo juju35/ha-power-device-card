@@ -281,6 +281,26 @@ export const pdBuilding = (model, { on, standby, moving, night, door, win, frost
     ${leaf(118, 50, 18, 30, night ? "#6b5039" : "#c79566")}${pane(148, 52, 16, 13)}`;
 };
 
+// A Christmas tree in the living room, its trunk on y = 80, presents at its feet: lit, its bulbs glow in their colours
+// and twinkle one after the other, its star shines; off, they are grey.
+export const PD_FESTIVE_COLORS = ["#ff5a5f", "#ffd166", "#4cc9f0", "#b388ff", "#7bd389"];
+export const pdTree = ({ on, moving, night }) => {
+  const spots = [[50, 18], [42, 34], [58, 38], [34, 54], [50, 50], [66, 56], [26, 74], [42, 70], [58, 74], [74, 70]];
+  const off = night ? "#55606b" : "#c9d1d8";
+  const bulbs = spots
+    .map(([x, y], k) => {
+      const twinkle = on && moving ? `<animate attributeName="opacity" values="1;.3;1" dur="${PD_LOOP}s" begin="${((k * PD_LOOP) / spots.length).toFixed(2)}s" repeatCount="indefinite"/>` : "";
+      return `<circle cx="${x}" cy="${y}" r="3.2" fill="${on ? PD_FESTIVE_COLORS[k % PD_FESTIVE_COLORS.length] : off}">${twinkle}</circle>`;
+    })
+    .join("");
+  const green = night ? ["#24603d", "#1c4e31"] : ["#2f7d4f", "#256b42"];
+  const gift = (x, w, h, box, ribbon) => `<rect x="${x}" y="${80 - h}" width="${w}" height="${h}" rx="1.2" fill="${box}"/><rect x="${x + w / 2 - 1}" y="${80 - h}" width="2" height="${h}" fill="${ribbon}"/>`;
+  return `<g transform="translate(104 4) scale(.72 .76)"><path d="M50 6L74 40H64L84 64H72L92 84H8L28 64H16L36 40H26Z" fill="${green[0]}" stroke="${green[1]}"/>
+    <path d="M36 40q14 8 28 0M28 64q22 10 44 0" stroke="#e8c96a" stroke-width="1.2" fill="none" opacity=".75"/>${bulbs}
+    <path d="M50 0l2.4 4.6h5l-4 3.4 1.6 5-5-3-5 3 1.6-5-4-3.4h5z" fill="${on ? "#ffc83d" : night ? "#7a6c52" : "#c9b48a"}"/><rect x="44" y="84" width="12" height="16" rx="2" fill="#a0522d"/></g>
+    ${gift(110, 14, 11, "#e05252", "#ffd166")}${gift(158, 12, 8, "#4c8fd6", "#ffffff")}${gift(171, 9, 12, "#7bd389", "#e05252")}`;
+};
+
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
 export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot }) => {
@@ -305,6 +325,8 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
         <rect x="120" y="44" width="16" height="5" rx="2" fill="${on ? "#ff8a3c" : "#3b4048"}"/><rect x="144" y="44" width="16" height="5" rx="2" fill="${on ? "#ff8a3c" : "#3b4048"}"/>
         ${on ? "" : '<path d="M122 45v-7q0-5 6-5t6 5v7zM146 45v-7q0-5 6-5t6 5v7z" fill="#e2b57a" stroke="#b9854a"/>'}
         <rect x="168" y="${on ? 66 : 54}" width="6" height="4" rx="1.5" fill="#5b6470"/><rect x="118" y="64" width="44" height="2" rx="1" fill="${steel[2]}" opacity=".7"/>`;
+    case "tree":
+      return pdTree({ on, moving, night });
     case "outbuilding":
       return pdBuilding(model, { on, standby, moving, night, door, win, frost });
     case "radiator":
@@ -470,4 +492,5 @@ export const PD_SVG = {
   minus: '<path d="M5 12h14"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  tree: '<path d="M12 2l5 7h-2.5l4 5H16l4 5H4l4-5H5.5l4-5H7zM12 19v3"/>',
 };
