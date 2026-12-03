@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 - 2026-12-03
+
+### Fixes
+- **Outlets as child devices** (Home Assistant 2026.12: multi-outlet plugs of Matter, ZHA, HomeKit and UniFi): an outlet shown on its own finds the power and energy sensors of the plug it belongs to when it has none of its own, and the area of the plug when it has none.
+
 ## 1.5.0 - 2026-12-03
 
 ### Features
