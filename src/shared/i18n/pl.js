@@ -211,5 +211,10 @@ export default {
     tm_close: "Zamknij",
     tm_more: "Dodaj {d}",
     tm_less: "Odejmij {d}",
+    k_tree: "Choinka",
+    st_lit: "Świeci",
+    lit_for: "Świeci od {d}",
+    t_lit_today: "Świeciła dziś",
+    t_season: "Sezon",
   },
 };

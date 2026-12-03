@@ -210,5 +210,10 @@ export default {
     tm_close: "Chiudi",
     tm_more: "Aggiungi {d}",
     tm_less: "Togli {d}",
+    k_tree: "Albero di Natale",
+    st_lit: "Acceso",
+    lit_for: "Acceso da {d}",
+    t_lit_today: "Acceso oggi",
+    t_season: "Stagione",
   },
 };

@@ -652,3 +652,55 @@ test("timer: its countdown around the power button, the line, and the popup's se
   card.disconnectedCallback();
   assert.equal(card._tmOpen, false);
 });
+
+test("Christmas tree: found from the name; its season around today, across the new year", () => {
+  for (const name of ["Christmas tree", "Sapin de Noël", "Weihnachtsbaum", "Kerstboom", "Choinka", "Ёлка", "Albero di Natale"]) assert.equal(pd.pdKindOf(name), "tree", name);
+  const at = (iso) => new Date(iso).getTime();
+  const s = pd.pdSeason("12-01/01-06", at("2026-12-12T19:00:00"));
+  assert.equal(s.days.length, 37);
+  assert.equal(s.from, at("2026-12-01T00:00:00"));
+  assert.equal(s.to, at("2027-01-06T00:00:00"));
+  assert.equal(pd.pdSeason("12-01/01-06", at("2027-01-03T10:00:00")).from, at("2026-12-01T00:00:00"), "in January: the season that began in December");
+  assert.equal(pd.pdSeason("12-01/01-06", at("2026-11-17T10:00:00")), null, "outside it: none");
+  assert.equal(pd.pdSeason("nonsense", at("2026-12-12T10:00:00")), null);
+  // Hourly means: an hour counts by its share of the brightest one.
+  const day = at("2026-12-02T00:00:00");
+  const rows = [17, 18, 19, 20].map((h, i) => ({ start: day + h * 3600000, mean: i === 3 ? 24 : 48 })).concat([{ start: new Date(day + 3 * 3600000).toISOString(), mean: 0 }]);
+  const d = pd.pdSeasonDays(rows, 3).get(day);
+  assert.equal(d.hours, 3.5);
+  assert.equal(Math.round(d.kwh * 1000), 168);
+});
+
+test("Christmas tree: lit or off (no cycles), lit today, 3 W by default, its season's calendar", async () => {
+  const pad = (n) => String(n).padStart(2, "0");
+  const md = (t) => `${pad(new Date(t).getMonth() + 1)}-${pad(new Date(t).getDate())}`;
+  const midnight = new Date().setHours(0, 0, 0, 0);
+  const yesterday = new Date(midnight - 12 * 3600000).setHours(0, 0, 0, 0);
+  const season = `${md(midnight - 36 * 3600000)}/${md(midnight + 5 * 86400000)}`;
+  const stats = { "sensor.fryer_power": [17, 18, 19].map((h) => ({ start: yesterday + h * 3600000, mean: 48 })) };
+  const hass = makeHass({ watts: "4.5", history: [[-1440, 0], [-30, 4.5]], stats });
+  const card = make("power-device-card", { ...FRYER, kind: "tree", season, price: 0.25 }, hass);
+  await settle();
+  const m = card._items;
+  assert.equal(m.state, "running", "4.5 W: lit at the tree's 3 W default");
+  assert.equal(card._label(m), "Lit");
+  assert.equal(card._line(m), "Lit for 30 min");
+  assert.equal(card._icon(m), "mdi:pine-tree");
+  assert.equal(card._chips(m), "", "no cycle chips");
+  assert.deepEqual(json(card._tileList(m).map((t) => t[1])), ["t_lit_today", "t_today", "t_cost"]);
+  const stat = hass.ws.find((w) => w.type === "recorder/statistics_during_period");
+  assert.equal(stat.period, "hour");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-living"/);
+  assert.match(html, /class="cal"/);
+  assert.match(html, /class="cd lit td"/, "today lit and ringed");
+  assert.match(html, /class="cd lit" style="--p:\d+%" title="[^"]+· 3 h 00"/, "yesterday's three hours");
+  assert.match(html, /class="cd fu/, "the days to come");
+  assert.match(html, /0\.56 kWh · €0\.14/, "yesterday's 0.144 kWh and today's 0.42 kWh, at 0.25");
+  // A threshold of its own wins; outside the season, no calendar.
+  const off = make("power-device-card", { ...FRYER, kind: "tree", threshold: 10, season: `${md(midnight + 10 * 86400000)}/${md(midnight + 12 * 86400000)}` }, makeHass({ watts: "4.5", history: [[-1440, 0], [-30, 4.5]] }));
+  await settle();
+  assert.equal(off._items.state, "idle");
+  assert.equal(off._label(off._items), "Off");
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /class="cal"/);
+});

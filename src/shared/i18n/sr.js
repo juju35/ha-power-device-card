@@ -212,5 +212,10 @@ export default {
     tm_close: "Затвори",
     tm_more: "Додај {d}",
     tm_less: "Одузми {d}",
+    k_tree: "Новогодишња јелка",
+    st_lit: "Упаљена",
+    lit_for: "Упаљена {d}",
+    t_lit_today: "Упаљена данас",
+    t_season: "Сезона",
   },
 };

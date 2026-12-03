@@ -57,6 +57,7 @@ The cards share the look of the other ha-* cards (illustrated header with a stat
 - **Filter coffee maker** (`model: filter`): **brewing** for its first 10 minutes (coffee drips into the jug, the jug fills; `brew_time` in minutes sets it), then **keeping warm** (the plate glows red, steam rises), and when it turns itself off (`auto_off`, 40 minutes after it started by default; `auto_off: false` hides it)
 - **Models** (`model`): a fridge is `single` (one door), `combi` (a fridge-freezer), `american` (side by side, with its dispenser) or `multi_door` (French door with two drawers); a freezer `drawers` (upright) or `chest`; a coffee maker `espresso` or `filter`; a radiator `column`, `oil` (oil-filled, on its casters) or `towel` (a towel rail). `auto` finds it from the name (*Frigo combiné*, *American fridge*, *Congélateur coffre*, *Cafetière filtre*, *Bain d'huile*, *Sèche-serviettes*…), else the first one
 - **Outbuildings** (`kind: outbuilding`: a garden shed, a workshop, an annex, a pool house — a CT clamp or a meter on its circuit): drawn at the bottom of the garden, in four models (`model: shed | workshop | studio | pool_house`, found from the name: *Abri de jardin*, *Atelier*, *Garage*, *Dépendance*, *Studio*, *Pool house*…). What it draws comes and goes with the day, so it has no cycles and never shows as *done*: **in use** (orange) above `threshold`, *standby* above `standby`, *nothing on* below. Its windows light up with what it draws — dimly on standby, brightly in use — and in use it comes alive: the shed's lamp flickers, the workshop's vent turns, smoke rises from the studio's chimney, the pool's water ripples. The tiles: today's energy, today's cost and **the last 7 days** (the recorder's daily statistics of its energy sensor, else of its power). A `temperature` sensor shows as a chip. **Alerts** (red): the **door** (`door`) or the **window** (`window`) left open (drawn open), **frost risk** (below `min_temp`, 3 °C by default with a `temperature` sensor; frost forms on the glass), **on at night** (drawing power during `quiet_hours`, e.g. `23:00-06:00`), **power cut** (`always_on: true` when something there always draws power — a fridge, a router —: nothing drawn for 5 minutes). Set `threshold` above what it draws on standby (a router, a fridge), e.g. `threshold: 100`
+- **Christmas tree** (`kind: tree`, found from the name: *Christmas tree*, *Sapin de Noël*, *Weihnachtsbaum*…; a tree or its string of lights on a smart plug): drawn in the living room with presents at its feet. It is **lit** (orange) or *off*, with no cycles: lit at or above `threshold` — **3 W** by default for a tree, as a string of LEDs draws a few watts. When lit, its bulbs glow in their colours and twinkle one after the other and its star shines. The big reading says *Lit for 1 h 40*. The tiles: **lit today** (how long it stayed lit since midnight), today's energy and today's cost. Under the curve, **the season's calendar** (`season`, `MM-DD/MM-DD`, from Advent to Epiphany by default: `12-01/01-06`): one square per day, more orange the longer the tree stayed lit (the recorder's hourly statistics of its power sensor; today from the history), today ringed, Christmas Day dotted, the days to come pale. Above it, the season's energy and its cost (at today's price). Outside the season, the calendar is hidden
 - **Your own picture**: `image: /local/my-appliance.png` draws it in place of the illustration, standing in the room
 - `animations: false` stops the illustration (also when the system asks for reduced motion)
 
@@ -84,6 +85,7 @@ The appliance's kind decides its illustration and its room; it is found from the
 | `radiator` | Radiator (column, oil-filled, towel rail) | Living room |
 | `multiplug` | Power strip | Living room |
 | `outbuilding` | Outbuilding (garden shed, workshop, annex, pool house) | Garden |
+| `tree` | Christmas tree | Living room |
 | `plug` | Smart plug (any other appliance) | Wall |
 
 | Garden shed | Workshop | Studio | Pool house |
@@ -204,13 +206,14 @@ entity: sensor.kettle_power
 | `timer` | entity | | Both: a `timer` entity — its countdown around the power button, set from the card (see [Auto-off timer](#auto-off-timer)) |
 | `timer_presets` | list | `[15, 30, 60, 120]` | YAML: the timer popup's presets, in minutes (up to 6) |
 | `energy` | string | the device's | An energy sensor; a daily one (*today*, *jour*, *heute*…) gives today's energy, else it is worked out from the power |
-| `threshold` | number | `10` | Watts at or above which the appliance runs |
+| `threshold` | number | `10` (`3` for a tree) | Watts at or above which the appliance runs (a tree is lit) |
 | `standby` | number | `1` | Watts at or above which it is on standby (below `threshold`) |
 | `cycle_gap` | number | by kind | YAML: minutes under the threshold that do not end a cycle |
 | `price` | number or string | | The price of a kWh, for today's cost (a decimal comma is fine: `"0,1684"`) |
 | `price_entity` | entity | | Both: a sensor (or an `input_number`) with the current price of a kWh, in place of `price`; its changes during the day price each part of the day's energy |
 | `quiet_hours` | string | | Both: an outbuilding's alert when it draws power during these hours, `HH:MM-HH:MM` (across midnight: `23:00-06:00`) |
 | `always_on` | boolean | `false` | Both: an outbuilding where something always draws power: nothing drawn for 5 minutes is a power cut |
+| `season` | string | `12-01/01-06` | YAML: a Christmas tree's season, `MM-DD/MM-DD` (across the new year when the end comes first), drawn as its calendar |
 | `temperature` | string | | Both: a fridge's, a freezer's or a radiator's room temperature sensor, shown big; an alert above `max_temp` (below `min_temp` for a radiator) |
 | `freezer_temperature` | string | | Both: a fridge-freezer's second sensor, for its freezer (an alert above −12 °C) |
 | `max_temp` | number | `8` (fridge), `-12` (freezer) | Both: the temperature above which a too-warm alert shows |
@@ -296,7 +299,12 @@ actions:
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding.png" alt="Garden shed, in use" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-workshop.png" alt="Workshop, in use" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-studio.png" alt="Studio, window open" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-pool.png" alt="Pool house, in use" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-door.png" alt="Shed, door open" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-frost.png" alt="Workshop, frost risk" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-dark.png" alt="Garden shed, in use, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-workshop-dark.png" alt="Workshop, in use, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-studio-dark.png" alt="Studio, window open, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-pool-dark.png" alt="Pool house, in use, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-door-dark.png" alt="Shed, door open, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-outbuilding-frost-dark.png" alt="Workshop, frost risk, dark" width="400"> |
 
-**Animations**: while the appliance runs, the air fryer steams, the washing machine's drum turns, the PC's fans spin and the rack's LEDs blink; frost twinkles by a cooling fridge or freezer, an open fridge door's light and alert halo blink, coffee drips into the filter coffee maker's jug, then its plate glows while it keeps warm, a heating radiator's columns glow and heat rises from it (still with `animations: false`, or when the system asks for reduced motion).
+| Christmas tree, lit, its season |
+|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-tree.png" alt="Christmas tree, lit, its season" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-tree-dark.png" alt="Christmas tree, lit, its season, dark" width="400"> |
+
+**Animations**: while the appliance runs, the air fryer steams, the washing machine's drum turns, the PC's fans spin and the rack's LEDs blink; frost twinkles by a cooling fridge or freezer, an open fridge door's light and alert halo blink, coffee drips into the filter coffee maker's jug, then its plate glows while it keeps warm, a heating radiator's columns glow and heat rises from it, a lit Christmas tree's bulbs twinkle (still with `animations: false`, or when the system asks for reduced motion).
 
 | Air fryer | Washing machine | Desktop PC | Homelab rack |
 |---|---|---|---|
@@ -318,6 +326,11 @@ actions:
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-radiator.gif" alt="Radiator animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-radiator-towel.gif" alt="Towel rail animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-radiator-climate.gif" alt="Radiator on its pilot wire animation" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-radiator-dark.gif" alt="Radiator animation, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-radiator-towel-dark.gif" alt="Towel rail animation, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-radiator-climate-dark.gif" alt="Radiator on its pilot wire animation, dark" width="400"> |
 
+| Christmas tree, lit |
+|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-tree.gif" alt="Christmas tree animation" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-tree-dark.gif" alt="Christmas tree animation, dark" width="400"> |
+
 ### Power device mini
 
 | Running | Done | Zoomed in |
@@ -330,15 +343,16 @@ actions:
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-fridge-door.png" alt="Mini, fridge door open" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-freezer-chest.png" alt="Mini, chest freezer" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-coffee-filter.png" alt="Mini, filter coffee brewing" width="320">  <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-radiator-climate.png" alt="Mini, radiator on its pilot wire" width="320"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-fridge-door-dark.png" alt="Mini, fridge door open, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-freezer-chest-dark.png" alt="Mini, chest freezer, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-coffee-filter-dark.png" alt="Mini, filter coffee brewing, dark" width="320">  <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-radiator-climate-dark.png" alt="Mini, radiator on its pilot wire, dark" width="320"> |
 
-| Outbuilding (a clamp on its circuit) |
-|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-outbuilding.png" alt="Mini, outbuilding" width="320"> |
-| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-outbuilding-dark.png" alt="Mini, outbuilding, dark" width="320"> |
+| Outbuilding (a clamp on its circuit) | Christmas tree |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-outbuilding.png" alt="Mini, outbuilding" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-tree.png" alt="Mini, Christmas tree" width="320"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-outbuilding-dark.png" alt="Mini, outbuilding, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-tree-dark.png" alt="Mini, Christmas tree, dark" width="320"> |
 
 ## How it works
 
 - **Appliance**: `entity`, else the first power sensor of a device that also has a switch (a smart plug), else the first power sensor of the home
 - **On its device**: the power sensor (when `entity` is the switch), the switch (when `entity` is the sensor) and an energy sensor, a daily one first; diagnostic entities (a plug's own temperature) are left out
+- **Season** (a Christmas tree): the power sensor's hourly mean statistics from the recorder (`recorder/statistics_during_period`) since the season's first day, fetched again every 30 minutes; an hour counts as lit by the share of the brightest hour's mean it reached
 - **History**: the last 24 hours of the power sensor from Home Assistant's recorder (`history/history_during_period`), fetched again every 5 minutes, closed by the live reading; the durations move on by the minute
 - **Energy**: the power held until its next report, summed (a plug reports on change); today's from midnight in Home Assistant's browser time
 - **Actions**: `turn_on` / `turn_off` on the plug's switch (never on a sensor); nothing else

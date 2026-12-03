@@ -210,5 +210,10 @@ export default {
     tm_close: "Sluiten",
     tm_more: "{d} erbij",
     tm_less: "{d} eraf",
+    k_tree: "Kerstboom",
+    st_lit: "Aan",
+    lit_for: "Aan sinds {d}",
+    t_lit_today: "Vandaag aan",
+    t_season: "Seizoen",
   },
 };

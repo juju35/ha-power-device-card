@@ -210,5 +210,10 @@ export default {
     tm_close: "Stäng",
     tm_more: "Lägg till {d}",
     tm_less: "Ta bort {d}",
+    k_tree: "Julgran",
+    st_lit: "Tänd",
+    lit_for: "Tänd i {d}",
+    t_lit_today: "Tänd i dag",
+    t_season: "Säsong",
   },
 };

@@ -210,5 +210,10 @@ export default {
     tm_close: "Fechar",
     tm_more: "Adicionar {d}",
     tm_less: "Retirar {d}",
+    k_tree: "Árvore de Natal",
+    st_lit: "Aceso",
+    lit_for: "Aceso há {d}",
+    t_lit_today: "Aceso hoje",
+    t_season: "Época",
   },
 };

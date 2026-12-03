@@ -210,5 +210,10 @@ export default {
     tm_close: "Затвори",
     tm_more: "Добави {d}",
     tm_less: "Извади {d}",
+    k_tree: "Коледна елха",
+    st_lit: "Свети",
+    lit_for: "Свети от {d}",
+    t_lit_today: "Светила днес",
+    t_season: "Сезон",
   },
 };

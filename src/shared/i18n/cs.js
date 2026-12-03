@@ -211,5 +211,10 @@ export default {
     tm_close: "Zavřít",
     tm_more: "Přidat {d}",
     tm_less: "Ubrat {d}",
+    k_tree: "Vánoční stromek",
+    st_lit: "Svítí",
+    lit_for: "Svítí {d}",
+    t_lit_today: "Dnes svítil",
+    t_season: "Sezóna",
   },
 };

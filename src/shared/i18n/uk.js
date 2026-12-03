@@ -211,5 +211,10 @@ export default {
     tm_close: "Закрити",
     tm_more: "Додати {d}",
     tm_less: "Відняти {d}",
+    k_tree: "Новорічна ялинка",
+    st_lit: "Світиться",
+    lit_for: "Світиться {d}",
+    t_lit_today: "Світилася сьогодні",
+    t_season: "Сезон",
   },
 };

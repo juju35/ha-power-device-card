@@ -210,5 +210,10 @@ export default {
     tm_close: "Luk",
     tm_more: "Tilføj {d}",
     tm_less: "Fjern {d}",
+    k_tree: "Juletræ",
+    st_lit: "Tændt",
+    lit_for: "Tændt i {d}",
+    t_lit_today: "Tændt i dag",
+    t_season: "Sæson",
   },
 };

@@ -211,5 +211,10 @@ export default {
     tm_close: "Закрыть",
     tm_more: "Добавить {d}",
     tm_less: "Убавить {d}",
+    k_tree: "Новогодняя ёлка",
+    st_lit: "Горит",
+    lit_for: "Горит {d}",
+    t_lit_today: "Горела сегодня",
+    t_season: "Сезон",
   },
 };

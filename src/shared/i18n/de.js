@@ -210,5 +210,10 @@ export default {
     tm_close: "Schließen",
     tm_more: "{d} hinzufügen",
     tm_less: "{d} abziehen",
+    k_tree: "Weihnachtsbaum",
+    st_lit: "Leuchtet",
+    lit_for: "Leuchtet seit {d}",
+    t_lit_today: "Heute an",
+    t_season: "Saison",
   },
 };

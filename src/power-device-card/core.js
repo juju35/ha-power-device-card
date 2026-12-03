@@ -31,6 +31,7 @@ export const PD_KIND_ICONS = {
   multiplug: "mdi:power-socket-eu",
   plug: "mdi:power-plug-outline",
   outbuilding: "mdi:home-variant-outline",
+  tree: "mdi:pine-tree",
 };
 // An outbuilding's icon by its model.
 export const PD_BUILDING_ICONS = { shed: "mdi:home-variant-outline", workshop: "mdi:garage-variant", studio: "mdi:home-outline", pool_house: "mdi:pool" };
@@ -54,6 +55,12 @@ export const PD_WEEK_MS = 30 * 60000;
 export const PD_FROST_C = 3;
 // An outbuilding that always draws something (`always_on`) with nothing drawn for this long: a power cut.
 export const PD_CUT_MS = 5 * 60000;
+// A Christmas tree is lit at or above this (W) when `threshold` is not set: a string of LEDs draws a few watts.
+export const PD_TREE_W = 3;
+// The Christmas season of a tree's calendar, "MM-DD/MM-DD" (`season`): from Advent to Epiphany.
+export const PD_SEASON = "12-01/01-06";
+// A tree's season, from the recorder's hourly statistics, is fetched again after this long.
+export const PD_SEASON_MS = 30 * 60000;
 // A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries; a kettle's cycle ends at once.
 export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, homelab: 2, pc: 2 };
 

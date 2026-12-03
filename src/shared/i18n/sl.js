@@ -211,5 +211,10 @@ export default {
     tm_close: "Zapri",
     tm_more: "Dodaj {d}",
     tm_less: "Odvzemi {d}",
+    k_tree: "Novoletna jelka",
+    st_lit: "Sveti",
+    lit_for: "Sveti {d}",
+    t_lit_today: "Danes svetila",
+    t_season: "Sezona",
   },
 };

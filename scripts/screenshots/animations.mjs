@@ -85,15 +85,15 @@ const browser = await launch();
 // machine's drum turns, the PC's fans spin, the rack's LEDs blink, the fridge's frost twinkles while its compressor
 // runs, the open fridge door's light and alert blink, the chest freezer frosts, the filter coffee drips into its jug,
 // then its plate glows, the shed's lamp flickers, the workshop's vent turns, smoke rises from the studio's chimney,
-// the pool's water ripples (SVG animations, one loop of 2.4 s, stepped with the page's SVG clock).
+// the pool's water ripples, the Christmas tree's bulbs twinkle (SVG animations, one loop of 2.4 s, stepped with the page's SVG clock).
 for (const theme of ["light", "dark"]) {
   const dark = theme === "dark";
   const suffix = dark ? "-dark" : "";
-  for (const scene of ["airfryer", "washer-running", "pc", "homelab", "fridge", "fridge-door", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool"]) {
+  for (const scene of ["airfryer", "washer-running", "pc", "homelab", "fridge", "fridge-door", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool", "tree"]) {
     const name = `pd-${scene.replace("-running", "")}`;
     const s = { scene, theme };
-    const { hass, config } = setup(s);
-    const page = await openPage(browser, { theme, width: WIDTH, icons: iconsFor([]), label: `${name}${suffix}`, ws: wsFor(s) });
+    const { hass, config, now } = setup(s);
+    const page = await openPage(browser, { theme, width: WIDTH, icons: iconsFor([]), label: `${name}${suffix}`, ws: wsFor(s), now });
     await mountCard(page, { tag: "power-device-card", hass, config: { ...config, show_graph: false }, dark });
     await page.waitForTimeout(300);
     const dir = mkdtempSync(join(tmpdir(), "pd-frames-"));
