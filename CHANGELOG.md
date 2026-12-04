@@ -3,7 +3,7 @@
 ## 1.5.2 - 2026-12-03
 
 ### Fixes
-- **Outlets as child devices**: 1.5.1 looked for the plug of an outlet through `via_device_id`, the hub a device is connected through, while Home Assistant links a child device to its parent with `parent_device_id`. Outlets now really find the power, energy and area of their plug, and a device connected through a hub (a bridge, a coordinator) no longer takes the hub's sensors or area.
+- **Outlets as child devices**: 1.5.1 looked for the plug of an outlet through `via_device_id`, the hub a device is connected through, while Home Assistant links a child device to its parent with `parent_device_id`. Outlets now really find the power, energy and area of their plug, and a device connected through a hub (a bridge, a coordinator) no longer takes the hub's sensors or area. An outlet never takes the plug's own switch (which may turn every outlet off): only its power and energy sensors.
 
 ## 1.5.1 - 2026-12-03
 

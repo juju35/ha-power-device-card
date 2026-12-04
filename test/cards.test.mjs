@@ -64,6 +64,12 @@ test("an outlet split into a child device (Home Assistant 2026.12) finds the pow
   h.entities = { ...h.entities, "sensor.outlet_1_power": { device_id: "outlet1", platform: "matter" } };
   h.states = { ...h.states, "sensor.outlet_1_power": st("sensor.outlet_1_power", "12", { device_class: "power", unit_of_measurement: "W" }) };
   assert.equal(pd.pdFind(h, "switch.fryer_outlet_1").power, "sensor.outlet_1_power");
+  // From the outlet's power sensor: no switch of its own, and never the plug's (it may turn every outlet off)
+  assert.equal(pd.pdFind(h, "sensor.outlet_1_power").switch, "switch.fryer_outlet_1");
+  h.entities = { ...h.entities, "sensor.outlet_2_power": { device_id: "outlet2" } };
+  h.devices = { ...h.devices, outlet2: { area_id: null, parent_device_id: "fryer" } };
+  h.states = { ...h.states, "sensor.outlet_2_power": st("sensor.outlet_2_power", "3", { device_class: "power", unit_of_measurement: "W" }) };
+  assert.equal(pd.pdFind(h, "sensor.outlet_2_power").switch, undefined);
 });
 
 test("kinds from the name, in several languages; a dishwasher is not a washer", () => {
