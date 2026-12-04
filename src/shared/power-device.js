@@ -191,13 +191,15 @@ export const pdDevices = (hass) => {
 export const pdFind = (hass, entity, overrides = {}) => {
   const device = entity && pdDeviceOf(hass, entity);
   // An outlet of a multi-outlet plug is its own child device since Home Assistant 2026.12 (Matter, ZHA, HomeKit,
-  // UniFi): its own entities first, then those of the plug it belongs to (a power or energy sensor of the whole plug).
-  const parent = device && hass.devices?.[device]?.via_device_id;
-  const ids = [...((device && pdDeviceEntities(hass)[device]) || []), ...((parent && pdDeviceEntities(hass)[parent]) || [])];
+  // UniFi): its own entities first, then those of the plug it belongs to for the power and energy sensors of the whole
+  // plug — never the plug's switch, which may turn every outlet off.
+  const parent = device && hass.devices?.[device]?.parent_device_id;
+  const own = (device && pdDeviceEntities(hass)[device]) || [];
+  const ids = [...own, ...((parent && pdDeviceEntities(hass)[parent]) || [])];
   const plain = (id) => hass.states[id] && !hass.entities?.[id]?.entity_category;
   const isSwitch = (id) => /^(switch|input_boolean)\./.test(id);
   const power = entity && pdIsPower(hass, entity) ? entity : ids.find((id) => pdIsPower(hass, id) && plain(id)) || ids.find((id) => pdIsPower(hass, id));
-  const sw = entity && isSwitch(entity) ? entity : ids.find((id) => isSwitch(id) && plain(id));
+  const sw = entity && isSwitch(entity) ? entity : own.find((id) => isSwitch(id) && plain(id));
   const energies = ids.filter((id) => hass.states[id]?.attributes.device_class === "energy");
   const daily = (id) => /today|daily|day|jour|heute|oggi|hoy|vandaag|dzi|hoje|azi|idag|i dag|днес|сегодня|сьогодні|ma\b|dnes|danes|šodien|σήμερα/i.test(pdLabel(hass, id));
   return {
