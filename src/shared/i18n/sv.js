@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Varmvattenberedare",
     m_vertical: "Stående",
     m_horizontal: "Liggande",
-    al_no_heat: "Värmde inte i natt",
+    al_no_heat: "Värmde inte under lågpristid",
     no_heat_line: "Ingen uppvärmning mellan {from} och {to}",
     heats_one: "{n} uppvärmning i dag",
     heats_many: "{n} uppvärmningar i dag",

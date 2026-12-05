@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Vandvarmer",
     m_vertical: "Lodret",
     m_horizontal: "Vandret",
-    al_no_heat: "Varmede ikke i nat",
+    al_no_heat: "Varmede ikke i lavlasttiden",
     no_heat_line: "Ingen opvarmning mellem {from} og {to}",
     heats_one: "{n} opvarmning i dag",
     heats_many: "{n} opvarmninger i dag",

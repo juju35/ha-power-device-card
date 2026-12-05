@@ -223,7 +223,7 @@ export default {
     k_water_heater: "Бојлер",
     m_vertical: "Вертикални",
     m_horizontal: "Хоризонтални",
-    al_no_heat: "Није грејао ноћас",
+    al_no_heat: "Није грејао у јефтиној тарифи",
     no_heat_line: "Без грејања између {from} и {to}",
     heats_one: "{n} грејање данас",
     heats_few: "{n} грејања данас",

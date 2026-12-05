@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Villanybojler",
     m_vertical: "Álló",
     m_horizontal: "Fekvő",
-    al_no_heat: "Éjjel nem fűtött",
+    al_no_heat: "Nem fűtött völgyidőben",
     no_heat_line: "Nem fűtött {from} és {to} között",
     heats_one: "{n} felfűtés ma",
     heats_many: "{n} felfűtés ma",

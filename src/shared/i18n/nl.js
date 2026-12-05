@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Boiler",
     m_vertical: "Verticaal",
     m_horizontal: "Horizontaal",
-    al_no_heat: "Vannacht niet opgewarmd",
+    al_no_heat: "Niet opgewarmd tijdens daltarief",
     no_heat_line: "Niet opgewarmd tussen {from} en {to}",
     heats_one: "{n} opwarming vandaag",
     heats_many: "{n} opwarmingen vandaag",

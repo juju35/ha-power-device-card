@@ -966,7 +966,7 @@ test("a water heater's off-peak bands, and its alert when it did not heat during
   assert.equal(card._items.state, "alert");
   assert.equal(card._items.alert, "no_heat");
   let html = card.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Didn&#39;t heat last night<\/span>|<span class="bpt">Didn't heat last night<\/span>/);
+  assert.match(html, /<span class="bpt">Didn(&#39;|')t heat during off-peak hours<\/span>/);
   assert.match(html, /No heat-up between .+ and /);
   assert.match(html, /mdi:water-boiler-alert/);
   assert.match(html, /class="miss"/, "the missed window in red on the curve");
@@ -1277,4 +1277,10 @@ test("running since before the 24 hours read: 24 h+, not 24 h 00", async () => {
   short._render();
   assert.equal(short._items.sinceBefore, false);
   assert.match(short.shadowRoot.innerHTML, /Running for 1 h 30/);
+});
+
+test("the alert's wording does not say night: a daytime window too", () => {
+  for (const [lang, t] of Object.entries(pd.PD_I18N)) assert.ok(t.al_no_heat, lang);
+  assert.equal(pd.PD_I18N.en.al_no_heat, "Didn't heat during off-peak hours");
+  assert.equal(pd.PD_I18N.fr.al_no_heat, "Pas chauffé en heures creuses");
 });

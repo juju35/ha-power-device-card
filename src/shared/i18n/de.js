@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Warmwasserspeicher",
     m_vertical: "Senkrecht",
     m_horizontal: "Waagerecht",
-    al_no_heat: "Nachts nicht geheizt",
+    al_no_heat: "Im Niedertarif nicht geheizt",
     no_heat_line: "Kein Aufheizen zwischen {from} und {to}",
     heats_one: "{n} Aufheizung heute",
     heats_many: "{n} Aufheizungen heute",

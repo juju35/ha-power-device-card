@@ -222,7 +222,7 @@ export default {
     k_water_heater: "Bojler",
     m_vertical: "Pionowy",
     m_horizontal: "Poziomy",
-    al_no_heat: "Nie grzał w nocy",
+    al_no_heat: "Nie grzał w tańszej taryfie",
     no_heat_line: "Brak grzania między {from} a {to}",
     heats_one: "{n} grzanie dziś",
     heats_few: "{n} grzania dziś",

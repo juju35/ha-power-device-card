@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Ūdens sildītājs",
     m_vertical: "Vertikāls",
     m_horizontal: "Horizontāls",
-    al_no_heat: "Naktī nesildīja",
+    al_no_heat: "Nesildīja lētajā tarifā",
     no_heat_line: "Nav sildīšanas no {from} līdz {to}",
     heats_one: "{n} uzsildīšana šodien",
     heats_many: "{n} uzsildīšanas šodien",

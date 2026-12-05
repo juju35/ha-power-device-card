@@ -222,7 +222,7 @@ export default {
     k_water_heater: "Bojler",
     m_vertical: "Svislý",
     m_horizontal: "Vodorovný",
-    al_no_heat: "V noci nehřál",
+    al_no_heat: "Nehřál v nízkém tarifu",
     no_heat_line: "Žádný ohřev mezi {from} a {to}",
     heats_one: "{n} ohřev dnes",
     heats_few: "{n} ohřevy dnes",

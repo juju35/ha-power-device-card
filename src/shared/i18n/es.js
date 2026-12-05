@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Termo eléctrico",
     m_vertical: "Vertical",
     m_horizontal: "Horizontal",
-    al_no_heat: "No calentó anoche",
+    al_no_heat: "No calentó en horas valle",
     no_heat_line: "Sin calentar entre {from} y {to}",
     heats_one: "{n} calentamiento hoy",
     heats_many: "{n} calentamientos hoy",

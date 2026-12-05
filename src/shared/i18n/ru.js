@@ -222,7 +222,7 @@ export default {
     k_water_heater: "Водонагреватель",
     m_vertical: "Вертикальный",
     m_horizontal: "Горизонтальный",
-    al_no_heat: "Не грел ночью",
+    al_no_heat: "Не грел по льготному тарифу",
     no_heat_line: "Нет нагрева с {from} до {to}",
     heats_one: "{n} нагрев сегодня",
     heats_few: "{n} нагрева сегодня",

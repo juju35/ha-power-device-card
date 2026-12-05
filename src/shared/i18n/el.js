@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Θερμοσίφωνας",
     m_vertical: "Κάθετος",
     m_horizontal: "Οριζόντιος",
-    al_no_heat: "Δεν ζέστανε χθες βράδυ",
+    al_no_heat: "Δεν ζέστανε σε ώρες χαμηλής χρέωσης",
     no_heat_line: "Καμία θέρμανση από {from} έως {to}",
     heats_one: "{n} θέρμανση σήμερα",
     heats_many: "{n} θερμάνσεις σήμερα",

@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Water heater",
     m_vertical: "Vertical",
     m_horizontal: "Horizontal",
-    al_no_heat: "Didn't heat last night",
+    al_no_heat: "Didn't heat during off-peak hours",
     no_heat_line: "No heat-up between {from} and {to}",
     heats_one: "{n} heat-up today",
     heats_many: "{n} heat-ups today",

@@ -222,7 +222,7 @@ export default {
     k_water_heater: "Bojler",
     m_vertical: "Navpični",
     m_horizontal: "Vodoravni",
-    al_no_heat: "Ponoči ni grel",
+    al_no_heat: "Ni grel v nizki tarifi",
     no_heat_line: "Brez gretja med {from} in {to}",
     heats_one: "{n} gretje danes",
     heats_few: "{n} gretja danes",

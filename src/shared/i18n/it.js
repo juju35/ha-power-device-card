@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Scaldabagno",
     m_vertical: "Verticale",
     m_horizontal: "Orizzontale",
-    al_no_heat: "Non ha scaldato stanotte",
+    al_no_heat: "Non ha scaldato in fascia bassa",
     no_heat_line: "Nessun riscaldamento tra le {from} e le {to}",
     heats_one: "{n} riscaldamento oggi",
     heats_many: "{n} riscaldamenti oggi",

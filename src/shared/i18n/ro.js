@@ -222,7 +222,7 @@ export default {
     k_water_heater: "Boiler",
     m_vertical: "Vertical",
     m_horizontal: "Orizontal",
-    al_no_heat: "Nu a încălzit azi-noapte",
+    al_no_heat: "Nu a încălzit în tariful redus",
     no_heat_line: "Nicio încălzire între {from} și {to}",
     heats_one: "{n} încălzire azi",
     heats_few: "{n} încălziri azi",

@@ -221,7 +221,7 @@ export default {
     k_water_heater: "Termoacumulador",
     m_vertical: "Vertical",
     m_horizontal: "Horizontal",
-    al_no_heat: "Não aqueceu esta noite",
+    al_no_heat: "Não aqueceu nas horas de vazio",
     no_heat_line: "Sem aquecimento entre as {from} e as {to}",
     heats_one: "{n} aquecimento hoje",
     heats_many: "{n} aquecimentos hoje",
