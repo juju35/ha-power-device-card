@@ -9,6 +9,7 @@ import { rcPerRegistry } from "./core.js";
 // Most specific first: a dishwasher is not a washer, a phone charger is not a laptop.
 export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
+  ["water_heater", /water.?heater|hot.?water|chauffe.?eau|cumulus|ballon d.?eau|boiler|warmwasser|hei[sß]wasserspeicher|durchlauferhitzer|calentador de agua|\btermo\b|termo.?el[eé]ctrico|scaldabagno|scaldacqua|termoacumulador|esquentador|warmwaterboiler|bojler|podgrzewacz wody|termoplonjor|vandvarmer|varmtvandsbeholder|varmvattenberedare|varmvattenbehållare|бойлер|бојлер|водонагрев|водонагрів|ohřívač vody|ohrievač vody|vízmelegítő|ūdens sildītāj|θερμοσίφων/],
   ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
   ["airfryer", /air.?fr[iy]|friteuse|fritteuse|freidora|friggitrice|frytkownic|fritadeira|friteuz|frituregryde|fritös|фритюр|olajsüt|fritéz|cvrtnik|frituras|φριτέζα/],
   ["microwave", /micro.?wave|micro.?ondes?|mikrowell|microondas|microonde|magnetron|mikrofal|microunde|mikrob[øo]lge|mikrov[aå]gs|микровълнов|микроволнов|мікрохвил|микроталас|mikrotalas|mikrohull|mikrovln|mikroval|mikroviļņ|μικροκυμ/],
@@ -34,6 +35,7 @@ export const PD_KIND_NAMES = [
 export const PD_KINDS = [...PD_KIND_NAMES.map(([k]) => k), "plug"];
 // Where each kind is drawn: the room behind it and the strip it stands on.
 export const PD_ROOM = {
+  water_heater: "laundry",
   radiator: "living",
   airfryer: "kitchen",
   microwave: "kitchen",
@@ -96,6 +98,10 @@ export const PD_MODELS = {
     ["studio", /studio|d[eé]pendance|\bannexe?\b|g[iî]te|guest|bureau|office|nebengeb|g[aä]stehaus|anexo|casa de|dependenc|bijgebouw|gastenverblijf|gæstehus|gäststuga|флигел|гостев|melléképület|vendégház|παράρτημα|ξενών/],
     ["pool_house", /pool|piscin|schwimm|zwembad|basen|бассейн|басейн|басен|medence|baz[eé]n|baseins|πισίν/],
   ],
+  water_heater: [
+    ["vertical", null],
+    ["horizontal", /horizontal|horizontale?|waagerecht|liegend|orizzontale|horizontaal|liggend|poziom|vodorovn|horizontáln|горизонт|хоризонт|vízszintes|horizontāl|οριζόντ/],
+  ],
   coffee: [
     ["espresso", null],
     ["filter", /filter|filtre|drip|goteo|americana|filtro|przelew|bryggare|шварц|капельн|крапельн|filteres|prekvapk|překap|na filter|filtra|φίλτρου/],
@@ -114,6 +120,8 @@ export const PD_COLD = new Set(["fridge", "freezer"]);
 export const PD_WARM = new Set(["radiator"]);
 // Buildings: what they draw comes and goes with the day, so they have no cycles and never show as done.
 export const PD_BUILDING = new Set(["outbuilding"]);
+// Water heaters: heated by a thermostat, often during the off-peak hours; they never show as done either.
+export const PD_WATER = new Set(["water_heater"]);
 // Festive lights: lit or not (no cycles, never done), with how long they stayed lit and a season's calendar.
 export const PD_FESTIVE = new Set(["tree"]);
 
@@ -263,15 +271,80 @@ export const pdAnalyse = (points, { now, threshold, gap, midnight }) => {
   return { cycles, today, peak, duty };
 };
 
+// Hours "HH:MM-HH:MM" as minutes since midnight { from, to }; null when they do not parse.
+export const pdHours = (hours) => {
+  const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*-\s*(\d{1,2})(?::(\d{2}))?\s*$/.exec(String(hours ?? ""));
+  if (!m || Number(m[1]) > 24 || Number(m[3]) > 24 || Number(m[2] || 0) > 59 || Number(m[4] || 0) > 59) return null;
+  return { from: Number(m[1]) * 60 + Number(m[2] || 0), to: Number(m[3]) * 60 + Number(m[4] || 0) };
+};
+
 // Whether `now` falls in `hours`, "HH:MM-HH:MM" (across midnight when the end comes first: "23:00-06:00").
 export const pdQuiet = (hours, now) => {
-  const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*-\s*(\d{1,2})(?::(\d{2}))?\s*$/.exec(String(hours || ""));
-  if (!m) return false;
-  const from = Number(m[1]) * 60 + Number(m[2] || 0);
-  const to = Number(m[3]) * 60 + Number(m[4] || 0);
+  const h = pdHours(hours);
+  if (!h) return false;
   const d = new Date(now);
   const t = d.getHours() * 60 + d.getMinutes();
-  return from <= to ? t >= from && t < to : t >= from || t < to;
+  return h.from <= h.to ? t >= h.from && t < h.to : t >= h.from || t < h.to;
+};
+
+// Off-peak hours (`off_peak`): one "HH:MM-HH:MM" window or a list of them, each across midnight when its end comes
+// first ("22:00-06:00"), the whole day when both ends are the same. Their windows as { from, to } minutes.
+export const pdOffPeakHours = (spec) =>
+  (Array.isArray(spec) ? spec : String(spec ?? "").split(/[,;]/))
+    .map(pdHours)
+    .filter(Boolean);
+
+// Each time those windows open between `from` and `to` (ms): { start, end }, sorted, one that has begun but not ended
+// included. Local midnights, so a change of clock (summer time) keeps the hours as written.
+export const pdOffPeak = (spec, from, to) => {
+  const out = [];
+  const hours = pdOffPeakHours(spec);
+  if (!hours.length) return out;
+  const day = new Date(from);
+  day.setHours(0, 0, 0, 0);
+  day.setDate(day.getDate() - 1);
+  for (; day.getTime() < to; day.setDate(day.getDate() + 1)) {
+    for (const h of hours) {
+      const start = new Date(day).setHours(Math.floor(h.from / 60), h.from % 60, 0, 0);
+      const close = new Date(day);
+      if (h.to <= h.from) close.setDate(close.getDate() + 1);
+      const end = close.setHours(Math.floor(h.to / 60), h.to % 60, 0, 0);
+      if (end > from && start < to) out.push({ start, end });
+    }
+  }
+  return out.sort((a, b) => a.start - b.start);
+};
+
+// The off-peak windows from an on/off entity's history (`on` meaning off-peak: a binary sensor, a schedule): its
+// stretches on as { start, end }, the one still on ending at Infinity.
+export const pdOnSpans = (rows) => {
+  const out = [];
+  const steps = (rows || [])
+    .map((r) => ({ t: Math.round((r.lu ?? Date.parse(r.last_updated ?? r.last_changed) / 1000) * 1000), on: (r.s ?? r.state) === "on" }))
+    .filter((p) => Number.isFinite(p.t))
+    .sort((a, b) => a.t - b.t);
+  for (const p of steps) {
+    const last = out.at(-1);
+    if (p.on && !(last && last.end === Infinity)) out.push({ start: p.t, end: Infinity });
+    else if (!p.on && last && last.end === Infinity) last.end = p.t;
+  }
+  return out;
+};
+
+// A water heater that did not heat: the off-peak windows that closed in the last 24 hours, the history covering at
+// least half of each, with no heat-up (power at or above `threshold`) in any of them nor since. [] when it heated, or
+// when no such window has closed yet.
+export const pdMissed = (points, windows, { now, threshold }) => {
+  const first = points?.[0]?.t;
+  if (first == null || !windows?.length) return [];
+  const due = windows.filter((w) => w.end <= now && w.end > now - 864e5 && first <= (w.start + w.end) / 2);
+  if (!due.length) return [];
+  const since = Math.max(first, Math.min(...due.map((w) => w.start)));
+  for (let i = 0; i < points.length; i++) {
+    const end = Math.min(points[i + 1]?.t ?? now, now);
+    if (points[i].w >= threshold && end > since) return [];
+  }
+  return due;
 };
 
 // The energy (kWh) and its cost from `from` to `now`: each step of the power history (W) priced at the price in force

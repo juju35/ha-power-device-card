@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -219,7 +219,7 @@ export class PowerDeviceCard extends RcCard {
     else state = "idle";
     const current = state === "running" && last && now - last.end < gap ? last : null;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
-    const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, now, midnight, id: e.power });
+    const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, cycles: a?.cycles, now, midnight, id: e.power });
     // A towel rail says so, not "Radiator".
     const kindName = this._t(kind === "radiator" && model === "towel" ? "m_towel" : `k_${kind}`);
     const todays = a ? a.cycles.filter((x) => x.end > midnight) : [];
@@ -281,7 +281,7 @@ export class PowerDeviceCard extends RcCard {
 
   // What a fridge, a freezer or a filter coffee maker adds: its compressor cooling or resting, its temperatures and
   // alerts (door open, too warm, no power, running non-stop); a filter coffee maker brewing, then keeping warm.
-  _extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, now, midnight, id }) {
+  _extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, cycles, now, midnight, id }) {
     const h = this._hass;
     const c = this._config;
     if (kind === "coffee" && model === "filter" && state === "running" && current) {
@@ -291,6 +291,7 @@ export class PowerDeviceCard extends RcCard {
       return { phase: warm ? "warm" : "brewing", phaseSince: warm ? current.start + brew : current.start, offIn: c.auto_off === false ? null : current.start + off - now };
     }
     if (PD_WARM.has(kind)) return this._warm({ state });
+    if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, cycles, now });
     if (PD_BUILDING.has(kind)) return this._building({ state, w, standbyAt, switchedOff, series, now });
     if (PD_FESTIVE.has(kind)) return this._festive({ state, w, threshold, series, now, midnight, id });
     if (!PD_COLD.has(kind)) return {};
@@ -348,6 +349,69 @@ export class PowerDeviceCard extends RcCard {
     else if (heating) out.state = "heating";
     else if (state !== "offline") out.state = "holding";
     return out;
+  }
+
+  // What a water heater adds: heating or at temperature (never done), its off-peak windows (`off_peak`), the time its
+  // thermostat cuts it off (due at the average heat-up's length while it heats, else when the last heat-up ended —
+  // unless that was the end of an off-peak window, the contactor's doing), and the alert when it did not heat during
+  // the off-peak hours (its breaker tripped, its contactor failed).
+  _water({ state, current, last, w, threshold, switchedOff, points, cycles, now }) {
+    const heating = state === "running";
+    const windows = this._offPeak(now);
+    // The whole history fetched (from 24 hours before it was fetched), closed by the live reading.
+    const all = points ? [...points, ...(w != null ? [{ t: now, w }] : [])] : null;
+    const missed = windows && all && !heating && !switchedOff && state !== "offline" ? pdMissed(all, windows, { now, threshold }) : [];
+    const done = (cycles || []).filter((x) => x !== current && x.end - x.start >= 60000);
+    const avg = done.length ? done.reduce((s, x) => s + x.end - x.start, 0) / done.length : null;
+    let cutoff = null;
+    if (heating && current && avg && current.start + avg > now) cutoff = current.start + avg;
+    else if (!heating && last && !(windows || []).some((x) => Math.abs(x.end - last.end) < PD_CONTACTOR_MS)) cutoff = last.end;
+    const out = { water: true, cooling: heating, offPeak: windows, missed, alert: missed.length ? "no_heat" : null, cutoff, cutoffEst: heating && cutoff != null };
+    if (missed.length) out.state = "alert";
+    else if (heating) out.state = "heating";
+    else if (state === "offline") out.state = undefined;
+    else if (switchedOff || !last) out.state = state === "standby" && !switchedOff ? "standby" : "idle";
+    else out.state = "holding";
+    return out;
+  }
+
+  // The off-peak windows (`off_peak`) of the last two days: from its hours, or from the history of an on/off entity
+  // (on meaning off-peak). null with none.
+  _offPeak(now) {
+    const spec = this._config.off_peak;
+    if (spec == null || spec === "" || (Array.isArray(spec) && !spec.length)) return null;
+    if (typeof spec === "string" && /^[a-z_]+\.\w+$/.test(spec.trim())) return this._spans(spec.trim(), now);
+    const list = pdOffPeak(spec, now - 2 * PD_DAY_MS, now);
+    return list.length ? list : null;
+  }
+
+  // An on/off entity's stretches on over the last 36 hours, fetched again every PD_HISTORY_MS ([] until it is there).
+  _spans(id, now) {
+    const h = this._hass;
+    if (typeof h.callWS !== "function") return [];
+    const cache = this._spanHist;
+    if (cache?.id === id && (cache.pending || now - cache.at < PD_HISTORY_MS)) return cache.spans;
+    this._spanHist = { id, at: now, pending: true, spans: cache?.id === id ? cache.spans : [] };
+    Promise.resolve(h.callWS({ type: "history/history_during_period", start_time: new Date(now - 1.5 * PD_DAY_MS).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false }))
+      .then((res) => {
+        if (this._spanHist?.id !== id) return;
+        this._spanHist = { id, at: Date.now(), spans: pdOnSpans(res?.[id]) };
+        this._sig = null;
+        this._render();
+      })
+      .catch(() => {
+        if (this._spanHist?.id === id) this._spanHist = { id, at: Date.now(), spans: [] };
+      });
+    return this._spanHist.spans;
+  }
+
+  // A time of day in the card's language: 22:00, 10:00 PM.
+  _hm(t) {
+    try {
+      return new Intl.DateTimeFormat(this._lang(), { hour: "numeric", minute: "2-digit" }).format(new Date(t));
+    } catch {
+      return new Date(t).toTimeString().slice(0, 5);
+    }
   }
 
   // What an outbuilding adds: in use or not (it has no cycles), its door and window, its temperature, and its alerts —
@@ -441,6 +505,7 @@ export class PowerDeviceCard extends RcCard {
 
   _icon(m) {
     if (m.state === "offline") return "mdi:power-plug-off-outline";
+    if (m.alert === "no_heat") return "mdi:water-boiler-alert";
     return (m.building && PD_BUILDING_ICONS[m.model]) || PD_KIND_ICONS[m.kind] || "mdi:power-plug-outline";
   }
 
@@ -464,6 +529,7 @@ export class PowerDeviceCard extends RcCard {
       return this._t(`st_${m.state}`);
     }
     if (m.state === "alert") {
+      if (m.alert === "no_heat") return this._t("no_heat_line", { from: this._hm(m.missed[0].start), to: this._hm(m.missed[0].end) });
       if (m.alert === "window") return this._t("window_line");
       if (m.alert === "cold") return this._t("cold_line", { min: `${this._fmt(m.min, m.min % 1 ? 1 : 0)} ${m.temp?.unit || "°C"}` });
       if (m.alert === "door") return m.doorSince ? this._t("door_for", { d: pdDur(now - m.doorSince) }) : this._t("al_door");
@@ -508,6 +574,7 @@ export class PowerDeviceCard extends RcCard {
           temp: m.temp ? `${Math.round(m.temp.v)}°` : "",
           hot: m.alert === "warm",
           clock: m.kind === "microwave" ? pdClock(this._lang()) : "",
+          alarm: m.alert === "no_heat",
         });
     return `
       <div class="banner r-${room}${night ? " night" : ""}">
@@ -673,11 +740,23 @@ export class PowerDeviceCard extends RcCard {
     if (!d) return "";
     const area = `${d}L300 58L${x(Math.max(m.series[0].t, from))} 58Z`;
     const ty = y(m.threshold);
+    // A water heater's off-peak windows as bands behind the curve, red where it did not heat.
+    const bands = (m.offPeak || [])
+      .filter((w) => w.end > from && w.start < now)
+      .map((w) => {
+        const a = Number(x(w.start));
+        const b = Number(x(w.end));
+        return `<rect class="${m.missed?.includes(w) ? "miss" : "hc"}" x="${a.toFixed(1)}" y="0" width="${(b - a).toFixed(1)}" height="58"/>`;
+      })
+      .join("");
+    const hours = m.offPeak && !(typeof this._config.off_peak === "string" && /^[a-z_]+\.\w+$/.test(this._config.off_peak.trim())) ? pdOffPeakHours(this._config.off_peak) : [];
+    const hm = (v) => this._hm(new Date(now).setHours(Math.floor(v / 60), v % 60, 0, 0));
+    const legend = hours.length ? this._t("off_peak_at", { h: hours.map((h) => `${hm(h.from)}–${hm(h.to)}`).join(", ") }) : this._t("on_from", { w: rcWatts(m.threshold, this._lang()) });
     return `
       <div class="gr">
-        <div class="gh">${pdIcon(PD_SVG.curve)}<span>${rcEsc(this._t("last_24h"))}</span><span class="gt">${rcEsc(this._t("on_from", { w: rcWatts(m.threshold, this._lang()) }))}</span></div>
+        <div class="gh">${pdIcon(PD_SVG.curve)}<span>${rcEsc(this._t("last_24h"))}</span><span class="gt" title="${rcEsc(legend)}">${rcEsc(legend)}</span></div>
         <svg class="cv" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="${rcEsc(this._t("last_24h"))}">
-          <line x1="0" y1="58" x2="300" y2="58" class="base"/>
+          ${bands}<line x1="0" y1="58" x2="300" y2="58" class="base"/>
           <line x1="0" y1="${ty}" x2="300" y2="${ty}" class="thr"/>
           <path d="${area}" class="ar"/><path d="${d}" class="ln"/>
         </svg>
@@ -770,6 +849,12 @@ export class PowerDeviceCard extends RcCard {
     if (m.mode) out.push([PD_SVG.thermo, `${this._t(`pw_${m.mode}`)}${aim}`]);
     if (m.building) {
       if (m.temp) out.push([PD_SVG.thermo, `${this._fmt(m.temp.v, m.temp.v % 1 ? 1 : 0)} ${m.temp.unit}`]);
+      return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
+    }
+    if (m.water) {
+      if (m.cycles) out.push([PD_SVG.cycle, this._tn("heats", m.cycles)]);
+      if (m.avg) out.push([PD_SVG.clock, this._t("avg_heat", { d: pdDur(m.avg) })]);
+      if (m.cutoff != null) out.push([PD_SVG.thermo, this._t(m.cutoffEst ? "cutoff_est" : "cutoff_at", { t: this._hm(m.cutoff) })]);
       return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
     }
     if (m.phase && m.offIn > 0) out.push([PD_SVG.clock, this._t("auto_off_in", { d: pdDur(m.offIn) })]);
@@ -914,12 +999,15 @@ export class PowerDeviceCard extends RcCard {
     .gr { margin-top: 12px; }
     .gh { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--secondary-text-color); }
     .gh svg { width: 15px; height: 15px; flex: none; }
-    .gt { margin-left: auto; font-size: 11px; letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--c) 55%, var(--primary-text-color, #212121)); white-space: nowrap; }
+    .gt { margin-left: auto; font-size: 11px; letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--c) 55%, var(--primary-text-color, #212121)); white-space: nowrap;
+          min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .cv { display: block; width: 100%; height: 64px; margin-top: 6px; overflow: visible; }
     .cv .base { stroke: var(--divider-color, rgba(127,127,127,.25)); stroke-width: 1; vector-effect: non-scaling-stroke; }
     .cv .thr { stroke: var(--c); stroke-opacity: .65; stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
     .cv .ln { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
     .cv .ar { fill: var(--c); fill-opacity: .14; stroke: none; }
+    .cv .hc { fill: #4f7fd6; fill-opacity: .13; }
+    .cv .miss { fill: #e03131; fill-opacity: .16; }
     .gx { display: flex; justify-content: space-between; font-size: 10px; color: var(--secondary-text-color); margin-top: 2px; }
     /* A Christmas tree's season: a calendar of its days. */
     .ss { margin-top: 14px; }

@@ -301,6 +301,64 @@ export const pdTree = ({ on, moving, night }) => {
     ${gift(110, 14, 11, "#e05252", "#ffd166")}${gift(158, 12, 8, "#4c8fd6", "#ffffff")}${gift(171, 9, 12, "#7bd389", "#e05252")}`;
 };
 
+// A water heater on the laundry's wall, its pipes down to the floor (y = 80): a vertical tank (`vertical`) with a window
+// on its heating element, or a horizontal one on wall brackets (`horizontal`). Heating, the element glows, the tank
+// warms from the bottom up, heat rises and the indicator blinks in `accent`; at temperature (`ready`) the indicator is
+// green; when it did not heat (`alarm`), the indicator and a red badge blink, the dial reads cold and frost shows.
+export const pdWaterHeater = (model, { on, ready, alarm, moving, uid, night, accent }) => {
+  const id = (n) => `${n}${uid}`;
+  const body = night ? "#c3cad2" : "#f8f9fb";
+  const edge = night ? "#8a939d" : "#c3cad2";
+  const cap = night ? "#a9b2bc" : "#e3e7ec";
+  const shine = night ? 0.12 : 0.55;
+  const steel = "#8f9aa6";
+  const glowAnim = moving ? `<animate attributeName="opacity" values=".55;1;.55" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : "";
+  const blink = moving ? `<animate attributeName="opacity" values="1;.35;1" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : "";
+  const lamp = alarm ? "#e03131" : on ? accent : ready ? "#2e9d5a" : null;
+  const led = (x, y) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${lamp || "#59616b"}">${(on || alarm) && moving ? `<animate attributeName="opacity" values="1;.25;1" dur="${(PD_LOOP / 2).toFixed(2)}s" repeatCount="indefinite"/>` : ""}</circle>`;
+  // The dial: its needle up when hot, down-left (blue) when cold.
+  const dial = (x, y) =>
+    `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="${edge}"/><path d="M${x} ${y}${alarm ? "l-2.6 2.6" : "l2.6-2.6"}" stroke="${alarm ? "#3b82f6" : on ? accent : ready ? "#2e9d5a" : "#59616b"}" stroke-width="1.3" stroke-linecap="round"/>`;
+  const pipes = (xc, xh, y0) =>
+    `<path d="M${xc} ${y0}V80" stroke="${night ? "#3d7fb8" : "#4dabf7"}" stroke-width="2.6"/><path d="M${xh} ${y0}V80" stroke="${night ? "#c0504d" : "#ff6b6b"}" stroke-width="2.6"/>
+    <rect x="${xc - 3.5}" y="72" width="7" height="5" rx="1.2" fill="${night ? "#7a838d" : "#adb5bd"}"/><rect x="${xc + 3.5}" y="73.5" width="3" height="2" fill="#e5484d"/>`;
+  const waves = (xs, y) =>
+    on
+      ? `<g stroke="${accent}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".75">${xs
+          .map((x, i) => {
+            const b = ((i * PD_LOOP) / xs.length).toFixed(2);
+            const a = moving ? `<animateTransform attributeName="transform" type="translate" values="0 3;0 -4" dur="${PD_LOOP}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="${PD_LOOP}s" begin="${b}s" repeatCount="indefinite"/>` : "";
+            return `<path d="M${x} ${y}q-2-2.5 0-5t0-5">${a}</path>`;
+          })
+          .join("")}</g>`
+      : "";
+  const badge = (x, y) => (alarm ? `<g>${blink}<circle cx="${x}" cy="${y}" r="6" fill="#e03131"/><path d="M${x} ${y - 3.5}v4.2M${x} ${y + 3}v.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>` : "");
+  const warm = (x, y, w, h) =>
+    `<defs><linearGradient id="${id("wg")}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${accent}" stop-opacity=".55"/><stop offset=".6" stop-color="${accent}" stop-opacity=".12"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></linearGradient></defs>${
+      on ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id("wg")})">${glowAnim}</rect>` : ""
+    }`;
+  if (model === "horizontal") {
+    return `<defs><clipPath id="${id("wt")}"><rect x="100" y="22" width="78" height="34" rx="16"/></clipPath></defs>${waves([118, 138, 158], 18)}
+    <path d="M114 22V12h6M164 22V12h-6" stroke="${steel}" stroke-width="2.4" fill="none"/>${pipes(162, 170, 54)}
+    <rect x="100" y="22" width="78" height="34" rx="16" fill="${body}" stroke="${edge}"/>
+    <g clip-path="url(#${id("wt")})">${warm(100, 22, 78, 34)}<rect x="160" y="22" width="20" height="34" fill="${cap}"/><path d="M160 22v34" stroke="${edge}"/></g>
+    <rect x="104" y="25" width="54" height="4" rx="2" fill="#fff" opacity="${shine}"/>
+    <rect x="132" y="33" width="20" height="14" rx="5" fill="${night ? "#1d2128" : "#2b3038"}"/>${on ? `<ellipse cx="142" cy="40" rx="9" ry="6" fill="${accent}" opacity=".35">${glowAnim}</ellipse>` : ""}
+    <path d="M136 43V38a2 2 0 0 1 4 0v5M144 43V38a2 2 0 0 1 4 0v5" fill="none" stroke="${on ? "#ff5a1f" : night ? "#6b7480" : "#9aa3ae"}" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="132" y="33" width="20" height="14" rx="5" fill="none" stroke="${edge}"/>
+    ${dial(118, 40)}${led(169, 39)}${badge(178, 18)}${pdFrost([[106, 66], [118, 72]], alarm, moving)}`;
+  }
+  return `<defs><clipPath id="${id("wt")}"><rect x="124" y="4" width="32" height="66" rx="15"/></clipPath></defs>
+    <rect x="119" y="14" width="6" height="4" rx="1" fill="${steel}"/><rect x="119" y="52" width="6" height="4" rx="1" fill="${steel}"/>${waves([114, 166], 40)}
+    ${pipes(134, 146, 68)}
+    <rect x="124" y="4" width="32" height="66" rx="15" fill="${body}" stroke="${edge}"/>
+    <g clip-path="url(#${id("wt")})">${warm(124, 4, 32, 66)}<rect x="124" y="60" width="32" height="12" fill="${cap}"/><path d="M124 60h32" stroke="${edge}" stroke-width="1"/></g>
+    <rect x="126" y="8" width="5" height="50" rx="2.5" fill="#fff" opacity="${shine}"/>${dial(140, 20)}
+    <rect x="130" y="34" width="20" height="24" rx="5" fill="${night ? "#1d2128" : "#2b3038"}"/>${on ? `<ellipse cx="140" cy="50" rx="10" ry="8" fill="${accent}" opacity=".35">${glowAnim}</ellipse>` : ""}
+    <path d="M135 55V40a2.5 2.5 0 0 1 5 0v15M140 55V42a2.5 2.5 0 0 1 5 0v13" fill="none" stroke="${on ? "#ff5a1f" : night ? "#6b7480" : "#9aa3ae"}" stroke-width="2" stroke-linecap="round">${on && moving ? `<animate attributeName="stroke" values="#ff5a1f;#ffb347;#ff5a1f" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : ""}</path>
+    <rect x="130" y="34" width="20" height="24" rx="5" fill="none" stroke="${edge}"/>${led(140, 65)}${badge(162, 8)}${pdFrost([[112, 62], [168, 54]], alarm, moving)}`;
+};
+
 // A microwave on the worktop, centred on x = 140. Running: the inside lit, the dish turning on its plate, the display
 // counting down; on standby, the display shows the time (`clock`); otherwise dark, the door shut.
 export const pdMicrowave = ({ on, standby, moving, night, clock = "12:00" }) => {
@@ -328,7 +386,7 @@ export const pdMicrowave = ({ on, standby, moving, night, clock = "12:00" }) => 
 
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
-export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock }) => {
+export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready, alarm }) => {
   const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
   const dark = night ? "#1b1f25" : "#2b2f36";
   const glow = `url(#g${uid})`;
@@ -339,6 +397,8 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
         <rect x="124" y="30" width="32" height="9" rx="2" fill="#12151b"/>${on ? '<rect x="130" y="33" width="20" height="3" rx="1.5" fill="#ff9a3c"/>' : ""}
         <rect x="121" y="44" width="38" height="24" rx="7" fill="${on ? glow : "#3a3f47"}" stroke="#454b55" stroke-width="2"/>
         <rect x="132" y="70" width="16" height="5" rx="2.5" fill="#4a505a"/>`;
+    case "water_heater":
+      return pdWaterHeater(model, { on, ready, alarm, moving, uid, night, accent });
     case "microwave":
       return pdMicrowave({ on, standby, moving, night, clock });
     case "kettle":
@@ -456,11 +516,11 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
 
 // The illustration: the room, a halo in the state's colour while it runs, the appliance (or `image`, the user's own
 // picture, fitted in a 64 px box on the ground).
-export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock }) => {
+export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, alarm }) => {
   const accent = (kind === "radiator" && state === "heating" && PD_PILOT_COLORS[phase]) || PD_ACCENTS[state];
   const on = state === "running" || state === "cooling" || state === "heating" || !!cooling;
   const standby = state === "standby";
-  const moving = animate && (on || !!door || !!frost);
+  const moving = animate && (on || !!door || !!frost || !!alarm);
   const defs = `<defs>
       <radialGradient id="h${uid}"><stop offset="0" stop-color="${accent}" stop-opacity=".3"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient>
       <radialGradient id="g${uid}" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="#ffd27a"/><stop offset=".6" stop-color="#ff9a3c"/><stop offset="1" stop-color="#c2410c"/></radialGradient>
@@ -470,7 +530,7 @@ export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
   const thing = image
     ? `<image href="${rcEsc(image)}" x="108" y="16" width="64" height="64" preserveAspectRatio="xMidYMax meet"${state === "idle" || state === "offline" ? ' opacity=".75"' : ""}/>`
-    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock });
+    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready: state === "holding", alarm });
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 

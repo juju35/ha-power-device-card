@@ -332,6 +332,29 @@ const SCENES = {
     season: { first: "2026-12-01", watts: 48, evenings: [[17, 22], [17, 23], [17.5, 22.5], [18, 21], [17, 23.5], [16.5, 23], [17, 22], null, [17.5, 22], [17, 22.5], [17, 23.5]] },
     history: [[-1440, 48], [-1180, 0], [-730, 48], [-655, 0], [-100, 48]],
   },
+  // An electric water heater on a Zigbee plug (#44), late in the evening: heating since the off-peak hours began at
+  // 22:30, after last night's heat-up and a top-up at lunchtime.
+  "water-heater": {
+    name: "Water heater",
+    area: "Laundry",
+    model: "Zigbee smart plug",
+    now: "2026-11-17T23:55:00+01:00",
+    watts: 2140,
+    today: 5.35,
+    config: { price: 0.2068, off_peak: "22:30-06:30" },
+    history: [[-1440, 2150], [-1310, 0], [-675, 2140], [-610, 0], [-85, 2140], [-1, 2140]],
+  },
+  // A horizontal water heater the morning after a night it did not heat (its off-peak contactor failed).
+  "water-heater-alert": {
+    name: "Water heater",
+    area: "Laundry",
+    model: "Zigbee smart plug",
+    now: "2026-11-18T07:10:00+01:00",
+    watts: 0,
+    today: 0,
+    config: { model: "horizontal", price: 0.2068, off_peak: "22:30-06:30" },
+    history: [[-1440, 0], [-1420, 2100], [-1300, 0]],
+  },
   offline: {
     name: "Garage plug",
     area: "Garage",
