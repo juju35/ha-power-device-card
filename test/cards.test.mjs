@@ -766,11 +766,19 @@ test("a microwave (#42): in the kitchen, its countdown while it runs, its clock 
   let html = running.shadowRoot.innerHTML;
   assert.match(html, /class="banner r-kitchen"/);
   assert.match(html, />0:45</);
-  assert.doesNotMatch(html, />12:00</);
+  assert.doesNotMatch(html, /fill="#34d399"/, "no clock while it runs");
   html = (await shown("2")).shadowRoot.innerHTML;
   assert.match(html, /<span class="bpt">Standby<\/span>/);
-  assert.match(html, />12:00</);
+  assert.match(html, new RegExp(`>${pd.pdClock("en")}<`), "the display shows the time now");
   assert.doesNotMatch(html, />0:45</);
   html = (await shown("0")).shadowRoot.innerHTML;
-  assert.doesNotMatch(html, />12:00<|>0:45</);
+  assert.doesNotMatch(html, /fill="#34d399"|fill="#ffb347"/, "a dark display when off");
+});
+
+test("the microwave's clock: 24 hours in French, 12 hours without AM/PM in English", () => {
+  const t = new Date(2026, 11, 5, 14, 5).getTime();
+  assert.equal(pd.pdClock("fr", t), "14:05");
+  assert.equal(pd.pdClock("en-US", t), "2:05");
+  assert.equal(pd.pdClock("en-US", new Date(2026, 11, 5, 0, 30).getTime()), "12:30");
+  assert.equal(pd.pdClock("de", new Date(2026, 11, 5, 7, 9).getTime()), "07:09");
 });

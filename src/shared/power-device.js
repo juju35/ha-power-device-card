@@ -60,6 +60,19 @@ export const PD_ROOM = {
 };
 export const pdKindOf = (text) => PD_KIND_NAMES.find(([, re]) => re.test(String(text || "").toLowerCase()))?.[0] || "plug";
 
+// The time as a kitchen appliance's display shows it: 14:05, or 2:05 where the language counts in 12 hours (no AM/PM).
+export const pdClock = (lang, now = Date.now()) => {
+  const d = new Date(now);
+  let h12 = false;
+  try {
+    h12 = /^h1[12]$/.test(new Intl.DateTimeFormat(lang || "en", { hour: "numeric" }).resolvedOptions().hourCycle || "");
+  } catch {
+    h12 = false;
+  }
+  const h = d.getHours();
+  return `${h12 ? h % 12 || 12 : String(h).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
 // The looks a kind can take (`model`), the first being the default; found from the name too.
 export const PD_MODELS = {
   radiator: [

@@ -302,16 +302,16 @@ export const pdTree = ({ on, moving, night }) => {
 };
 
 // A microwave on the worktop, centred on x = 140. Running: the inside lit, the dish turning on its plate, the display
-// counting down; on standby, the display's clock alone; otherwise dark, the door shut.
-export const pdMicrowave = ({ on, standby, moving, night }) => {
+// counting down; on standby, the display shows the time (`clock`); otherwise dark, the door shut.
+export const pdMicrowave = ({ on, standby, moving, night, clock = "12:00" }) => {
   const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
   const inside = on ? "#ffe39a" : night ? "#14181d" : "#2a2f36";
-  // The display: a countdown ticking from 0:45 to 0:44 each loop while it runs, the clock on standby.
+  // The display: a countdown ticking from 0:45 to 0:44 each loop while it runs, the time on standby.
   const lcd = (text, color, k = 0) => {
     const tick = moving ? `<animate attributeName="opacity" values="${k ? "0;1" : "1;0"}" dur="${PD_LOOP}s" calcMode="discrete" repeatCount="indefinite"/>` : "";
     return `<text x="168.5" y="46.6" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700" font-size="5" fill="${color}"${k ? ' opacity="0"' : ""}>${text}${tick}</text>`;
   };
-  const display = on ? lcd("0:45", "#ffb347") + (moving ? lcd("0:44", "#ffb347", 1) : "") : standby ? lcd("12:00", "#34d399") : "";
+  const display = on ? lcd("0:45", "#ffb347") + (moving ? lcd("0:44", "#ffb347", 1) : "") : standby ? lcd(rcEsc(clock), "#34d399") : "";
   const dish = `<path d="M124 67q0-7 7-7t7 7z" fill="${on ? "#5aa9e6" : night ? "#2c3440" : "#3d4651"}"/><path d="M126 63.5h3" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>`;
   const turning = moving ? `<g>${dish}<animateTransform attributeName="transform" type="translate" values="0 0;5 0;0 0;-5 0;0 0" dur="${PD_LOOP}s" repeatCount="indefinite"/></g>` : dish;
   const glow = on ? `<rect x="110" y="44" width="40" height="24" rx="1.5" fill="#fff6d6" opacity=".55">${moving ? `<animate attributeName="opacity" values=".55;.3;.55" dur="${(PD_LOOP / 2).toFixed(2)}s" repeatCount="indefinite"/>` : ""}</rect>` : "";
@@ -328,7 +328,7 @@ export const pdMicrowave = ({ on, standby, moving, night }) => {
 
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
-export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot }) => {
+export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock }) => {
   const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
   const dark = night ? "#1b1f25" : "#2b2f36";
   const glow = `url(#g${uid})`;
@@ -340,7 +340,7 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
         <rect x="121" y="44" width="38" height="24" rx="7" fill="${on ? glow : "#3a3f47"}" stroke="#454b55" stroke-width="2"/>
         <rect x="132" y="70" width="16" height="5" rx="2.5" fill="#4a505a"/>`;
     case "microwave":
-      return pdMicrowave({ on, standby, moving, night });
+      return pdMicrowave({ on, standby, moving, night, clock });
     case "kettle":
       return `${pdSteam(128, 28, on, moving, 6)}<path d="M124 34h32l5 42h-42z" fill="${steel[1]}" stroke="${steel[2]}" stroke-width="1.5"/>
         <rect x="128" y="42" width="8" height="28" rx="3" fill="#a9d6f5"/>${on ? '<rect x="128" y="56" width="8" height="14" rx="3" fill="#ff9a3c"/>' : ""}
@@ -456,7 +456,7 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
 
 // The illustration: the room, a halo in the state's colour while it runs, the appliance (or `image`, the user's own
 // picture, fitted in a 64 px box on the ground).
-export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling }) => {
+export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock }) => {
   const accent = (kind === "radiator" && state === "heating" && PD_PILOT_COLORS[phase]) || PD_ACCENTS[state];
   const on = state === "running" || state === "cooling" || state === "heating" || !!cooling;
   const standby = state === "standby";
@@ -470,7 +470,7 @@ export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
   const thing = image
     ? `<image href="${rcEsc(image)}" x="108" y="16" width="64" height="64" preserveAspectRatio="xMidYMax meet"${state === "idle" || state === "offline" ? ' opacity=".75"' : ""}/>`
-    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot });
+    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock });
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 
