@@ -6,13 +6,14 @@
 import { rcPerRegistry } from "./core.js";
 
 // The kinds of appliance, each with its illustration; found from the name (any of the card's languages), else `plug`.
-// Most specific first: a dishwasher is not a washer, a phone charger is not a laptop. A water heater is not a gas,
-// combi, pellet, steam, coffee or tea boiler, nor a hot water circulation pump, nor a bare "termo" (a thermos, an
-// Italian termosifone): those stay with their own kind or a plug.
+// Most specific first: a dishwasher is not a washer, a phone charger is not a laptop. A water heater comes after the
+// coffee machine and the kettle (a coffee machine's boiler, a hot water kettle), and is none of what its exclusions
+// name anywhere in the name: a heating, gas, oil, wood or pellet boiler, a boiler room, a pool or aquarium heater, a
+// circulation pump, a tea boiler, a hot water dispenser or tap — nor a bare "termo" (a thermos, an Italian
+// termosifone): those stay with their own kind or a plug.
 export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
-  ["water_heater", /water.?heater|(?<!(?:pump|zirkul|circul).*)(?:hot.?water|warmwasser)(?!.*(?:pump|zirkul|circul))|chauffe.?eau|cumulus|ballon d.?eau|(?<!(?:gas|gaz|combi|kombi|pellet|steam|stoom|dampf|coffee|caf[eé]|kaffee|koffie|espresso|tea|thee|kook)[\s-]*)boiler(?![\s-]*\(?(?:gas|gaz|combi|kombi|pellet|steam))|hei[sß]wasserspeicher|durchlauferhitzer|calentador de agua|termo.?el[eé]ctrico|scaldabagno|scaldacqua|termoacumulador|esquentador|warmwaterboiler|bojler|podgrzewacz wody|termoplonjor|vandvarmer|varmtvandsbeholder|varmvattenberedare|varmvattenbehållare|бойлер|бојлер|водонагрев|водонагрів|ohřívač vody|ohrievač vody|vízmelegítő|ūdens sildītāj|θερμοσίφων/],
-  ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
+  ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?|immersion.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
   ["airfryer", /air.?fr[iy]|friteuse|fritteuse|freidora|friggitrice|frytkownic|fritadeira|friteuz|frituregryde|fritös|фритюр|olajsüt|fritéz|cvrtnik|frituras|φριτέζα/],
   ["microwave", /micro.?wave|micro.?ondes?|mikrowell|microondas|microonde|magnetron|mikrofal|microunde|mikrob[øo]lge|mikrov[aå]gs|микровълнов|микроволнов|мікрохвил|микроталас|mikrotalas|mikrohull|mikrovln|mikroval|mikroviļņ|μικροκυμ/],
   ["kettle", /kettle|bouilloire|wasserkocher|hervidor|bollitore|waterkoker|czajnik|chaleira|fierb[aă]tor|elkedel|vattenkokare|чайник|vízforral|kanvica|rychlovarn|grelnik|tējkanna|βραστήρ/],
@@ -20,6 +21,7 @@ export const PD_KIND_NAMES = [
   ["fridge", /fridge|frigo|r[eé]frig[eé]rat|refrigerator|k[uü]hl|nevera|frigor[ií]f|koelkast|lod[oó]wk|frigider|k[oø]leskab|kylsk[aå]p|хладилник|холодильник|хладњак|hladnjak|hűtő|chladni[cč]k|lednic|hladilnik|ledusskap|ψυγε/],
   ["freezer", /freez|cong[eé]la|gefrier|vriez|zamra[zż]ar|fryse|frys|морозил|фризер|замрзивач|zamrziva|fagyaszt|mrazni[cč]k|mraz[aá]k|zamrzoval|sald[eē]tav|καταψ/],
   ["coffee", /coffee|caf[eé]|espresso|kaffee|koffie|kawa|cafea|kaffe|кафе|кофе|кава|kávé|kávovar|kavni|kafij|καφ/],
+  ["water_heater", /^(?!.*(?:heating|central|\boil\b|fioul|\bwood|\bbois|biomass|pellet|\broom\b|\bgas|\bgaz|\bgás|\bpool|piscine|aquarium|kettle|coffee|caf[eé]|kaffee|koffie|espresso|\btea\b|\bthee\b|\btee|pump(?!.*water.?heater)|pompe(?! [aà] chaleur)|dispenser|\btap\b|quooker|combi|kombi|steam|stoom|dampf|\bkook|zirkul|circul)).*(?:water.?heater|hot.?water|warmwasser|chauffe.?eau|cumulus|ballon.{0,4}eau|thermodynamique|immersion|boiler|hei[sß]wasserspeicher|durchlauferhitzer|untertischspeicher|kleinspeicher|calentador de agua|termo.?el[eé]ctrico|scaldabagno|scaldacqua|termoacumulador|esquentador|warmwaterboiler|bojler|podgrzewacz wody|termoplonjor|vandvarmer|varmtvandsbeholder|varmvattenberedare|varmvattenbehållare|бойлер|бојлер|водонагрев|водонагрів|ohřívač vody|ohrievač vody|vízmelegítő|ūdens sildītāj|θερμοσίφων)/],
   ["beer", /beer|bi[eè]re|tireuse|bier|kegerator|perfectdraft|cerveza|birra|piwo|cerveja|\bbere\b|\bøl\b|\böl\b|пиво|sör|pivo|alus|μπύρ/],
   ["dishwasher", /dish.?wash|lave.?vaisselle|sp[uü]lmaschine|lavavajillas|lavastoviglie|vaatwasser|zmywark|lavar loi[cç]a|sp[aă]lat vase|opvask|diskmaskin|съдомиял|посудомо|mosogatóg|umýva[cč]k|myčk|pomivaln|trauku|πλυντήριο πιάτων/],
   ["washer", /wash(ing)?.?machine|washer|lave.?linge|waschmaschine|lavadora|lavatrice|wasmachine|pralk|m[aá]quina de lavar|ma[sș]in[aă] de sp[aă]lat|vaskemaskine|tv[aä]ttmaskin|перал|стирал|пральн|mosógép|práčk|pračk|pralni|veļas|πλυντήριο/],

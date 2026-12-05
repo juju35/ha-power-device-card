@@ -1135,3 +1135,44 @@ test("off-peak hours on the days the clocks change: kept as written, the alert s
   assert.equal((autumn.at(-1).end - autumn.at(-1).start) / 3600000, 9);
   assert.equal(new Date(autumn.at(-1).end).getHours(), 6);
 });
+
+test("water heater names: not a coffee machine's or tea boiler, a heating boiler, a pump, a pool heater; immersion heaters", () => {
+  const cases = {
+    "Coffee machine boiler": "coffee",
+    "Espresso machine boiler": "coffee",
+    "Kaffeemaschine Boiler": "coffee",
+    "Boiler koffiemachine": "coffee",
+    "Hot water kettle": "kettle",
+    "Heating boiler": "plug",
+    "Central heating boiler": "plug",
+    "Oil boiler": "plug",
+    "Biomass boiler": "plug",
+    "Wood boiler": "plug",
+    "Boiler room": "plug",
+    "Boiler room light": "plug",
+    "Boiler room (light)": "plug",
+    "Gas water heater": "plug",
+    "Esquentador a gás": "plug",
+    "Scaldabagno a gas": "plug",
+    "Pool water heater": "plug",
+    "Aquarium water heater": "plug",
+    "Hot water heater pump": "plug",
+    Teeboiler: "plug",
+    "Hot water dispenser": "plug",
+    "Instant hot water tap": "plug",
+    "Quooker boiler": "plug",
+    "Immersion heater": "water_heater",
+    "Ballon eau chaude": "water_heater",
+    "Ballon thermodynamique": "water_heater",
+    Untertischspeicher: "water_heater",
+    Kleinspeicher: "water_heater",
+    "Heat pump water heater": "water_heater",
+    "Electric boiler": "water_heater",
+    "Bathroom water heater": "water_heater",
+    "Chauffe-eau thermodynamique": "water_heater",
+    "Water heater element": "water_heater",
+    "Oil heater": "radiator",
+    "Space heater": "radiator",
+  };
+  for (const [name, kind] of Object.entries(cases)) assert.equal(pd.pdKindOf(name), kind, name);
+});
