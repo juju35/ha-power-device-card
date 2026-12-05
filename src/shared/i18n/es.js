@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Horas valle no reconocidas: {v}",
     ed_no_heat_alert: "Alertar si no ha calentado",
     ed_no_heat_alert_helper: "Termo con horas valle: una alerta tras dos periodos valle seguidos (más de 36 h) sin calentar",
+    st_off_peak_ended: "Horas valle terminadas",
   },
 };

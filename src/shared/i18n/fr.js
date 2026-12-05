@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Heures creuses non comprises : {v}",
     ed_no_heat_alert: "Alerter s'il n'a pas chauffé",
     ed_no_heat_alert_helper: "Chauffe-eau avec heures creuses : une alerte après deux plages d'heures creuses de suite (plus de 36 h) sans chauffe",
+    st_off_peak_ended: "Heures creuses finies",
   },
 };

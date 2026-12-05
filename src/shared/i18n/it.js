@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Fasce orarie economiche non riconosciute: {v}",
     ed_no_heat_alert: "Avvisa se non ha scaldato",
     ed_no_heat_alert_helper: "Scaldabagno con fasce economiche: un avviso dopo due fasce economiche di fila (oltre 36 h) senza riscaldamento",
+    st_off_peak_ended: "Fascia economica finita",
   },
 };

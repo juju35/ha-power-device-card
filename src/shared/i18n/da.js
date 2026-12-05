@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Lavlasttimer ikke forstået: {v}",
     ed_no_heat_alert: "Advar hvis den ikke har varmet",
     ed_no_heat_alert_helper: "Vandvarmer med lavlast: en advarsel efter to lavlastperioder i træk (over 36 t) uden opvarmning",
+    st_off_peak_ended: "Lavlast slut",
   },
 };

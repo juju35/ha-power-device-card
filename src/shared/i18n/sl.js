@@ -236,5 +236,6 @@ export default {
     off_peak_bad: "Ure nizke tarife niso prepoznane: {v}",
     ed_no_heat_alert: "Opozori, če ni grel",
     ed_no_heat_alert_helper: "Grelnik vode z nizko tarifo: opozorilo po dveh zaporednih obdobjih nizke tarife (več kot 36 h) brez gretja",
+    st_off_peak_ended: "Nizka tarifa končana",
   },
 };

@@ -236,5 +236,6 @@ export default {
     off_peak_bad: "Nie rozpoznano godzin taniej taryfy: {v}",
     ed_no_heat_alert: "Ostrzegaj, gdy nie grzał",
     ed_no_heat_alert_helper: "Podgrzewacz wody z tanią taryfą: ostrzeżenie po dwóch kolejnych okresach taniej taryfy (ponad 36 h) bez grzania",
+    st_off_peak_ended: "Tania taryfa zakończona",
   },
 };

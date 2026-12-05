@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Daluren niet begrepen: {v}",
     ed_no_heat_alert: "Waarschuwen als hij niet heeft verwarmd",
     ed_no_heat_alert_helper: "Boiler met daluren: een waarschuwing na twee daluurperiodes op rij (meer dan 36 u) zonder opwarmen",
+    st_off_peak_ended: "Daluren voorbij",
   },
 };

@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Nem értelmezhető kedvezményes órák: {v}",
     ed_no_heat_alert: "Figyelmeztetés, ha nem fűtött",
     ed_no_heat_alert_helper: "Vízmelegítő kedvezményes órákkal: figyelmeztetés két egymást követő kedvezményes időszak (több mint 36 óra) után fűtés nélkül",
+    st_off_peak_ended: "Kedvezményes idő vége",
   },
 };

@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Niedertarifzeiten nicht verstanden: {v}",
     ed_no_heat_alert: "Warnen, wenn er nicht geheizt hat",
     ed_no_heat_alert_helper: "Warmwasserspeicher mit Niedertarifzeiten: ein Alarm nach zwei Niedertarifzeiten in Folge (über 36 h) ohne Aufheizen",
+    st_off_peak_ended: "Niedertarif beendet",
   },
 };

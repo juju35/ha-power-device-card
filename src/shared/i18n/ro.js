@@ -236,5 +236,6 @@ export default {
     off_peak_bad: "Ore cu tarif redus neînțelese: {v}",
     ed_no_heat_alert: "Alertă dacă nu a încălzit",
     ed_no_heat_alert_helper: "Boiler cu tarif redus: o alertă după două intervale cu tarif redus la rând (peste 36 h) fără încălzire",
+    st_off_peak_ended: "Tarif redus încheiat",
   },
 };

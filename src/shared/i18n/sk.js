@@ -236,5 +236,6 @@ export default {
     off_peak_bad: "Hodiny nízkej tarify neboli rozpoznané: {v}",
     ed_no_heat_alert: "Upozorniť, ak nehrial",
     ed_no_heat_alert_helper: "Ohrievač vody s nízkou tarifou: upozornenie po dvoch obdobiach nízkej tarify za sebou (viac ako 36 h) bez ohrevu",
+    st_off_peak_ended: "Nízka tarifa skončila",
   },
 };

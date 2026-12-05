@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Lågpristimmar kunde inte tolkas: {v}",
     ed_no_heat_alert: "Varna om den inte har värmt",
     ed_no_heat_alert_helper: "Varmvattenberedare med lågpris: en varning efter två lågprisperioder i rad (över 36 h) utan uppvärmning",
+    st_off_peak_ended: "Lågpris slut",
   },
 };

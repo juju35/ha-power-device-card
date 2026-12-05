@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Lētā tarifa stundas nav atpazītas: {v}",
     ed_no_heat_alert: "Brīdināt, ja nav sildījis",
     ed_no_heat_alert_helper: "Ūdens sildītājs ar lēto tarifu: brīdinājums pēc diviem secīgiem lētā tarifa periodiem (vairāk nekā 36 h) bez sildīšanas",
+    st_off_peak_ended: "Lētais tarifs beidzies",
   },
 };

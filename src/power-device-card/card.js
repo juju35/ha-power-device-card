@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WATER_HISTORY_MS, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WATER_HISTORY_MS, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -371,18 +371,31 @@ export class PowerDeviceCard extends RcCard {
     // does not count, nor does one the plug spent unreachable (no data).
     const all = points ? [...points, ...(w != null ? [{ t: now, w }] : [])] : null;
     const missed = windows && all && !heating && state !== "offline" && this._config.no_heat_alert !== false ? pdMissed(all, windows, { now, threshold, offs, gaps }) : [];
-    const done = (cycles || []).filter((x) => x !== current && x.end - x.start >= 60000);
-    const avg = done.length ? done.reduce((s, x) => s + x.end - x.start, 0) / done.length : null;
+    // A heat-up cut short — at the end of an off-peak window (the contactor's doing) or by the plug's switch — did not
+    // reach its thermostat's cut-off.
+    const near = (t, list) => list.some((x) => Math.abs(x - t) < PD_CONTACTOR_MS);
+    const closes = (windows || []).map((x) => x.end);
+    const offAt = (offs || []).map((x) => x.start);
+    const cut = (x) => near(x.end, closes) || near(x.end, offAt);
+    // The average heat-up, for its chip and the cut-off due: the full ones alone, neither top-ups (under
+    // PD_MIN_HEAT_MS) nor cut short.
+    const full = (cycles || []).filter((x) => x !== current && x.end - x.start >= PD_MIN_HEAT_MS && !cut(x));
+    const avg = full.length ? full.reduce((s, x) => s + x.end - x.start, 0) / full.length : null;
+    // The thermostat's cut-off: due at the average's length while it heats, else when the last heat-up ended — not
+    // with the plug switched off (by hand, by an automation), nor after a heat-up cut short.
     let cutoff = null;
     if (heating && current && avg && current.start + avg > now) cutoff = current.start + avg;
-    else if (!heating && last && !(windows || []).some((x) => Math.abs(x.end - last.end) < PD_CONTACTOR_MS)) cutoff = last.end;
+    else if (!heating && last && !switchedOff && !cut(last)) cutoff = last.end;
+    // Cut by the end of the off-peak hours, the tank may be lukewarm: neutral, not "at temperature".
+    const offPeakEnded = !heating && !switchedOff && !!last && near(last.end, closes);
     // Off-peak hours that do not parse are said, not dropped silently.
     const bad = pdOffPeakBad(this._config.off_peak);
-    const out = { water: true, cooling: heating, offPeak: windows, offPeakBad: bad.length ? bad.join(", ") : null, missed, alert: missed.length ? "no_heat" : null, cutoff, cutoffEst: heating && cutoff != null };
+    const out = { water: true, cooling: heating, offPeak: windows, offPeakBad: bad.length ? bad.join(", ") : null, missed, alert: missed.length ? "no_heat" : null, cutoff, cutoffEst: heating && cutoff != null, heatAvg: avg, offPeakEnded };
     if (missed.length) out.state = "alert";
     else if (heating) out.state = "heating";
     else if (state === "offline") out.state = undefined;
     else if (switchedOff || !last) out.state = state === "standby" && !switchedOff ? "standby" : "idle";
+    else if (offPeakEnded) out.state = "idle";
     else out.state = "holding";
     return out;
   }
@@ -486,6 +499,7 @@ export class PowerDeviceCard extends RcCard {
   _label(m) {
     if (m.state === "alert") return this._t(`al_${m.alert}`);
     if (m.festive) return this._t(m.state === "running" ? "st_lit" : `st_${m.state}`);
+    if (m.water && m.state === "idle" && m.offPeakEnded) return this._t("st_off_peak_ended");
     if (m.building) return this._t(m.state === "running" ? "st_in_use" : m.state === "idle" ? "st_nothing_on" : `st_${m.state}`);
     if (m.state === "cooling") return this._t("st_cooling");
     if (m.state === "heating") return this._t("st_heating");
@@ -557,6 +571,7 @@ export class PowerDeviceCard extends RcCard {
     }
     if (m.state === "cooling" && m.since) return this._t("running_for", { d: pdDur(now - m.since) });
     if (m.state === "heating" && m.since) return this._t("heating_for", { d: pdDur(now - m.since) });
+    if (m.water && m.state === "idle" && m.offPeakEnded) return this._t("st_off_peak_ended");
     if (m.state === "holding") return m.lastCycle ? this._t("hold_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_holding");
     if (m.cold && m.state === "standby") return m.lastCycle ? this._t("rest_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_resting");
     if (m.phase && !m.warm) return this._t(m.phase === "warm" ? "warm_for" : "brewing_for", { d: pdDur(now - m.phaseSince) });
@@ -871,7 +886,7 @@ export class PowerDeviceCard extends RcCard {
     }
     if (m.water) {
       if (m.cycles) out.push([PD_SVG.cycle, this._tn("heats", m.cycles)]);
-      if (m.avg) out.push([PD_SVG.clock, this._t("avg_heat", { d: pdDur(m.avg) })]);
+      if (m.heatAvg) out.push([PD_SVG.clock, this._t("avg_heat", { d: pdDur(m.heatAvg) })]);
       if (m.cutoff != null) out.push([PD_SVG.thermo, this._t(m.cutoffEst ? "cutoff_est" : "cutoff_at", { t: this._hm(m.cutoff) })]);
       return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
     }

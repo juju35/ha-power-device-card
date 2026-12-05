@@ -69,6 +69,8 @@ export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfrye
 // A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak
 // contactor, not by its thermostat.
 export const PD_CONTACTOR_MS = 5 * 60000;
+// A water heater's heat-up shorter than this is a top-up, left out of its average heat-up.
+export const PD_MIN_HEAT_MS = 10 * 60000;
 // A water heater with off-peak hours reads this much history, for its alert when it did not heat.
 export const PD_WATER_HISTORY_MS = 48 * 3600000;
 

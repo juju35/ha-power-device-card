@@ -237,5 +237,6 @@ export default {
     off_peak_bad: "Sati jeftine tarife nisu prepoznati: {v}",
     ed_no_heat_alert: "Upozori ako nije grejao",
     ed_no_heat_alert_helper: "Bojler sa jeftinom tarifom: upozorenje posle dva uzastopna perioda jeftine tarife (preko 36 h) bez grejanja",
+    st_off_peak_ended: "Jeftina tarifa završena",
   },
 };

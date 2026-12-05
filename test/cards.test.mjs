@@ -1050,3 +1050,41 @@ test("a water heater's plug unreachable all night: no data, no alert", async () 
   card._render();
   assert.notEqual(card._items.state, "alert");
 });
+
+test("a water heater's heat-up cut by the end of the off-peak hours: neutral, not at temperature", async () => {
+  // The off-peak hours ended 30 minutes ago, cutting a heat-up: the tank may be lukewarm.
+  const offPeak = `${hhmm(-480)}-${hhmm(-30)}`;
+  const card = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", history: [[-2880, 0], [-1900, 2100], [-1800, 0], [-120, 2100], [-30, 0]] }));
+  await settle();
+  card._sig = null;
+  card._render();
+  assert.equal(card._items.state, "idle");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Off-peak ended<\/span>/);
+  assert.doesNotMatch(html, /At temperature/);
+  assert.doesNotMatch(html, /Thermostat cut off at/);
+});
+
+test("a water heater's average heat-up: the full ones alone, the same for its chip and the cut-off due", async () => {
+  // Two full heat-ups of an hour, a 5-minute top-up and one cut by the end of the off-peak hours (25 minutes); heating
+  // for 20 minutes now.
+  const offPeak = `${hhmm(-600)}-${hhmm(-300)}`;
+  const history = [[-2880, 0], [-1300, 2100], [-1240, 0], [-700, 2100], [-640, 0], [-400, 2100], [-395, 0], [-325, 2100], [-300, 0], [-20, 2100], [-1, 2100]];
+  const card = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "2100", history }));
+  await settle();
+  card._sig = null;
+  card._render();
+  const m = card._items;
+  assert.equal(m.state, "heating");
+  assert.equal(Math.round(m.heatAvg / 60000), 60);
+  assert.equal(Math.round((m.cutoff - m.since) / 60000), 60, "the cut-off due at the same average");
+  assert.match(card.shadowRoot.innerHTML, /Avg heat-up 1 h/);
+  assert.match(card.shadowRoot.innerHTML, /Thermostat cut-off ≈ /);
+  // Switched off by hand after a heat-up: no thermostat cut-off to show.
+  const off = make("power-device-card", WATER, makeHass({ watts: "0", sw: "off", history: [[-1440, 0], [-70, 2100], [-10, 0]] }));
+  await settle();
+  off._sig = null;
+  off._render();
+  assert.equal(off._items.cutoff, null);
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /Thermostat cut/);
+});

@@ -234,5 +234,6 @@ export default {
     off_peak_bad: "Off-peak hours not understood: {v}",
     ed_no_heat_alert: "Alert when it didn't heat",
     ed_no_heat_alert_helper: "Water heater with off-peak hours: an alert after two off-peak windows in a row (over 36 h) with no heat-up",
+    st_off_peak_ended: "Off-peak ended",
   },
 };
