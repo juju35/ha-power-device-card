@@ -232,5 +232,7 @@ export default {
     ed_off_peak: "Off-peak hours",
     ed_off_peak_helper: "A water heater's off-peak hours, e.g. 22:00-06:00 (several in YAML), or an on/off entity: bands on the curve and an alert when it did not heat during them",
     off_peak_bad: "Off-peak hours not understood: {v}",
+    ed_no_heat_alert: "Alert when it didn't heat",
+    ed_no_heat_alert_helper: "Water heater with off-peak hours: an alert after two off-peak windows in a row (over 36 h) with no heat-up",
   },
 };

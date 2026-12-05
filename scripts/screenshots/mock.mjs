@@ -344,7 +344,8 @@ const SCENES = {
     config: { price: 0.2068, off_peak: "22:30-06:30" },
     history: [[-1440, 2150], [-1310, 0], [-675, 2140], [-610, 0], [-85, 2140], [-1, 2140]],
   },
-  // A horizontal water heater the morning after a night it did not heat (its off-peak contactor failed).
+  // A horizontal water heater the morning after a second night it did not heat (its off-peak contactor failed): two
+  // days of history, its last heat-up two mornings ago.
   "water-heater-alert": {
     name: "Water heater",
     area: "Laundry",
@@ -353,7 +354,7 @@ const SCENES = {
     watts: 0,
     today: 0,
     config: { model: "horizontal", price: 0.2068, off_peak: "22:30-06:30" },
-    history: [[-1440, 0], [-1420, 2100], [-1300, 0]],
+    history: [[-2880, 0], [-2860, 2100], [-2740, 0]],
   },
   offline: {
     name: "Garage plug",

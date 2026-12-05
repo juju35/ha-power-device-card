@@ -235,5 +235,7 @@ export default {
     ed_off_peak: "Sati jeftine tarife",
     ed_off_peak_helper: "Sati jeftine tarife bojlera, npr. 22:00-06:00 (više u YAML-u), ili entitet uključeno/isključeno: trake na krivi i upozorenje ako tada nije grejao",
     off_peak_bad: "Sati jeftine tarife nisu prepoznati: {v}",
+    ed_no_heat_alert: "Upozori ako nije grejao",
+    ed_no_heat_alert_helper: "Bojler sa jeftinom tarifom: upozorenje posle dva uzastopna perioda jeftine tarife (preko 36 h) bez grejanja",
   },
 };

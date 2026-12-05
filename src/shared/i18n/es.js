@@ -232,5 +232,7 @@ export default {
     ed_off_peak: "Horas valle",
     ed_off_peak_helper: "Las horas valle de un termo, p. ej. 22:00-06:00 (varias en YAML), o una entidad on/off: franjas en la curva y una alerta si no calentó durante ellas",
     off_peak_bad: "Horas valle no reconocidas: {v}",
+    ed_no_heat_alert: "Alertar si no ha calentado",
+    ed_no_heat_alert_helper: "Termo con horas valle: una alerta tras dos periodos valle seguidos (más de 36 h) sin calentar",
   },
 };

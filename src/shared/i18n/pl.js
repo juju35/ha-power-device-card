@@ -234,5 +234,7 @@ export default {
     ed_off_peak: "Godziny taniej taryfy",
     ed_off_peak_helper: "Godziny taniej taryfy bojlera, np. 22:00-06:00 (kilka w YAML), lub encja wł./wył.: pasy na wykresie i alert, gdy w tych godzinach nie grzał",
     off_peak_bad: "Nie rozpoznano godzin taniej taryfy: {v}",
+    ed_no_heat_alert: "Ostrzegaj, gdy nie grzał",
+    ed_no_heat_alert_helper: "Podgrzewacz wody z tanią taryfą: ostrzeżenie po dwóch kolejnych okresach taniej taryfy (ponad 36 h) bez grzania",
   },
 };

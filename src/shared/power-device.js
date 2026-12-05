@@ -351,23 +351,30 @@ export const pdGaps = (rows) => pdSpans(rows, (v) => v === "unavailable" || v ==
 // How long `spans` cover of the window `w`, up to `now` (ms).
 export const pdCover = (spans, w, now) => (spans || []).reduce((a, x) => a + Math.max(0, Math.min(x.end, w.end, now) - Math.max(x.start, w.start)), 0);
 
-// A water heater that did not heat: the off-peak windows that closed in the last 24 hours, the history covering at
-// least half of each, with no heat-up (power at or above `threshold`) in any of them nor since. A window during which
-// the plug's switch was off most of the time (`offs`, its stretches off; unknown when null) does not count: it could
-// not heat. Nor does a window mostly spent unavailable or unknown (`gaps`: the plug unreachable, its coordinator down —
-// it may have heated unseen): no data, no alert. [] when it heated, or when no such window has closed yet.
+// A water heater stays hot a day or more: one with no hot water drawn may skip a night (its standby loss stays within
+// its thermostat's hysteresis). Not heating is told only past this long without a heat-up.
+const PD_NO_HEAT_MS = 36 * 3600000;
+
+// A water heater that did not heat: no heat-up (power at or above `threshold`) for more than 36 hours, through the
+// last two off-peak windows that closed — each covered by the history, none excused: a window during which the plug's
+// switch was off most of the time (`offs`, its stretches off; unknown when null) could not heat, and one mostly spent
+// unavailable or unknown (`gaps`: the plug unreachable, its coordinator down — it may have heated unseen) has no data.
+// Those windows since the last heat-up, oldest first; [] when it heated, or when it cannot be told.
 export const pdMissed = (points, windows, { now, threshold, offs = null, gaps = null }) => {
   const first = points?.[0]?.t;
   if (first == null || !windows?.length) return [];
-  const half = (spans, w) => pdCover(spans, w, now) * 2 > w.end - w.start;
-  const due = windows.filter((w) => w.end <= now && w.end > now - 864e5 && first <= (w.start + w.end) / 2 && !half(offs, w) && !half(gaps, w));
-  if (!due.length) return [];
-  const since = Math.max(first, Math.min(...due.map((w) => w.start)));
+  let heat = null;
   for (let i = 0; i < points.length; i++) {
     const end = Math.min(points[i + 1]?.t ?? now, now);
-    if (points[i].w >= threshold && end > since) return [];
+    if (points[i].w >= threshold && end > points[i].t) heat = end;
   }
-  return due;
+  const since = heat ?? first;
+  if (now - since <= PD_NO_HEAT_MS) return [];
+  const half = (spans, w) => pdCover(spans, w, now) * 2 > w.end - w.start;
+  const closed = windows.filter((w) => w.end <= now && first <= (w.start + w.end) / 2 && (heat == null || w.start >= heat));
+  const lastTwo = closed.slice(-2);
+  if (lastTwo.length < 2 || lastTwo.some((w) => half(offs, w) || half(gaps, w))) return [];
+  return closed.filter((w) => !half(offs, w) && !half(gaps, w));
 };
 
 // The energy (kWh) and its cost from `from` to `now`: each step of the power history (W) priced at the price in force

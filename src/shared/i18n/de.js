@@ -232,5 +232,7 @@ export default {
     ed_off_peak: "Niedertarifzeiten",
     ed_off_peak_helper: "Die Niedertarifzeiten eines Warmwasserspeichers, z. B. 22:00-06:00 (mehrere in YAML), oder eine Ein/Aus-Entität: Bänder auf der Kurve und ein Alarm, wenn er darin nicht geheizt hat",
     off_peak_bad: "Niedertarifzeiten nicht verstanden: {v}",
+    ed_no_heat_alert: "Warnen, wenn er nicht geheizt hat",
+    ed_no_heat_alert_helper: "Warmwasserspeicher mit Niedertarifzeiten: ein Alarm nach zwei Niedertarifzeiten in Folge (über 36 h) ohne Aufheizen",
   },
 };

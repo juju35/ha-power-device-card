@@ -5,7 +5,7 @@ import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illus
 export class PowerDeviceCard extends RcCard {
   static tag = "power-device-card";
   static i18n = PD_I18N;
-  static defaults = { illustration: true, illustration_theme: "auto", kind: "auto", model: "auto", threshold: 10, standby: 1, show_graph: true, animations: true, show_controls: true, alert_when_off: true };
+  static defaults = { illustration: true, illustration_theme: "auto", kind: "auto", model: "auto", threshold: 10, standby: 1, show_graph: true, animations: true, show_controls: true, alert_when_off: true, no_heat_alert: true };
 
   // The most likely appliance of the home: the power sensor of a smart plug.
   static getStubConfig(hass) {
@@ -370,7 +370,7 @@ export class PowerDeviceCard extends RcCard {
     // automation may switch it on for the off-peak hours only): its switch's history does — a window it spent off
     // does not count, nor does one the plug spent unreachable (no data).
     const all = points ? [...points, ...(w != null ? [{ t: now, w }] : [])] : null;
-    const missed = windows && all && !heating && state !== "offline" ? pdMissed(all, windows, { now, threshold, offs, gaps }) : [];
+    const missed = windows && all && !heating && state !== "offline" && this._config.no_heat_alert !== false ? pdMissed(all, windows, { now, threshold, offs, gaps }) : [];
     const done = (cycles || []).filter((x) => x !== current && x.end - x.start >= 60000);
     const avg = done.length ? done.reduce((s, x) => s + x.end - x.start, 0) / done.length : null;
     let cutoff = null;
@@ -403,14 +403,14 @@ export class PowerDeviceCard extends RcCard {
     return list.length ? list : null;
   }
 
-  // An on/off entity's stretches on over the last 36 hours, fetched again every PD_HISTORY_MS ([] until it is there).
+  // An on/off entity's stretches on over the last 48 hours, fetched again every PD_HISTORY_MS ([] until it is there).
   _spans(id, now) {
     const h = this._hass;
     if (typeof h.callWS !== "function") return [];
     const cache = this._spanHist;
     if (cache?.id === id && (cache.pending || now - cache.at < PD_HISTORY_MS)) return cache.spans;
     this._spanHist = { id, at: now, pending: true, spans: cache?.id === id ? cache.spans : [] };
-    Promise.resolve(h.callWS({ type: "history/history_during_period", start_time: new Date(now - 1.5 * PD_DAY_MS).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false }))
+    Promise.resolve(h.callWS({ type: "history/history_during_period", start_time: new Date(now - PD_WATER_HISTORY_MS).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false }))
       .then((res) => {
         if (this._spanHist?.id !== id) return;
         this._spanHist = { id, at: Date.now(), spans: pdOnSpans(res?.[id]) };
@@ -547,7 +547,7 @@ export class PowerDeviceCard extends RcCard {
       return this._t(`st_${m.state}`);
     }
     if (m.state === "alert") {
-      if (m.alert === "no_heat") return this._t("no_heat_line", { from: this._hm(m.missed[0].start), to: this._hm(m.missed[0].end) });
+      if (m.alert === "no_heat") return this._t("no_heat_line", { from: this._hm(m.missed.at(-1).start), to: this._hm(m.missed.at(-1).end) });
       if (m.alert === "window") return this._t("window_line");
       if (m.alert === "cold") return this._t("cold_line", { min: `${this._fmt(m.min, m.min % 1 ? 1 : 0)} ${m.temp?.unit || "°C"}` });
       if (m.alert === "door") return m.doorSince ? this._t("door_for", { d: pdDur(now - m.doorSince) }) : this._t("al_door");

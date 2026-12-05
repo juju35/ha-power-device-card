@@ -232,5 +232,7 @@ export default {
     ed_off_peak: "Horas de vazio",
     ed_off_peak_helper: "As horas de vazio de um termoacumulador, p. ex. 22:00-06:00 (várias em YAML), ou uma entidade on/off: faixas na curva e um alerta se não aqueceu nelas",
     off_peak_bad: "Horas de vazio não reconhecidas: {v}",
+    ed_no_heat_alert: "Alertar se não aqueceu",
+    ed_no_heat_alert_helper: "Termoacumulador com horas de vazio: um alerta após dois períodos de vazio seguidos (mais de 36 h) sem aquecer",
   },
 };

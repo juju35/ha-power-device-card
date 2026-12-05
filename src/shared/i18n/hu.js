@@ -232,5 +232,7 @@ export default {
     ed_off_peak: "Kedvezményes órák",
     ed_off_peak_helper: "Egy bojler kedvezményes (völgyidős) órái, pl. 22:00-06:00 (több YAML-ben), vagy egy be/ki entitás: sávok a görbén és riasztás, ha akkor nem fűtött",
     off_peak_bad: "Nem értelmezhető kedvezményes órák: {v}",
+    ed_no_heat_alert: "Figyelmeztetés, ha nem fűtött",
+    ed_no_heat_alert_helper: "Vízmelegítő kedvezményes órákkal: figyelmeztetés két egymást követő kedvezményes időszak (több mint 36 óra) után fűtés nélkül",
   },
 };

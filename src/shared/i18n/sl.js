@@ -234,5 +234,7 @@ export default {
     ed_off_peak: "Ure nizke tarife",
     ed_off_peak_helper: "Ure nizke tarife bojlerja, npr. 22:00-06:00 (več v YAML), ali entiteta vklop/izklop: pasovi na krivulji in opozorilo, če v njih ni grel",
     off_peak_bad: "Ure nizke tarife niso prepoznane: {v}",
+    ed_no_heat_alert: "Opozori, če ni grel",
+    ed_no_heat_alert_helper: "Grelnik vode z nizko tarifo: opozorilo po dveh zaporednih obdobjih nizke tarife (več kot 36 h) brez gretja",
   },
 };

@@ -232,5 +232,7 @@ export default {
     ed_off_peak: "Lavlasttimer",
     ed_off_peak_helper: "En vandvarmers lavlasttimer, f.eks. 22:00-06:00 (flere i YAML), eller en tænd/sluk-entitet: bånd på kurven og en advarsel, hvis den ikke varmede i dem",
     off_peak_bad: "Lavlasttimer ikke forstået: {v}",
+    ed_no_heat_alert: "Advar hvis den ikke har varmet",
+    ed_no_heat_alert_helper: "Vandvarmer med lavlast: en advarsel efter to lavlastperioder i træk (over 36 t) uden opvarmning",
   },
 };

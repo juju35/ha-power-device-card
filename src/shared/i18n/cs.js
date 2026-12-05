@@ -234,5 +234,7 @@ export default {
     ed_off_peak: "Hodiny nízkého tarifu",
     ed_off_peak_helper: "Hodiny nízkého tarifu bojleru, např. 22:00-06:00 (více v YAML), nebo entita zap./vyp.: pásy na křivce a upozornění, pokud v nich nehřál",
     off_peak_bad: "Hodiny nízkého tarifu nebyly rozpoznány: {v}",
+    ed_no_heat_alert: "Upozornit, pokud nehřál",
+    ed_no_heat_alert_helper: "Ohřívač vody s nízkým tarifem: upozornění po dvou obdobích nízkého tarifu po sobě (přes 36 h) bez ohřevu",
   },
 };

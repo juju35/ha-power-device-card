@@ -232,5 +232,7 @@ export default {
     ed_off_peak: "Lētā tarifa stundas",
     ed_off_peak_helper: "Ūdens sildītāja lētā tarifa stundas, piem. 22:00-06:00 (vairākas YAML), vai ieslēgts/izslēgts entītija: joslas līknē un brīdinājums, ja tajās nesildīja",
     off_peak_bad: "Lētā tarifa stundas nav atpazītas: {v}",
+    ed_no_heat_alert: "Brīdināt, ja nav sildījis",
+    ed_no_heat_alert_helper: "Ūdens sildītājs ar lēto tarifu: brīdinājums pēc diviem secīgiem lētā tarifa periodiem (vairāk nekā 36 h) bez sildīšanas",
   },
 };
