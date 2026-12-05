@@ -76,6 +76,7 @@ export default {
     no_device: "Geen vermogenssensor gevonden",
     k_auto: "Automatisch (op naam)",
     k_airfryer: "Airfryer",
+    k_microwave: "Magnetron",
     k_kettle: "Waterkoker",
     k_toaster: "Broodrooster",
     k_coffee: "Koffiezetapparaat",

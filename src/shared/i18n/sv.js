@@ -76,6 +76,7 @@ export default {
     no_device: "Ingen effektsensor hittades",
     k_auto: "Automatiskt (från namnet)",
     k_airfryer: "Airfryer",
+    k_microwave: "Mikrovågsugn",
     k_kettle: "Vattenkokare",
     k_toaster: "Brödrost",
     k_coffee: "Kaffebryggare",

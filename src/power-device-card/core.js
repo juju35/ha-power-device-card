@@ -11,6 +11,7 @@ export const PD_ACCENTS = { running: "#f08c00", heating: "#e8590c", holding: "#2
 export const PD_PILOT_COLORS = { comfort: "#e8590c", eco: "#2e9d5a", frost: "#2f80ed", off: "#8a94a0" };
 export const PD_KIND_ICONS = {
   airfryer: "mdi:pot-steam-outline",
+  microwave: "mdi:microwave",
   kettle: "mdi:kettle-steam-outline",
   radiator: "mdi:radiator",
   toaster: "mdi:toaster",
@@ -61,8 +62,9 @@ export const PD_TREE_W = 3;
 export const PD_SEASON = "12-01/01-06";
 // A tree's season, from the recorder's hourly statistics, is fetched again after this long.
 export const PD_SEASON_MS = 30 * 60000;
-// A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries; a kettle's cycle ends at once.
-export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, homelab: 2, pc: 2 };
+// A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries, a microwave waits while the food
+// is stirred or defrosts; a kettle's cycle ends at once.
+export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, homelab: 2, pc: 2 };
 
 // The status pill's place, decided by measurement after each render and each new width (the same rule on every
 // ha-* card): on the title row, right after the title, only when the whole title and the pill's whole label fit there;

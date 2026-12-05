@@ -76,6 +76,7 @@ export default {
     no_device: "Jaudas sensors nav atrasts",
     k_auto: "Automātiski (pēc nosaukuma)",
     k_airfryer: "Karstā gaisa katls",
+    k_microwave: "Mikroviļņu krāsns",
     k_kettle: "Tējkanna",
     k_toaster: "Tosteris",
     k_coffee: "Kafijas automāts",

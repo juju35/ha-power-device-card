@@ -78,6 +78,17 @@ const SCENES = {
     config: {},
     history: [[-1440, 0], [-420, 2180], [-417, 0], [-182, 2150], [-180, 0]],
   },
+  // A microwave heating a dish for two minutes, after a breakfast reheat and a defrost paused to stir (#42); its clock
+  // draws 2 W the rest of the day.
+  microwave: {
+    name: "Microwave",
+    area: "Kitchen",
+    model: "Shelly Power Strip 4",
+    watts: 1150,
+    today: 0.09,
+    config: { price: 0.2516 },
+    history: [[-1440, 2], [-400, 1180], [-398, 2], [-215, 820], [-209, 2], [-207, 840], [-202, 2], [-2, 1150]],
+  },
   // A pair of screens on standby, used this morning.
   monitor: {
     name: "Desk screens",

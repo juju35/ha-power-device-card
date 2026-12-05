@@ -78,6 +78,7 @@ export default {
     no_device: "Nije pronađen senzor snage",
     k_auto: "Automatski (prema imenu)",
     k_airfryer: "Friteza na vrući vazduh",
+    k_microwave: "Mikrotalasna",
     k_kettle: "Kuvalo za vodu",
     k_toaster: "Toster",
     k_coffee: "Aparat za kafu",

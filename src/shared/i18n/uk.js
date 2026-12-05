@@ -77,6 +77,7 @@ export default {
     no_device: "Датчик потужності не знайдено",
     k_auto: "Автоматично (за назвою)",
     k_airfryer: "Аерогриль",
+    k_microwave: "Мікрохвильовка",
     k_kettle: "Чайник",
     k_toaster: "Тостер",
     k_coffee: "Кавоварка",

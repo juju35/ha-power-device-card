@@ -76,6 +76,7 @@ export default {
     no_device: "Nem található teljesítményérzékelő",
     k_auto: "Automatikus (a név alapján)",
     k_airfryer: "Forrólevegős sütő",
+    k_microwave: "Mikrohullámú sütő",
     k_kettle: "Vízforraló",
     k_toaster: "Kenyérpirító",
     k_coffee: "Kávéfőző",

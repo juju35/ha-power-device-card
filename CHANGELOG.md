@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 - 2026-12-05
+
+### Features
+- New **microwave** kind (`kind: microwave`, found from the name: *Microwave*, *Micro-ondes*, *Mikrowelle*, *Microondas*, *Magnetron*… in every language of the card): drawn on the kitchen worktop. Running, its inside lights up, the dish turns on its plate and the display counts down; on standby, the display shows the clock alone; done or off, the door shut and the inside dark. Its cycles allow 2-minute pauses, for a defrost or the door opened to stir (#42).
+
 ## 1.6.0 - 2026-12-05
 
 ### Features

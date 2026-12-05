@@ -76,6 +76,7 @@ export default {
     no_device: "Kein Leistungssensor gefunden",
     k_auto: "Automatisch (nach dem Namen)",
     k_airfryer: "Heißluftfritteuse",
+    k_microwave: "Mikrowelle",
     k_kettle: "Wasserkocher",
     k_toaster: "Toaster",
     k_coffee: "Kaffeemaschine",

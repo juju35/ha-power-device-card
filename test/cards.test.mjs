@@ -76,6 +76,11 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
   const cases = {
     "Air fryer": "airfryer",
     Bouilloire: "kettle",
+    "Micro-ondes": "microwave",
+    Microwave: "microwave",
+    Mikrowelle: "microwave",
+    Magnetron: "microwave",
+    Microondas: "microwave",
     "Lave-vaisselle": "dishwasher",
     Waschmaschine: "washer",
     "Sèche-linge": "dryer",
@@ -748,4 +753,24 @@ test("Christmas tree: lit or off (no cycles), lit today, 3 W by default, its sea
   assert.equal(off._items.state, "idle");
   assert.equal(off._label(off._items), "Off");
   assert.doesNotMatch(off.shadowRoot.innerHTML, /class="cal"/);
+});
+
+test("a microwave (#42): in the kitchen, its countdown while it runs, its clock alone on standby, dark when off", async () => {
+  const shown = async (watts) => {
+    const card = make("power-device-card", { ...FRYER, title: "Micro-ondes", animations: false }, makeHass({ watts }));
+    await settle();
+    return card;
+  };
+  const running = await shown("1100");
+  assert.equal(running._items.kind, "microwave");
+  let html = running.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-kitchen"/);
+  assert.match(html, />0:45</);
+  assert.doesNotMatch(html, />12:00</);
+  html = (await shown("2")).shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Standby<\/span>/);
+  assert.match(html, />12:00</);
+  assert.doesNotMatch(html, />0:45</);
+  html = (await shown("0")).shadowRoot.innerHTML;
+  assert.doesNotMatch(html, />12:00<|>0:45</);
 });

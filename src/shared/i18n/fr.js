@@ -76,6 +76,7 @@ export default {
     no_device: "Aucun capteur de puissance trouvé",
     k_auto: "Automatique (d'après le nom)",
     k_airfryer: "Friteuse à air",
+    k_microwave: "Micro-ondes",
     k_kettle: "Bouilloire",
     k_toaster: "Grille-pain",
     k_coffee: "Cafetière",

@@ -76,6 +76,7 @@ export default {
     no_device: "No power sensor found",
     k_auto: "Automatic (from the name)",
     k_airfryer: "Air fryer",
+    k_microwave: "Microwave",
     k_kettle: "Kettle",
     k_toaster: "Toaster",
     k_coffee: "Coffee maker",

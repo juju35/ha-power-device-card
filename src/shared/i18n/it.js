@@ -76,6 +76,7 @@ export default {
     no_device: "Nessun sensore di potenza trovato",
     k_auto: "Automatico (dal nome)",
     k_airfryer: "Friggitrice ad aria",
+    k_microwave: "Microonde",
     k_kettle: "Bollitore",
     k_toaster: "Tostapane",
     k_coffee: "Macchina del caffè",

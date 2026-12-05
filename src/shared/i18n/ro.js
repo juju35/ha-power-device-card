@@ -77,6 +77,7 @@ export default {
     no_device: "Niciun senzor de putere găsit",
     k_auto: "Automat (după nume)",
     k_airfryer: "Friteuză cu aer cald",
+    k_microwave: "Cuptor cu microunde",
     k_kettle: "Fierbător",
     k_toaster: "Prăjitor de pâine",
     k_coffee: "Espressor",
