@@ -6,10 +6,12 @@
 import { rcPerRegistry } from "./core.js";
 
 // The kinds of appliance, each with its illustration; found from the name (any of the card's languages), else `plug`.
-// Most specific first: a dishwasher is not a washer, a phone charger is not a laptop.
+// Most specific first: a dishwasher is not a washer, a phone charger is not a laptop. A water heater is not a gas,
+// combi, pellet, steam, coffee or tea boiler, nor a hot water circulation pump, nor a bare "termo" (a thermos, an
+// Italian termosifone): those stay with their own kind or a plug.
 export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
-  ["water_heater", /water.?heater|hot.?water|chauffe.?eau|cumulus|ballon d.?eau|boiler|warmwasser|hei[sß]wasserspeicher|durchlauferhitzer|calentador de agua|\btermo\b|termo.?el[eé]ctrico|scaldabagno|scaldacqua|termoacumulador|esquentador|warmwaterboiler|bojler|podgrzewacz wody|termoplonjor|vandvarmer|varmtvandsbeholder|varmvattenberedare|varmvattenbehållare|бойлер|бојлер|водонагрев|водонагрів|ohřívač vody|ohrievač vody|vízmelegítő|ūdens sildītāj|θερμοσίφων/],
+  ["water_heater", /water.?heater|(?<!(?:pump|zirkul|circul).*)(?:hot.?water|warmwasser)(?!.*(?:pump|zirkul|circul))|chauffe.?eau|cumulus|ballon d.?eau|(?<!(?:gas|gaz|combi|kombi|pellet|steam|stoom|dampf|coffee|caf[eé]|kaffee|koffie|espresso|tea|thee|kook)[\s-]*)boiler(?![\s-]*\(?(?:gas|gaz|combi|kombi|pellet|steam))|hei[sß]wasserspeicher|durchlauferhitzer|calentador de agua|termo.?el[eé]ctrico|scaldabagno|scaldacqua|termoacumulador|esquentador|warmwaterboiler|bojler|podgrzewacz wody|termoplonjor|vandvarmer|varmtvandsbeholder|varmvattenberedare|varmvattenbehållare|бойлер|бојлер|водонагрев|водонагрів|ohřívač vody|ohrievač vody|vízmelegítő|ūdens sildītāj|θερμοσίφων/],
   ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
   ["airfryer", /air.?fr[iy]|friteuse|fritteuse|freidora|friggitrice|frytkownic|fritadeira|friteuz|frituregryde|fritös|фритюр|olajsüt|fritéz|cvrtnik|frituras|φριτέζα/],
   ["microwave", /micro.?wave|micro.?ondes?|mikrowell|microondas|microonde|magnetron|mikrofal|microunde|mikrob[øo]lge|mikrov[aå]gs|микровълнов|микроволнов|мікрохвил|микроталас|mikrotalas|mikrohull|mikrovln|mikroval|mikroviļņ|μικροκυμ/],

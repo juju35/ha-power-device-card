@@ -3,7 +3,7 @@
 ## 1.8.0 - 2026-12-05
 
 ### Features
-- New **water heater** kind (`kind: water_heater`, found from the name: *Water heater*, *Chauffe-eau*, *Cumulus*, *Boiler*, *Warmwasserspeicher*, *Termo*… in every language of the card): drawn on the laundry's wall, a vertical tank by default or a horizontal one (`model: horizontal`). Heating (orange), its element glows in its window, the tank warms from the bottom up and heat rises; then at temperature (green) once its thermostat cuts it off, never *done*. Chips: today's heat-ups, their average length and the thermostat's cut-off (when it is due while it heats). New option `off_peak` (`"22:00-06:00"`, a list of windows, or an on/off entity): the off-peak hours as bands on the 24-hour curve, and a red **Didn't heat last night** alert when it did not heat during them, the missed window highlighted on the curve (#44).
+- New **water heater** kind (`kind: water_heater`, found from the name: *Water heater*, *Chauffe-eau*, *Cumulus*, *Boiler*, *Warmwasserspeicher*, *Termo eléctrico*… in every language of the card): drawn on the laundry's wall, a vertical tank by default or a horizontal one (`model: horizontal`). Heating (orange), its element glows in its window, the tank warms from the bottom up and heat rises; then at temperature (green) once its thermostat cuts it off, never *done*. Chips: today's heat-ups, their average length and the thermostat's cut-off (when it is due while it heats). New option `off_peak` (`"22:00-06:00"`, a list of windows, or an on/off entity): the off-peak hours as bands on the 24-hour curve, and a red **Didn't heat last night** alert when it did not heat during them, the missed window highlighted on the curve (#44).
 
 ## 1.7.0 - 2026-12-05
 
