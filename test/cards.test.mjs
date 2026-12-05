@@ -1088,3 +1088,50 @@ test("a water heater's average heat-up: the full ones alone, the same for its ch
   assert.equal(off._items.cutoff, null);
   assert.doesNotMatch(off.shadowRoot.innerHTML, /Thermostat cut/);
 });
+
+test("a water heater's off-peak hours from an on/off entity: its history read, drawn as bands, the alert told", async () => {
+  // A binary sensor on last night and the night before, from 9 hours to 1 hour ago (and 33 to 25 hours ago).
+  const spans = { "binary_sensor.off_peak": [[-2880, "off"], [-1980, "on"], [-1500, "off"], [-540, "on"], [-60, "off"]] };
+  const config = { ...WATER, off_peak: "binary_sensor.off_peak" };
+  const card = make("power-device-card", config, makeHass({ watts: "0", history: [[-2880, 0]], histories: spans }));
+  await settle();
+  card._sig = null;
+  card._render();
+  const ask = card._hass.ws.find((w) => w.entity_ids.includes("binary_sensor.off_peak"));
+  assert.equal(ask.type, "history/history_during_period");
+  assert.ok(Date.now() - Date.parse(ask.start_time) >= 47.9 * 3600000, "48 hours of its history");
+  assert.equal(card._items.offPeak.length, 2);
+  assert.equal(card._items.alert, "no_heat");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="miss"/);
+  assert.doesNotMatch(html, /Off-peak \d/, "no hours to tell in the legend");
+  // It heated last night: blue bands, no alert.
+  const ok = make("power-device-card", config, makeHass({ watts: "0", history: [[-2880, 0], [-500, 2100], [-400, 0]], histories: spans }));
+  await settle();
+  ok._sig = null;
+  ok._render();
+  assert.notEqual(ok._items.state, "alert");
+  assert.match(ok.shadowRoot.innerHTML, /class="hc"/);
+});
+
+test("off-peak hours on the days the clocks change: kept as written, the alert still told", (t) => {
+  const tz = process.env.TZ;
+  process.env.TZ = "Europe/Paris";
+  t.after(() => {
+    if (tz === undefined) delete process.env.TZ;
+    else process.env.TZ = tz;
+  });
+  const local = (d, h, m = 0) => new Date(2026, 2, d, h, m).getTime();
+  // Summer time starts on 29 March 2026 at 02:00: the night is an hour shorter, its hours unchanged.
+  const spring = pd.pdOffPeak("22:00-06:00", local(29, 8) - 2 * 864e5, local(29, 8));
+  const night = spring.at(-1);
+  assert.deepEqual([new Date(night.start).getHours(), new Date(night.end).getHours()], [22, 6]);
+  assert.equal((night.end - night.start) / 3600000, 7);
+  const early = pd.pdOffPeak("01:00-07:00", local(29, 0), local(29, 12));
+  assert.equal((early[0].end - early[0].start) / 3600000, 5);
+  assert.equal(pd.pdMissed([{ t: local(27, 8), w: 0 }, { t: local(29, 8), w: 0 }], spring, { now: local(29, 8), threshold: 10 }).length, 2);
+  // Winter time on 25 October 2026: an hour longer.
+  const autumn = pd.pdOffPeak("22:00-06:00", new Date(2026, 9, 25, 8).getTime() - 864e5, new Date(2026, 9, 25, 8).getTime());
+  assert.equal((autumn.at(-1).end - autumn.at(-1).start) / 3600000, 9);
+  assert.equal(new Date(autumn.at(-1).end).getHours(), 6);
+});
