@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "O segundo sensor de um combinado, para o congelador",
     ed_max_temp: "Temperatura máxima",
     ed_max_temp_helper: "Acima dela, um alerta de calor; vazio: 8 para um frigorífico, −12 para um congelador",
+    ed_alert_when_off: "Alertar quando desligado",
+    ed_alert_when_off_helper: "Frigorífico, congelador: desativado, uma tomada desligada não é um alerta (frigorífico de reserva, congelador sazonal)",
     ed_entity: "Sensor de potência",
     ed_entity_helper: "O sensor de potência (W) do aparelho, ou o interruptor da sua tomada inteligente",
     ed_switch: "Interruptor",

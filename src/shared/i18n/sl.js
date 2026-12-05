@@ -154,6 +154,8 @@ export default {
     ed_freezer_temperature_helper: "Drugi senzor kombiniranega, za zamrzovalnik",
     ed_max_temp: "Najvišja temperatura",
     ed_max_temp_helper: "Nad njo opozorilo; prazno: 8 za hladilnik, −12 za zamrzovalnik",
+    ed_alert_when_off: "Opozori, ko je izklopljen",
+    ed_alert_when_off_helper: "Hladilnik, zamrzovalnik: izklopljeno, izklopljena vtičnica ni opozorilo (rezervni hladilnik, sezonski zamrzovalnik)",
     ed_entity: "Senzor moči",
     ed_entity_helper: "Senzor moči (W) naprave ali stikalo njene pametne vtičnice",
     ed_switch: "Stikalo",

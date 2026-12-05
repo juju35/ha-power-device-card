@@ -154,6 +154,8 @@ export default {
     ed_freezer_temperature_helper: "Druhý senzor kombinované lednice, pro mrazák",
     ed_max_temp: "Maximální teplota",
     ed_max_temp_helper: "Nad ní upozornění; prázdné: 8 pro lednici, −12 pro mrazničku",
+    ed_alert_when_off: "Upozornit po vypnutí",
+    ed_alert_when_off_helper: "Lednice, mraznička: vypnuto, vypnutá zásuvka není upozornění (záložní lednice, sezónní mraznička)",
     ed_entity: "Snímač výkonu",
     ed_entity_helper: "Snímač výkonu (W) spotřebiče, nebo vypínač jeho chytré zásuvky",
     ed_switch: "Vypínač",

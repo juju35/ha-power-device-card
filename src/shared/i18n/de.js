@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "Der zweite Sensor einer Kühl-Gefrier-Kombination, für ihr Gefrierteil",
     ed_max_temp: "Höchsttemperatur",
     ed_max_temp_helper: "Darüber ein Alarm „zu warm“; leer: 8 für einen Kühlschrank, −12 für ein Gefriergerät",
+    ed_alert_when_off: "Warnen, wenn ausgeschaltet",
+    ed_alert_when_off_helper: "Kühlschrank, Gefrierschrank: aus, eine abgeschaltete Steckdose ist kein Alarm (Zweitkühlschrank, saisonaler Gefrierschrank)",
     ed_entity: "Leistungssensor",
     ed_entity_helper: "Der Leistungssensor (W) des Geräts oder der Schalter seiner smarten Steckdose",
     ed_switch: "Schalter",

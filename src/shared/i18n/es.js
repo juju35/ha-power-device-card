@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "El segundo sensor de un combi, para su congelador",
     ed_max_temp: "Temperatura máxima",
     ed_max_temp_helper: "Por encima, una alerta de demasiado calor; vacío: 8 para un frigorífico, −12 para un congelador",
+    ed_alert_when_off: "Alertar cuando está apagado",
+    ed_alert_when_off_helper: "Frigorífico, congelador: desactivado, un enchufe apagado no es una alerta (frigorífico de reserva, congelador de temporada)",
     ed_entity: "Sensor de potencia",
     ed_entity_helper: "El sensor de potencia (W) del aparato, o el interruptor de su enchufe inteligente",
     ed_switch: "Interruptor",

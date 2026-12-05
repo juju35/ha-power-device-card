@@ -154,6 +154,8 @@ export default {
     ed_freezer_temperature_helper: "Al doilea senzor al unei combine, pentru congelator",
     ed_max_temp: "Temperatură maximă",
     ed_max_temp_helper: "Peste ea, o alertă; gol: 8 pentru frigider, −12 pentru congelator",
+    ed_alert_when_off: "Alertă când este oprit",
+    ed_alert_when_off_helper: "Frigider, congelator: dezactivat, o priză oprită nu este o alertă (frigider de rezervă, congelator sezonier)",
     ed_entity: "Senzor de putere",
     ed_entity_helper: "Senzorul de putere (W) al aparatului, sau comutatorul prizei sale inteligente",
     ed_switch: "Comutator",

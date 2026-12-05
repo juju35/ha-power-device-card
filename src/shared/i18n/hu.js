@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "A kombinált hűtő második érzékelője, a fagyasztóhoz",
     ed_max_temp: "Legmagasabb hőmérséklet",
     ed_max_temp_helper: "Fölötte riasztás; üresen: hűtőnél 8, fagyasztónál −12",
+    ed_alert_when_off: "Figyelmeztetés kikapcsoláskor",
+    ed_alert_when_off_helper: "Hűtő, fagyasztó: kikapcsolva a lekapcsolt aljzat nem riasztás (tartalék hűtő, szezonális fagyasztó)",
     ed_entity: "Teljesítményérzékelő",
     ed_entity_helper: "A készülék teljesítményérzékelője (W), vagy az okos konnektorának kapcsolója",
     ed_switch: "Kapcsoló",

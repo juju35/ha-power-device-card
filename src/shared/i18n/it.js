@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "Il secondo sensore di un combinato, per il congelatore",
     ed_max_temp: "Temperatura massima",
     ed_max_temp_helper: "Sopra, un avviso di troppo caldo; vuoto: 8 per un frigorifero, −12 per un congelatore",
+    ed_alert_when_off: "Avvisa quando è spento",
+    ed_alert_when_off_helper: "Frigo, congelatore: disattivato, una presa spenta non è un avviso (frigo di scorta, congelatore stagionale)",
     ed_entity: "Sensore di potenza",
     ed_entity_helper: "Il sensore di potenza (W) dell'apparecchio, o l'interruttore della sua presa intelligente",
     ed_switch: "Interruttore",
