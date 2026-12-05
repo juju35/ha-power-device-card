@@ -231,5 +231,6 @@ export default {
     off_peak_at: "Niedertarif {h}",
     ed_off_peak: "Niedertarifzeiten",
     ed_off_peak_helper: "Die Niedertarifzeiten eines Warmwasserspeichers, z. B. 22:00-06:00 (mehrere in YAML), oder eine Ein/Aus-Entität: Bänder auf der Kurve und ein Alarm, wenn er darin nicht geheizt hat",
+    off_peak_bad: "Niedertarifzeiten nicht verstanden: {v}",
   },
 };

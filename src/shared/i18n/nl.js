@@ -231,5 +231,6 @@ export default {
     off_peak_at: "Daltarief {h}",
     ed_off_peak: "Daluren",
     ed_off_peak_helper: "De daluren van een boiler, bv. 22:00-06:00 (meerdere in YAML), of een aan/uit-entiteit: banden op de curve en een melding als hij daarin niet heeft opgewarmd",
+    off_peak_bad: "Daluren niet begrepen: {v}",
   },
 };

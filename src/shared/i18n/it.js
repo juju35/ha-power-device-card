@@ -231,5 +231,6 @@ export default {
     off_peak_at: "Fascia bassa {h}",
     ed_off_peak: "Fasce orarie economiche",
     ed_off_peak_helper: "Le fasce economiche di uno scaldabagno, es. 22:00-06:00 (più di una in YAML), o un'entità on/off: bande sulla curva e un avviso se non ha scaldato in quelle ore",
+    off_peak_bad: "Fasce orarie economiche non riconosciute: {v}",
   },
 };

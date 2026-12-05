@@ -231,5 +231,6 @@ export default {
     off_peak_at: "Lavlast {h}",
     ed_off_peak: "Lavlasttimer",
     ed_off_peak_helper: "En vandvarmers lavlasttimer, f.eks. 22:00-06:00 (flere i YAML), eller en tænd/sluk-entitet: bånd på kurven og en advarsel, hvis den ikke varmede i dem",
+    off_peak_bad: "Lavlasttimer ikke forstået: {v}",
   },
 };

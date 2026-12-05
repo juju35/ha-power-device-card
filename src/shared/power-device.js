@@ -273,9 +273,10 @@ export const pdAnalyse = (points, { now, threshold, gap, midnight }) => {
   return { cycles, today, peak, duty };
 };
 
-// Hours "HH:MM-HH:MM" as minutes since midnight { from, to }; null when they do not parse.
+// Hours "HH:MM-HH:MM" as minutes since midnight { from, to } — "22h30-6h30", "22.30-06.30" and "22-6" too; null when
+// they do not parse.
 export const pdHours = (hours) => {
-  const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*-\s*(\d{1,2})(?::(\d{2}))?\s*$/.exec(String(hours ?? ""));
+  const m = /^\s*(\d{1,2})(?:[:h.](\d{2})?)?\s*[-–]\s*(\d{1,2})(?:[:h.](\d{2})?)?\s*$/i.exec(String(hours ?? ""));
   if (!m || Number(m[1]) > 24 || Number(m[3]) > 24 || Number(m[2] || 0) > 59 || Number(m[4] || 0) > 59) return null;
   return { from: Number(m[1]) * 60 + Number(m[2] || 0), to: Number(m[3]) * 60 + Number(m[4] || 0) };
 };
@@ -290,14 +291,18 @@ export const pdQuiet = (hours, now) => {
 };
 
 // Off-peak hours (`off_peak`): one "HH:MM-HH:MM" window or a list of them, each across midnight when its end comes
-// first ("22:00-06:00"), the whole day when both ends are the same. Their windows as { from, to } minutes.
-export const pdOffPeakHours = (spec) =>
-  (Array.isArray(spec) ? spec : String(spec ?? "").split(/[,;]/))
-    .map(pdHours)
-    .filter(Boolean);
+// first ("22:00-06:00"), the whole day when both ends are the same — or an on/off entity's id, alone or in a list.
+const pdIsEntityId = (v) => typeof v === "string" && /^[a-z_]+\.\w+$/.test(v.trim());
+const pdOffPeakParts = (spec) => (Array.isArray(spec) ? spec : String(spec ?? "").split(/[,;]/)).map((v) => String(v ?? "").trim()).filter(Boolean);
+// The entity whose history gives the windows (on meaning off-peak); null with hours.
+export const pdOffPeakEntity = (spec) => pdOffPeakParts(spec).find(pdIsEntityId)?.trim() || null;
+// Their windows as { from, to } minutes.
+export const pdOffPeakHours = (spec) => (pdOffPeakEntity(spec) ? [] : pdOffPeakParts(spec).map(pdHours).filter(Boolean));
+// The parts that do not parse, to say so on the card.
+export const pdOffPeakBad = (spec) => (pdOffPeakEntity(spec) ? [] : pdOffPeakParts(spec).filter((v) => !pdHours(v)));
 
 // Each time those windows open between `from` and `to` (ms): { start, end }, sorted, one that has begun but not ended
-// included. Local midnights, so a change of clock (summer time) keeps the hours as written.
+// included, overlapping ones merged. Local midnights, so a change of clock (summer time) keeps the hours as written.
 export const pdOffPeak = (spec, from, to) => {
   const out = [];
   const hours = pdOffPeakHours(spec);
@@ -314,7 +319,14 @@ export const pdOffPeak = (spec, from, to) => {
       if (end > from && start < to) out.push({ start, end });
     }
   }
-  return out.sort((a, b) => a.start - b.start);
+  out.sort((a, b) => a.start - b.start);
+  const merged = [];
+  for (const w of out) {
+    const last = merged.at(-1);
+    if (last && w.start < last.end) last.end = Math.max(last.end, w.end);
+    else merged.push(w);
+  }
+  return merged;
 };
 
 // The off-peak windows from an on/off entity's history (`on` meaning off-peak: a binary sensor, a schedule): its

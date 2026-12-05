@@ -233,5 +233,6 @@ export default {
     off_peak_at: "Nizka tarifa {h}",
     ed_off_peak: "Ure nizke tarife",
     ed_off_peak_helper: "Ure nizke tarife bojlerja, npr. 22:00-06:00 (več v YAML), ali entiteta vklop/izklop: pasovi na krivulji in opozorilo, če v njih ni grel",
+    off_peak_bad: "Ure nizke tarife niso prepoznane: {v}",
   },
 };

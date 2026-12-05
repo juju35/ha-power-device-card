@@ -231,5 +231,6 @@ export default {
     off_peak_at: "HC {h}",
     ed_off_peak: "Heures creuses",
     ed_off_peak_helper: "Les heures creuses d'un chauffe-eau, ex. 22:00-06:00 (plusieurs en YAML), ou une entité on/off : bandes sur la courbe et alerte s'il n'a pas chauffé pendant celles-ci",
+    off_peak_bad: "Heures creuses non comprises : {v}",
   },
 };

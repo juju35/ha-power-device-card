@@ -231,5 +231,6 @@ export default {
     off_peak_at: "Lågpris {h}",
     ed_off_peak: "Lågpristimmar",
     ed_off_peak_helper: "En varmvattenberedares lågpristimmar, t.ex. 22:00-06:00 (flera i YAML), eller en på/av-entitet: band på kurvan och en varning om den inte värmde under dem",
+    off_peak_bad: "Lågpristimmar kunde inte tolkas: {v}",
   },
 };

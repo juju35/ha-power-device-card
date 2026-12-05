@@ -233,5 +233,6 @@ export default {
     off_peak_at: "Taryfa nocna {h}",
     ed_off_peak: "Godziny taniej taryfy",
     ed_off_peak_helper: "Godziny taniej taryfy bojlera, np. 22:00-06:00 (kilka w YAML), lub encja wł./wył.: pasy na wykresie i alert, gdy w tych godzinach nie grzał",
+    off_peak_bad: "Nie rozpoznano godzin taniej taryfy: {v}",
   },
 };

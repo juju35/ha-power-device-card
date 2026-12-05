@@ -233,5 +233,6 @@ export default {
     off_peak_at: "Tarif redus {h}",
     ed_off_peak: "Ore cu tarif redus",
     ed_off_peak_helper: "Orele cu tarif redus ale unui boiler, ex. 22:00-06:00 (mai multe în YAML), sau o entitate pornit/oprit: benzi pe curbă și o alertă dacă nu a încălzit în acestea",
+    off_peak_bad: "Ore cu tarif redus neînțelese: {v}",
   },
 };

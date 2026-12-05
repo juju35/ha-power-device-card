@@ -234,5 +234,6 @@ export default {
     off_peak_at: "Jeftina tarifa {h}",
     ed_off_peak: "Sati jeftine tarife",
     ed_off_peak_helper: "Sati jeftine tarife bojlera, npr. 22:00-06:00 (više u YAML-u), ili entitet uključeno/isključeno: trake na krivi i upozorenje ako tada nije grejao",
+    off_peak_bad: "Sati jeftine tarife nisu prepoznati: {v}",
   },
 };

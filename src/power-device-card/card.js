@@ -366,7 +366,9 @@ export class PowerDeviceCard extends RcCard {
     let cutoff = null;
     if (heating && current && avg && current.start + avg > now) cutoff = current.start + avg;
     else if (!heating && last && !(windows || []).some((x) => Math.abs(x.end - last.end) < PD_CONTACTOR_MS)) cutoff = last.end;
-    const out = { water: true, cooling: heating, offPeak: windows, missed, alert: missed.length ? "no_heat" : null, cutoff, cutoffEst: heating && cutoff != null };
+    // Off-peak hours that do not parse are said, not dropped silently.
+    const bad = pdOffPeakBad(this._config.off_peak);
+    const out = { water: true, cooling: heating, offPeak: windows, offPeakBad: bad.length ? bad.join(", ") : null, missed, alert: missed.length ? "no_heat" : null, cutoff, cutoffEst: heating && cutoff != null };
     if (missed.length) out.state = "alert";
     else if (heating) out.state = "heating";
     else if (state === "offline") out.state = undefined;
@@ -380,7 +382,8 @@ export class PowerDeviceCard extends RcCard {
   _offPeak(now) {
     const spec = this._config.off_peak;
     if (spec == null || spec === "" || (Array.isArray(spec) && !spec.length)) return null;
-    if (typeof spec === "string" && /^[a-z_]+\.\w+$/.test(spec.trim())) return this._spans(spec.trim(), now);
+    const entity = pdOffPeakEntity(spec);
+    if (entity) return this._spans(entity, now);
     const list = pdOffPeak(spec, now - 2 * PD_DAY_MS, now);
     return list.length ? list : null;
   }
@@ -749,7 +752,7 @@ export class PowerDeviceCard extends RcCard {
         return `<rect class="${m.missed?.includes(w) ? "miss" : "hc"}" x="${a.toFixed(1)}" y="0" width="${(b - a).toFixed(1)}" height="58"/>`;
       })
       .join("");
-    const hours = m.offPeak && !(typeof this._config.off_peak === "string" && /^[a-z_]+\.\w+$/.test(this._config.off_peak.trim())) ? pdOffPeakHours(this._config.off_peak) : [];
+    const hours = m.offPeak ? pdOffPeakHours(this._config.off_peak) : [];
     const hm = (v) => this._hm(new Date(now).setHours(Math.floor(v / 60), v % 60, 0, 0));
     const legend = hours.length ? this._t("off_peak_at", { h: hours.map((h) => `${hm(h.from)}–${hm(h.to)}`).join(", ") }) : this._t("on_from", { w: rcWatts(m.threshold, this._lang()) });
     return `
@@ -873,7 +876,7 @@ export class PowerDeviceCard extends RcCard {
     const graph = this._graph(m);
     const season = this._season(m);
     const tm = m.timer;
-    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, season, m.switchId, m.switchOn, banner, night, this._dark(), minute];
+    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, season, m.switchId, m.switchOn, m.offPeakBad, banner, night, this._dark(), minute];
     if (!this._changed(parts)) return;
     this._holdHeight();
     const pill = m.none ? "" : this._label(m);
@@ -904,7 +907,7 @@ export class PowerDeviceCard extends RcCard {
       <div class="rd">
         <button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(this._line(m))}</span></button>
         ${control}
-      </div>`;
+      </div>${m.offPeakBad ? `<div class="warn" role="note">${rcEsc(this._t("off_peak_bad", { v: m.offPeakBad }))}</div>` : ""}`;
     this._paint(m.state, head + readout + graph + season + this._tmPopup(m), tiles.map((t) => this._tile(t)).join(""));
     this._fitPill();
   }
@@ -995,6 +998,7 @@ export class PowerDeviceCard extends RcCard {
     .tc svg { width: 18px; height: 18px; }
     .tp:hover, .tc:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
     .tp:focus-visible, .tc:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+    .warn { margin-top: 8px; font-size: 12px; color: #c92a2a; }
     /* The 24-hour curve. */
     .gr { margin-top: 12px; }
     .gh { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--secondary-text-color); }

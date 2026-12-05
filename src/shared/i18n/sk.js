@@ -233,5 +233,6 @@ export default {
     off_peak_at: "Nízka tarifa {h}",
     ed_off_peak: "Hodiny nízkej tarify",
     ed_off_peak_helper: "Hodiny nízkej tarify ohrievača, napr. 22:00-06:00 (viac v YAML), alebo entita zap./vyp.: pásy na krivke a upozornenie, ak v nich neohrieval",
+    off_peak_bad: "Hodiny nízkej tarify neboli rozpoznané: {v}",
   },
 };

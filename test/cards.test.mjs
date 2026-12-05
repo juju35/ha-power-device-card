@@ -823,6 +823,22 @@ test("off-peak hours: one window or a list, across midnight, their occurrences; 
   assert.deepEqual(json(pd.pdOffPeakHours("1:30-7:30, 12-14")), [{ from: 90, to: 450 }, { from: 720, to: 840 }]);
   assert.deepEqual(json(pd.pdOffPeakHours("nonsense")), []);
   assert.deepEqual(json(pd.pdOffPeakHours("25:00-06:00")), []);
+  // "22h30", "22.30" and an en dash read too; an entity in a list is the entity.
+  assert.deepEqual(json(pd.pdOffPeakHours("22h30-6h30")), [{ from: 1350, to: 390 }]);
+  assert.deepEqual(json(pd.pdOffPeakHours("22.30-06.30; 12h-14h")), [{ from: 1350, to: 390 }, { from: 720, to: 840 }]);
+  assert.deepEqual(json(pd.pdOffPeakHours("22:30–06:30")), [{ from: 1350, to: 390 }]);
+  assert.equal(pd.pdOffPeakEntity(["binary_sensor.off_peak"]), "binary_sensor.off_peak");
+  assert.equal(pd.pdOffPeakEntity(" schedule.hc "), "schedule.hc");
+  assert.equal(pd.pdOffPeakEntity("22:00-06:00"), null);
+  assert.deepEqual(json(pd.pdOffPeakHours(["binary_sensor.off_peak"])), []);
+  // What does not parse is told.
+  assert.deepEqual(json(pd.pdOffPeakBad("22:00-06:00, lunch")), ["lunch"]);
+  assert.deepEqual(json(pd.pdOffPeakBad(["22h30-6h30"])), []);
+  assert.deepEqual(json(pd.pdOffPeakBad(["binary_sensor.off_peak"])), []);
+  // Overlapping windows are one band, drawn once; windows that only touch stay apart.
+  const over = pd.pdOffPeak(["22:00-06:00", "05:00-07:00"], at(0), at(23));
+  assert.deepEqual(json(over), [{ start: at(22, 0, -1), end: at(7) }, { start: at(22), end: at(6, 0, 1) }]);
+  assert.equal(pd.pdOffPeak("00:00-00:00", at(12), at(12, 0, 1)).length, 2, "the whole day, day by day");
   // Across midnight: from yesterday 22:00 to this morning 06:00, and tonight's (begun, not ended); the one that ended
   // before the range is left out.
   const w = pd.pdOffPeak("22:00-06:00", at(7) - 864e5, at(23));
@@ -961,4 +977,17 @@ test("a water heater's off-peak bands, and its alert when it did not heat during
   mini._sig = null;
   mini._render();
   assert.equal(mini._items.state, "alert");
+});
+
+test("a water heater's off-peak hours that do not parse are told on the card, not dropped silently", async () => {
+  const card = make("power-device-card", { ...WATER, off_peak: "22h30-6h30, lunch" }, makeHass({ watts: "0", history: [[-1440, 0]] }));
+  await settle();
+  card._sig = null;
+  card._render();
+  assert.match(card.shadowRoot.innerHTML, /class="warn" role="note">Off-peak hours not understood: lunch</);
+  assert.ok(card._items.offPeak?.length, "the part that parses still counts");
+  const ok = make("power-device-card", { ...WATER, off_peak: ["binary_sensor.off_peak"] }, makeHass({ watts: "0", history: [[-1440, 0]] }));
+  await settle();
+  assert.doesNotMatch(ok.shadowRoot.innerHTML, /class="warn"/);
+  assert.ok(ok._hass.ws.some((w) => w.entity_ids.includes("binary_sensor.off_peak")), "an entity in a list is read as the entity");
 });
