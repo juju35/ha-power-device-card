@@ -77,6 +77,7 @@ export default {
     no_device: "Nie znaleziono czujnika mocy",
     k_auto: "Automatycznie (z nazwy)",
     k_airfryer: "Frytkownica beztłuszczowa",
+    k_microwave: "Kuchenka mikrofalowa",
     k_kettle: "Czajnik",
     k_toaster: "Toster",
     k_coffee: "Ekspres do kawy",

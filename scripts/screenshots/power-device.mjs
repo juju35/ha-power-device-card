@@ -10,6 +10,8 @@ const scenes = [
   "washer",
   "pc",
   "kettle",
+  // The microwave heating a dish (pd-microwave; pd-microwave.gif in animations.mjs).
+  "microwave",
   "monitor",
   "offline",
   "fridge",

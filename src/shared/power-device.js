@@ -11,6 +11,7 @@ export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
   ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
   ["airfryer", /air.?fr[iy]|friteuse|fritteuse|freidora|friggitrice|frytkownic|fritadeira|friteuz|frituregryde|fritös|фритюр|olajsüt|fritéz|cvrtnik|frituras|φριτέζα/],
+  ["microwave", /micro.?wave|micro.?ondes?|mikrowell|microondas|microonde|magnetron|mikrofal|microunde|mikrob[øo]lge|mikrov[aå]gs|микровълнов|микроволнов|мікрохвил|микроталас|mikrotalas|mikrohull|mikrovln|mikroval|mikroviļņ|μικροκυμ/],
   ["kettle", /kettle|bouilloire|wasserkocher|hervidor|bollitore|waterkoker|czajnik|chaleira|fierb[aă]tor|elkedel|vattenkokare|чайник|vízforral|kanvica|rychlovarn|grelnik|tējkanna|βραστήρ/],
   ["toaster", /toast|grille.?pain|tostad|tostapane|torradeira|pr[aă]jitor|brødrister|brödrost|тостер|kenyérpirít|hriankova|topinkova|opeka|φρυγανιέρ/],
   ["fridge", /fridge|frigo|r[eé]frig[eé]rat|refrigerator|k[uü]hl|nevera|frigor[ií]f|koelkast|lod[oó]wk|frigider|k[oø]leskab|kylsk[aå]p|хладилник|холодильник|хладњак|hladnjak|hűtő|chladni[cč]k|lednic|hladilnik|ledusskap|ψυγε/],
@@ -35,6 +36,7 @@ export const PD_KINDS = [...PD_KIND_NAMES.map(([k]) => k), "plug"];
 export const PD_ROOM = {
   radiator: "living",
   airfryer: "kitchen",
+  microwave: "kitchen",
   kettle: "kitchen",
   toaster: "kitchen",
   coffee: "kitchen",
@@ -57,6 +59,19 @@ export const PD_ROOM = {
   plug: "wall",
 };
 export const pdKindOf = (text) => PD_KIND_NAMES.find(([, re]) => re.test(String(text || "").toLowerCase()))?.[0] || "plug";
+
+// The time as a kitchen appliance's display shows it: 14:05, or 2:05 where the language counts in 12 hours (no AM/PM).
+export const pdClock = (lang, now = Date.now()) => {
+  const d = new Date(now);
+  let h12 = false;
+  try {
+    h12 = /^h1[12]$/.test(new Intl.DateTimeFormat(lang || "en", { hour: "numeric" }).resolvedOptions().hourCycle || "");
+  } catch {
+    h12 = false;
+  }
+  const h = d.getHours();
+  return `${h12 ? h % 12 || 12 : String(h).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
 
 // The looks a kind can take (`model`), the first being the default; found from the name too.
 export const PD_MODELS = {

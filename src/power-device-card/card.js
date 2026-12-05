@@ -507,6 +507,7 @@ export class PowerDeviceCard extends RcCard {
           cooling: m.cooling,
           temp: m.temp ? `${Math.round(m.temp.v)}°` : "",
           hot: m.alert === "warm",
+          clock: m.kind === "microwave" ? pdClock(this._lang()) : "",
         });
     return `
       <div class="banner r-${room}${night ? " night" : ""}">

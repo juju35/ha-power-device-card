@@ -76,6 +76,11 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
   const cases = {
     "Air fryer": "airfryer",
     Bouilloire: "kettle",
+    "Micro-ondes": "microwave",
+    Microwave: "microwave",
+    Mikrowelle: "microwave",
+    Magnetron: "microwave",
+    Microondas: "microwave",
     "Lave-vaisselle": "dishwasher",
     Waschmaschine: "washer",
     "Sèche-linge": "dryer",
@@ -748,4 +753,32 @@ test("Christmas tree: lit or off (no cycles), lit today, 3 W by default, its sea
   assert.equal(off._items.state, "idle");
   assert.equal(off._label(off._items), "Off");
   assert.doesNotMatch(off.shadowRoot.innerHTML, /class="cal"/);
+});
+
+test("a microwave (#42): in the kitchen, its countdown while it runs, its clock alone on standby, dark when off", async () => {
+  const shown = async (watts) => {
+    const card = make("power-device-card", { ...FRYER, title: "Micro-ondes", animations: false }, makeHass({ watts }));
+    await settle();
+    return card;
+  };
+  const running = await shown("1100");
+  assert.equal(running._items.kind, "microwave");
+  let html = running.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-kitchen"/);
+  assert.match(html, />0:45</);
+  assert.doesNotMatch(html, /fill="#34d399"/, "no clock while it runs");
+  html = (await shown("2")).shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Standby<\/span>/);
+  assert.match(html, new RegExp(`>${pd.pdClock("en")}<`), "the display shows the time now");
+  assert.doesNotMatch(html, />0:45</);
+  html = (await shown("0")).shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /fill="#34d399"|fill="#ffb347"/, "a dark display when off");
+});
+
+test("the microwave's clock: 24 hours in French, 12 hours without AM/PM in English", () => {
+  const t = new Date(2026, 11, 5, 14, 5).getTime();
+  assert.equal(pd.pdClock("fr", t), "14:05");
+  assert.equal(pd.pdClock("en-US", t), "2:05");
+  assert.equal(pd.pdClock("en-US", new Date(2026, 11, 5, 0, 30).getTime()), "12:30");
+  assert.equal(pd.pdClock("de", new Date(2026, 11, 5, 7, 9).getTime()), "07:09");
 });

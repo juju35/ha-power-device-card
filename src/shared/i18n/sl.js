@@ -77,6 +77,7 @@ export default {
     no_device: "Senzor moči ni bil najden",
     k_auto: "Samodejno (po imenu)",
     k_airfryer: "Cvrtnik na vroč zrak",
+    k_microwave: "Mikrovalovna pečica",
     k_kettle: "Grelnik vode",
     k_toaster: "Opekač kruha",
     k_coffee: "Kavni aparat",

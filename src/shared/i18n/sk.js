@@ -77,6 +77,7 @@ export default {
     no_device: "Nenašiel sa žiadny snímač výkonu",
     k_auto: "Automaticky (podľa názvu)",
     k_airfryer: "Teplovzdušná fritéza",
+    k_microwave: "Mikrovlnná rúra",
     k_kettle: "Rýchlovarná kanvica",
     k_toaster: "Hriankovač",
     k_coffee: "Kávovar",
