@@ -6,10 +6,14 @@
 import { rcPerRegistry } from "./core.js";
 
 // The kinds of appliance, each with its illustration; found from the name (any of the card's languages), else `plug`.
-// Most specific first: a dishwasher is not a washer, a phone charger is not a laptop.
+// Most specific first: a dishwasher is not a washer, a phone charger is not a laptop. A water heater comes after the
+// coffee machine and the kettle (a coffee machine's boiler, a hot water kettle), and is none of what its exclusions
+// name anywhere in the name: a heating, gas, oil, wood or pellet boiler, a boiler room, a pool or aquarium heater, a
+// circulation pump, a tea boiler, a hot water dispenser or tap — nor a bare "termo" (a thermos, an Italian
+// termosifone): those stay with their own kind or a plug.
 export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
-  ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
+  ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?|immersion.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
   ["airfryer", /air.?fr[iy]|friteuse|fritteuse|freidora|friggitrice|frytkownic|fritadeira|friteuz|frituregryde|fritös|фритюр|olajsüt|fritéz|cvrtnik|frituras|φριτέζα/],
   ["microwave", /micro.?wave|micro.?ondes?|mikrowell|microondas|microonde|magnetron|mikrofal|microunde|mikrob[øo]lge|mikrov[aå]gs|микровълнов|микроволнов|мікрохвил|микроталас|mikrotalas|mikrohull|mikrovln|mikroval|mikroviļņ|μικροκυμ/],
   ["kettle", /kettle|bouilloire|wasserkocher|hervidor|bollitore|waterkoker|czajnik|chaleira|fierb[aă]tor|elkedel|vattenkokare|чайник|vízforral|kanvica|rychlovarn|grelnik|tējkanna|βραστήρ/],
@@ -17,6 +21,7 @@ export const PD_KIND_NAMES = [
   ["fridge", /fridge|frigo|r[eé]frig[eé]rat|refrigerator|k[uü]hl|nevera|frigor[ií]f|koelkast|lod[oó]wk|frigider|k[oø]leskab|kylsk[aå]p|хладилник|холодильник|хладњак|hladnjak|hűtő|chladni[cč]k|lednic|hladilnik|ledusskap|ψυγε/],
   ["freezer", /freez|cong[eé]la|gefrier|vriez|zamra[zż]ar|fryse|frys|морозил|фризер|замрзивач|zamrziva|fagyaszt|mrazni[cč]k|mraz[aá]k|zamrzoval|sald[eē]tav|καταψ/],
   ["coffee", /coffee|caf[eé]|espresso|kaffee|koffie|kawa|cafea|kaffe|кафе|кофе|кава|kávé|kávovar|kavni|kafij|καφ/],
+  ["water_heater", /^(?!.*(?:heating|central|\boil\b|fioul|\bwood|\bbois|biomass|pellet|\broom\b|\bgas|\bgaz|\bgás|\bpool|piscine|aquarium|kettle|coffee|caf[eé]|kaffee|koffie|espresso|\btea\b|\bthee\b|\btee|pump(?!.*water.?heater)|pompe(?! [aà] chaleur)|dispenser|\btap\b|quooker|combi|kombi|steam|stoom|dampf|\bkook|zirkul|circul)).*(?:water.?heater|hot.?water|warmwasser|chauffe.?eau|cumulus|ballon.{0,4}eau|thermodynamique|immersion|boiler|hei[sß]wasserspeicher|durchlauferhitzer|untertischspeicher|kleinspeicher|calentador de agua|termo.?el[eé]ctrico|scaldabagno|scaldacqua|termoacumulador|esquentador|warmwaterboiler|bojler|podgrzewacz wody|termoplonjor|vandvarmer|varmtvandsbeholder|varmvattenberedare|varmvattenbehållare|бойлер|бојлер|водонагрев|водонагрів|ohřívač vody|ohrievač vody|vízmelegítő|ūdens sildītāj|θερμοσίφων)/],
   ["beer", /beer|bi[eè]re|tireuse|bier|kegerator|perfectdraft|cerveza|birra|piwo|cerveja|\bbere\b|\bøl\b|\böl\b|пиво|sör|pivo|alus|μπύρ/],
   ["dishwasher", /dish.?wash|lave.?vaisselle|sp[uü]lmaschine|lavavajillas|lavastoviglie|vaatwasser|zmywark|lavar loi[cç]a|sp[aă]lat vase|opvask|diskmaskin|съдомиял|посудомо|mosogatóg|umýva[cč]k|myčk|pomivaln|trauku|πλυντήριο πιάτων/],
   ["washer", /wash(ing)?.?machine|washer|lave.?linge|waschmaschine|lavadora|lavatrice|wasmachine|pralk|m[aá]quina de lavar|ma[sș]in[aă] de sp[aă]lat|vaskemaskine|tv[aä]ttmaskin|перал|стирал|пральн|mosógép|práčk|pračk|pralni|veļas|πλυντήριο/],
@@ -34,6 +39,7 @@ export const PD_KIND_NAMES = [
 export const PD_KINDS = [...PD_KIND_NAMES.map(([k]) => k), "plug"];
 // Where each kind is drawn: the room behind it and the strip it stands on.
 export const PD_ROOM = {
+  water_heater: "laundry",
   radiator: "living",
   airfryer: "kitchen",
   microwave: "kitchen",
@@ -96,6 +102,10 @@ export const PD_MODELS = {
     ["studio", /studio|d[eé]pendance|\bannexe?\b|g[iî]te|guest|bureau|office|nebengeb|g[aä]stehaus|anexo|casa de|dependenc|bijgebouw|gastenverblijf|gæstehus|gäststuga|флигел|гостев|melléképület|vendégház|παράρτημα|ξενών/],
     ["pool_house", /pool|piscin|schwimm|zwembad|basen|бассейн|басейн|басен|medence|baz[eé]n|baseins|πισίν/],
   ],
+  water_heater: [
+    ["vertical", null],
+    ["horizontal", /horizontal|horizontale?|waagerecht|liegend|orizzontale|horizontaal|liggend|poziom|vodorovn|horizontáln|горизонт|хоризонт|vízszintes|horizontāl|οριζόντ/],
+  ],
   coffee: [
     ["espresso", null],
     ["filter", /filter|filtre|drip|goteo|americana|filtro|przelew|bryggare|шварц|капельн|крапельн|filteres|prekvapk|překap|na filter|filtra|φίλτρου/],
@@ -114,6 +124,8 @@ export const PD_COLD = new Set(["fridge", "freezer"]);
 export const PD_WARM = new Set(["radiator"]);
 // Buildings: what they draw comes and goes with the day, so they have no cycles and never show as done.
 export const PD_BUILDING = new Set(["outbuilding"]);
+// Water heaters: heated by a thermostat, often during the off-peak hours; they never show as done either.
+export const PD_WATER = new Set(["water_heater"]);
 // Festive lights: lit or not (no cycles, never done), with how long they stayed lit and a season's calendar.
 export const PD_FESTIVE = new Set(["tree"]);
 
@@ -226,24 +238,36 @@ export const pdFind = (hass, entity, overrides = {}) => {
 };
 
 // Power history as points { t (ms), w (W) }, sorted, from Home Assistant's history (minimal response: `s` the state,
-// `lu` the last update in seconds); unavailable stretches are left out.
-export const pdPoints = (rows) =>
+// `lu` the last update in seconds). With `breaks`, each unavailable or unknown stretch starts with a break { t, w: 0,
+// gap: true }: no reading is carried across it, and it counts neither as energy nor as a cycle; without (a price's
+// history), unavailable stretches are left out.
+export const pdPoints = (rows, breaks = false) =>
   (rows || [])
-    .map((r) => ({ t: Math.round((r.lu ?? Date.parse(r.last_updated ?? r.last_changed) / 1000) * 1000), w: Number.parseFloat(r.s ?? r.state) }))
+    .map((r) => {
+      const v = r.s ?? r.state;
+      const t = Math.round((r.lu ?? Date.parse(r.last_updated ?? r.last_changed) / 1000) * 1000);
+      return breaks && (v === "unavailable" || v === "unknown") ? { t, w: 0, gap: true } : { t, w: Number.parseFloat(v) };
+    })
     .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.w))
     .sort((a, b) => a.t - b.t);
 
 // What the history says, up to `now`: the cycles (stretches at or above `threshold`, two of them merged when the power
 // dropped below it for less than `gap` ms, as a washing machine soaks), each with its energy; the energy since
-// `midnight`; and the curve's peak. Each point's power holds until the next one (a plug reports on change).
+// `midnight`; and the curve's peak. Each point's power holds until the next one (a plug reports on change); a break
+// (an unavailable stretch) counts nothing and ends a cycle for good.
 export const pdAnalyse = (points, { now, threshold, gap, midnight }) => {
   const cycles = [];
   let today = 0;
   let peak = 0;
   let onMs = 0;
+  let broken = false;
   const first = points[0]?.t ?? now;
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
+    if (p.gap) {
+      broken = true;
+      continue;
+    }
     const end = Math.min(points[i + 1]?.t ?? now, now);
     if (end <= p.t) continue;
     peak = Math.max(peak, p.w);
@@ -253,25 +277,125 @@ export const pdAnalyse = (points, { now, threshold, gap, midnight }) => {
     onMs += end - p.t;
     const kwh = (p.w * (end - p.t)) / 3.6e9;
     const last = cycles.at(-1);
-    if (last && p.t - last.end < gap) {
+    if (last && !broken && p.t - last.end < gap) {
       last.end = end;
       last.kwh += kwh;
     } else cycles.push({ start: p.t, end, kwh });
+    broken = false;
   }
   // The share of the time at or above the threshold, over what the history covers.
   const duty = now > first ? onMs / (now - first) : null;
   return { cycles, today, peak, duty };
 };
 
+// Hours "HH:MM-HH:MM" as minutes since midnight { from, to } — "22h30-6h30", "22.30-06.30" and "22-6" too, "24:00" as
+// an end; null when they do not parse.
+export const pdHours = (hours) => {
+  const m = /^\s*(\d{1,2})(?:[:h.](\d{2})?)?\s*[-–]\s*(\d{1,2})(?:[:h.](\d{2})?)?\s*$/i.exec(String(hours ?? ""));
+  // 24:00 only as the end (midnight); no 24:30, no 24:00 as the start.
+  if (!m || Number(m[1]) > 23 || Number(m[3]) > 24 || Number(m[2] || 0) > 59 || Number(m[4] || 0) > 59 || (Number(m[3]) === 24 && Number(m[4] || 0) > 0)) return null;
+  return { from: Number(m[1]) * 60 + Number(m[2] || 0), to: Number(m[3]) * 60 + Number(m[4] || 0) };
+};
+
 // Whether `now` falls in `hours`, "HH:MM-HH:MM" (across midnight when the end comes first: "23:00-06:00").
 export const pdQuiet = (hours, now) => {
-  const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*-\s*(\d{1,2})(?::(\d{2}))?\s*$/.exec(String(hours || ""));
-  if (!m) return false;
-  const from = Number(m[1]) * 60 + Number(m[2] || 0);
-  const to = Number(m[3]) * 60 + Number(m[4] || 0);
+  const h = pdHours(hours);
+  if (!h) return false;
   const d = new Date(now);
   const t = d.getHours() * 60 + d.getMinutes();
-  return from <= to ? t >= from && t < to : t >= from || t < to;
+  return h.from <= h.to ? t >= h.from && t < h.to : t >= h.from || t < h.to;
+};
+
+// Off-peak hours (`off_peak`): one "HH:MM-HH:MM" window or a list of them, each across midnight when its end comes
+// first ("22:00-06:00"), the whole day when both ends are the same — or an on/off entity's id, alone or in a list with
+// hours (both count).
+const pdIsEntityId = (v) => typeof v === "string" && /^[a-z_]+\.\w+$/.test(v.trim());
+const pdOffPeakParts = (spec) => (Array.isArray(spec) ? spec : String(spec ?? "").split(/[,;]/)).map((v) => String(v ?? "").trim()).filter(Boolean);
+// The entity whose history gives windows (on meaning off-peak); null with hours alone.
+export const pdOffPeakEntity = (spec) => pdOffPeakParts(spec).find(pdIsEntityId)?.trim() || null;
+// The hours' windows as { from, to } minutes.
+export const pdOffPeakHours = (spec) => pdOffPeakParts(spec).filter((v) => !pdIsEntityId(v)).map(pdHours).filter(Boolean);
+// The parts that do not parse (neither hours nor the entity), to say so on the card.
+export const pdOffPeakBad = (spec) => pdOffPeakParts(spec).filter((v) => !pdIsEntityId(v) && !pdHours(v));
+// Windows { start, end } sorted, overlapping ones merged (new objects: the ones given are left as they are).
+export const pdMergeWindows = (list) => {
+  const merged = [];
+  for (const w of [...list].sort((a, b) => a.start - b.start)) {
+    const last = merged.at(-1);
+    if (last && w.start < last.end) last.end = Math.max(last.end, w.end);
+    else merged.push({ start: w.start, end: w.end });
+  }
+  return merged;
+};
+
+// Each time those windows open between `from` and `to` (ms): { start, end }, sorted, one that has begun but not ended
+// included, overlapping ones merged. Local midnights, so a change of clock (summer time) keeps the hours as written.
+export const pdOffPeak = (spec, from, to) => {
+  const out = [];
+  const hours = pdOffPeakHours(spec);
+  if (!hours.length) return out;
+  const day = new Date(from);
+  day.setHours(0, 0, 0, 0);
+  day.setDate(day.getDate() - 1);
+  for (; day.getTime() < to; day.setDate(day.getDate() + 1)) {
+    for (const h of hours) {
+      const start = new Date(day).setHours(Math.floor(h.from / 60), h.from % 60, 0, 0);
+      const close = new Date(day);
+      if (h.to <= h.from) close.setDate(close.getDate() + 1);
+      const end = close.setHours(Math.floor(h.to / 60), h.to % 60, 0, 0);
+      if (end > from && start < to) out.push({ start, end });
+    }
+  }
+  return pdMergeWindows(out);
+};
+
+// The stretches of an entity's history whose state passes `test`, as { start, end }, the one still going ending at
+// Infinity.
+export const pdSpans = (rows, test) => {
+  const out = [];
+  const steps = (rows || [])
+    .map((r) => ({ t: Math.round((r.lu ?? Date.parse(r.last_updated ?? r.last_changed) / 1000) * 1000), on: test(r.s ?? r.state) }))
+    .filter((p) => Number.isFinite(p.t))
+    .sort((a, b) => a.t - b.t);
+  for (const p of steps) {
+    const last = out.at(-1);
+    if (p.on && !(last && last.end === Infinity)) out.push({ start: p.t, end: Infinity });
+    else if (!p.on && last && last.end === Infinity) last.end = p.t;
+  }
+  return out;
+};
+// The off-peak windows from an on/off entity's history (`on` meaning off-peak: a binary sensor, a schedule).
+export const pdOnSpans = (rows) => pdSpans(rows, (s) => s === "on");
+// The stretches a sensor's history spent unavailable or unknown.
+export const pdGaps = (rows) => pdSpans(rows, (v) => v === "unavailable" || v === "unknown");
+// How long `spans` cover of the window `w`, up to `now` (ms).
+export const pdCover = (spans, w, now) => (spans || []).reduce((a, x) => a + Math.max(0, Math.min(x.end, w.end, now) - Math.max(x.start, w.start)), 0);
+
+// A water heater stays hot a day or more: one with no hot water drawn may skip a night (its standby loss stays within
+// its thermostat's hysteresis). Not heating is told only past this long without a heat-up.
+const PD_NO_HEAT_MS = 36 * 3600000;
+
+// A water heater that did not heat: no heat-up (power at or above `threshold`) for more than 36 hours, through the
+// last two off-peak windows that closed — each wholly covered by the history (one it began before may have heated
+// before the history starts), none excused: a window during which the plug's
+// switch was off most of the time (`offs`, its stretches off; unknown when null) could not heat, and one mostly spent
+// unavailable or unknown (`gaps`: the plug unreachable, its coordinator down — it may have heated unseen) has no data.
+// Those windows since the last heat-up, oldest first; [] when it heated, or when it cannot be told.
+export const pdMissed = (points, windows, { now, threshold, offs = null, gaps = null }) => {
+  const first = points?.[0]?.t;
+  if (first == null || !windows?.length) return [];
+  let heat = null;
+  for (let i = 0; i < points.length; i++) {
+    const end = Math.min(points[i + 1]?.t ?? now, now);
+    if (!points[i].gap && points[i].w >= threshold && end > points[i].t) heat = end;
+  }
+  const since = heat ?? first;
+  if (now - since <= PD_NO_HEAT_MS) return [];
+  const half = (spans, w) => pdCover(spans, w, now) * 2 > w.end - w.start;
+  const closed = windows.filter((w) => w.end <= now && w.start > first && (heat == null || w.start >= heat));
+  const lastTwo = closed.slice(-2);
+  if (lastTwo.length < 2 || lastTwo.some((w) => half(offs, w) || half(gaps, w))) return [];
+  return closed.filter((w) => !half(offs, w) && !half(gaps, w));
 };
 
 // The energy (kWh) and its cost from `from` to `now`: each step of the power history (W) priced at the price in force

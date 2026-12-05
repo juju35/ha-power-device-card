@@ -33,6 +33,7 @@ export const PD_KIND_ICONS = {
   plug: "mdi:power-plug-outline",
   outbuilding: "mdi:home-variant-outline",
   tree: "mdi:pine-tree",
+  water_heater: "mdi:water-boiler",
 };
 // An outbuilding's icon by its model.
 export const PD_BUILDING_ICONS = { shed: "mdi:home-variant-outline", workshop: "mdi:garage-variant", studio: "mdi:home-outline", pool_house: "mdi:pool" };
@@ -64,7 +65,15 @@ export const PD_SEASON = "12-01/01-06";
 export const PD_SEASON_MS = 30 * 60000;
 // A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries, a microwave waits while the food
 // is stirred or defrosts; a kettle's cycle ends at once.
-export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, homelab: 2, pc: 2 };
+export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, homelab: 2, pc: 2, water_heater: 2 };
+// A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak
+// contactor, not by its thermostat.
+export const PD_CONTACTOR_MS = 5 * 60000;
+// A water heater's heat-up shorter than this is a top-up, left out of its average heat-up.
+export const PD_MIN_HEAT_MS = 10 * 60000;
+// A water heater with off-peak hours reads this much history, for its alert when it did not heat: the 36 hours
+// without a heat-up and the two off-peak windows before them, each wholly covered (whole-day windows too).
+export const PD_WATER_HISTORY_MS = 72 * 3600000;
 
 // The status pill's place, decided by measurement after each render and each new width (the same rule on every
 // ha-* card): on the title row, right after the title, only when the whole title and the pill's whole label fit there;

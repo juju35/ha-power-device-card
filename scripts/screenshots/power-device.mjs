@@ -36,6 +36,10 @@ const scenes = [
   // The Christmas tree on a December evening, its season's calendar (pd-tree; pd-mini-tree below, pd-tree.gif in
   // animations.mjs).
   "tree",
+  // The water heater heating in the off-peak hours, then the horizontal one that did not heat last night (pd-water-heater,
+  // pd-water-heater-alert; their GIFs in animations.mjs, pd-mini-water-heater-alert below).
+  "water-heater",
+  "water-heater-alert",
 ].flatMap((scene) => still(scene, { scene }));
 // The auto-off timer (pd-timer) and its popup open (pd-timer-popup) close the list.
 await shoot({
@@ -57,6 +61,7 @@ await shoot({
     ...still("radiator-climate", { scene: "radiator-climate" }),
     ...still("outbuilding", { scene: "outbuilding" }),
     ...still("tree", { scene: "tree" }),
+    ...still("water-heater-alert", { scene: "water-heater-alert" }),
     ...still("zoom", { scene: "airfryer", open: ".zoom" }),
   ],
   setup,

@@ -4,7 +4,7 @@
 // the price sensor —, and its daily statistics with `stats` ({ id: [{ change, mean }] }).
 export const st = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes, last_changed: "2026-01-01T00:00:00Z" });
 
-export const makeHass = ({ watts = "1240", sw = "on", washer = "0.8", history = [], prices = [], stats = {}, ...overrides } = {}) => {
+export const makeHass = ({ watts = "1240", sw = "on", washer = "0.8", history = [], histories = {}, prices = [], stats = {}, ...overrides } = {}) => {
   const calls = [];
   return {
     language: "en",
@@ -44,7 +44,7 @@ export const makeHass = ({ watts = "1240", sw = "on", washer = "0.8", history = 
       const now = Date.now();
       if (msg.type === "recorder/statistics_during_period") return Promise.resolve(Object.fromEntries(msg.statistic_ids.filter((id) => stats[id]).map((id) => [id, stats[id]])));
       const rows = (steps) => steps.map(([m, w]) => ({ s: String(w), lu: (now + m * 60000) / 1000 }));
-      return Promise.resolve(Object.fromEntries(msg.entity_ids.map((id) => [id, rows(id === "sensor.price" ? prices : history)])));
+      return Promise.resolve(Object.fromEntries(msg.entity_ids.map((id) => [id, rows(histories[id] ?? (id === "sensor.price" ? prices : history))])));
     },
     ...overrides,
   };

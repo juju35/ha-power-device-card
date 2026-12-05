@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0 - 2026-12-05
+
+### Features
+- New **water heater** kind (`kind: water_heater`, found from the name: *Water heater*, *Immersion heater*, *Chauffe-eau*, *Cumulus*, *Boiler*, *Warmwasserspeicher*, *Termo eléctrico*… in every language of the card — not a heating, gas, oil or wood boiler, a boiler room, a pool or aquarium heater, a pump, a coffee machine's boiler or a kettle): drawn on the laundry's wall, a vertical tank by default or a horizontal one (`model: horizontal`). Heating (orange), its element glows in its window, the tank warms from the bottom up and heat rises; then at temperature (green) once its thermostat cuts it off, never *done*. Chips: today's heat-ups, the average full heat-up and the thermostat's cut-off (when it is due while it heats); *Off-peak ended* (grey) after a heat-up cut by the end of the off-peak hours. New option `off_peak` (`"22:00-06:00"`, a list of windows, an on/off entity, or both): the off-peak hours as bands on the 24-hour curve, and a red **Didn't heat during off-peak hours** alert when it has not heated for more than 36 hours, through two off-peak windows in a row, each wholly covered by the 72 hours of history it reads (a night skipped with the tank still hot is not told; a window the plug's switch spent off, or the plug unreachable, does not count), the missed windows highlighted on the curve; `no_heat_alert: false` turns it off (#44).
+
+### Fixes
+- **24-hour curve** (every kind): the curve now starts from the last power reading taken before the 24-hour window, carried to its start, instead of starting empty until the first reading inside it — a device that stayed at the same power since yesterday no longer shows a blank start; one running since before reads *Running for 24 h+*.
+- **Unavailable stretches** (every kind): while the power sensor is unavailable or unknown, its last reading is no longer carried across — no energy, no cycle, no running time counted for a plug that could not report.
+
 ## 1.7.0 - 2026-12-05
 
 ### Features

@@ -106,8 +106,39 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     "Towel dryer": "radiator",
     "Bain d'huile": "radiator",
     Heizkörper: "radiator",
-    "Water heater": "plug",
-    "Chauffe-eau": "plug",
+    "Water heater": "water_heater",
+    "Chauffe-eau": "water_heater",
+    "Cumulus salle de bain": "water_heater",
+    Warmwasserspeicher: "water_heater",
+    Boiler: "water_heater",
+    "Termo eléctrico": "water_heater",
+    Termoacumulador: "water_heater",
+    Бойлер: "water_heater",
+    Warmwasserboiler: "water_heater",
+    "Hot water tank": "water_heater",
+    Durchlauferhitzer: "water_heater",
+    "Calentador de agua": "water_heater",
+    Scaldabagno: "water_heater",
+    Bojler: "water_heater",
+    Θερμοσίφωνας: "water_heater",
+    // Not a water heater: a coffee or tea boiler, a gas / combi / pellet / steam boiler, a hot water pump, a bare
+    // "termo" (a thermos, an Italian termosifone).
+    "Coffee boiler": "coffee",
+    "Termo de café": "coffee",
+    "Espresso boiler": "coffee",
+    Termo: "plug",
+    "Termo bagno": "plug",
+    "Gas boiler": "plug",
+    "Combi boiler": "plug",
+    "Pellet boiler": "plug",
+    "Boiler (gas)": "plug",
+    "Steam boiler": "plug",
+    "Tea boiler": "plug",
+    Kookboiler: "plug",
+    "Hot water circulation pump": "plug",
+    "Warmwasser Zirkulationspumpe": "plug",
+    Warmwasserpumpe: "plug",
+    Termostato: "plug",
     "Four à convection": "plug",
   };
   for (const [name, kind] of Object.entries(cases)) assert.equal(pd.pdKindOf(name), kind, name);
@@ -781,4 +812,475 @@ test("the microwave's clock: 24 hours in French, 12 hours without AM/PM in Engli
   assert.equal(pd.pdClock("en-US", t), "2:05");
   assert.equal(pd.pdClock("en-US", new Date(2026, 11, 5, 0, 30).getTime()), "12:30");
   assert.equal(pd.pdClock("de", new Date(2026, 11, 5, 7, 9).getTime()), "07:09");
+});
+
+// A water heater's day: last night's heat-up 22:30 → 02:05 (off-peak 22:00-06:00), a short top-up at noon, nothing since.
+const at = (h, m = 0, d = 0) => new Date(2026, 11, 5 + d, h, m).getTime();
+
+test("off-peak hours: one window or a list, across midnight, their occurrences; an entity's stretches on", () => {
+  assert.deepEqual(json(pd.pdOffPeakHours("22:00-06:00")), [{ from: 1320, to: 360 }]);
+  assert.deepEqual(json(pd.pdOffPeakHours(["22:30-06:30", "12:30-14:00"])), [{ from: 1350, to: 390 }, { from: 750, to: 840 }]);
+  assert.deepEqual(json(pd.pdOffPeakHours("1:30-7:30, 12-14")), [{ from: 90, to: 450 }, { from: 720, to: 840 }]);
+  assert.deepEqual(json(pd.pdOffPeakHours("nonsense")), []);
+  assert.deepEqual(json(pd.pdOffPeakHours("25:00-06:00")), []);
+  // "22h30", "22.30" and an en dash read too; an entity in a list is the entity.
+  assert.deepEqual(json(pd.pdOffPeakHours("22h30-6h30")), [{ from: 1350, to: 390 }]);
+  assert.deepEqual(json(pd.pdOffPeakHours("22.30-06.30; 12h-14h")), [{ from: 1350, to: 390 }, { from: 720, to: 840 }]);
+  assert.deepEqual(json(pd.pdOffPeakHours("22:30–06:30")), [{ from: 1350, to: 390 }]);
+  assert.equal(pd.pdOffPeakEntity(["binary_sensor.off_peak"]), "binary_sensor.off_peak");
+  assert.equal(pd.pdOffPeakEntity(" schedule.hc "), "schedule.hc");
+  assert.equal(pd.pdOffPeakEntity("22:00-06:00"), null);
+  assert.deepEqual(json(pd.pdOffPeakHours(["binary_sensor.off_peak"])), []);
+  // What does not parse is told.
+  assert.deepEqual(json(pd.pdOffPeakBad("22:00-06:00, lunch")), ["lunch"]);
+  assert.deepEqual(json(pd.pdOffPeakBad(["22h30-6h30"])), []);
+  assert.deepEqual(json(pd.pdOffPeakBad(["binary_sensor.off_peak"])), []);
+  // Overlapping windows are one band, drawn once; windows that only touch stay apart.
+  const over = pd.pdOffPeak(["22:00-06:00", "05:00-07:00"], at(0), at(23));
+  assert.deepEqual(json(over), [{ start: at(22, 0, -1), end: at(7) }, { start: at(22), end: at(6, 0, 1) }]);
+  assert.equal(pd.pdOffPeak("00:00-00:00", at(12), at(12, 0, 1)).length, 2, "the whole day, day by day");
+  // Across midnight: from yesterday 22:00 to this morning 06:00, and tonight's (begun, not ended); the one that ended
+  // before the range is left out.
+  const w = pd.pdOffPeak("22:00-06:00", at(7) - 864e5, at(23));
+  assert.deepEqual(json(w), [
+    { start: at(22, 0, -1), end: at(6) },
+    { start: at(22), end: at(6, 0, 1) },
+  ]);
+  // Two windows, sorted; nothing from a list that does not parse.
+  const two = pd.pdOffPeak(["12:30-14:00", "22:00-06:00"], at(0), at(23, 59));
+  assert.deepEqual(json(two.map((x) => new Date(x.start).getHours())), [22, 12, 22]);
+  assert.deepEqual(json(pd.pdOffPeak("", at(0), at(12))), []);
+  // A binary sensor or a schedule: on meaning off-peak, the stretch still on open-ended.
+  const rows = [["off", at(20)], ["on", at(22)], ["on", at(23)], ["off", at(6, 0, 1)], ["on", at(12, 30, 1)]].map(([s, t]) => ({ s, lu: t / 1000 }));
+  const spans = pd.pdOnSpans(rows);
+  assert.equal(spans.length, 2);
+  assert.deepEqual([spans[0].start, spans[0].end], [at(22), at(6, 0, 1)]);
+  assert.equal(spans[1].end, Infinity);
+});
+
+test("a water heater that did not heat during the off-peak hours, and one that did", () => {
+  const now = at(7);
+  const windows = pd.pdOffPeak("22:00-06:00", now - 2 * 864e5, now);
+  const t = 10;
+  // Nothing drawn for two days: the last two nights missed, told.
+  const cold = [{ t: at(7, 0, -2), w: 0 }, { t: now, w: 0 }];
+  const missed = pd.pdMissed(cold, windows, { now, threshold: t });
+  assert.equal(missed.length, 2);
+  assert.deepEqual([missed[1].start, missed[1].end], [at(22, 0, -1), at(6)]);
+  // Heated the night before last, no hot water drawn since: it may skip a night with its tank still hot — not told
+  // after one night (29 hours), nor in the evening (one window only); told after the second one.
+  const hot = [{ t: at(7, 0, -2), w: 0 }, { t: at(22, 30, -2), w: 2100 }, { t: at(2, 5, -1), w: 0 }, { t: now, w: 0 }];
+  assert.deepEqual(json(pd.pdMissed(hot, windows, { now, threshold: t })), []);
+  assert.deepEqual(json(pd.pdMissed([...hot.slice(0, -1), { t: at(21), w: 0 }], pd.pdOffPeak("22:00-06:00", at(21) - 2 * 864e5, at(21)), { now: at(21), threshold: t })), []);
+  const next = at(7, 0, 1);
+  assert.equal(pd.pdMissed([...hot.slice(0, -1), { t: next, w: 0 }], pd.pdOffPeak("22:00-06:00", next - 2 * 864e5, next), { now: next, threshold: t }).length, 2);
+  // It heated last night: no alert.
+  const warm = [{ t: at(7, 0, -2), w: 0 }, { t: at(22, 30, -1), w: 2100 }, { t: at(2, 5), w: 0 }, { t: now, w: 0 }];
+  assert.deepEqual(json(pd.pdMissed(warm, windows, { now, threshold: t })), []);
+  // Missed at night, heated since (forced on in the morning): the water is hot, no alert.
+  const later = [{ t: at(7, 0, -2), w: 0 }, { t: at(6, 30), w: 2100 }, { t: at(6, 50), w: 0 }, { t: now, w: 0 }];
+  assert.deepEqual(json(pd.pdMissed(later, windows, { now, threshold: t })), []);
+  // Still told in the evening, until tonight's window closes; not with a history too short to tell.
+  const evening = at(21);
+  assert.equal(pd.pdMissed([{ t: at(21, 0, -2), w: 0 }, { t: evening, w: 0 }], pd.pdOffPeak("22:00-06:00", evening - 2 * 864e5, evening), { now: evening, threshold: t }).length, 2);
+  assert.deepEqual(json(pd.pdMissed([{ t: at(7, 0, -1), w: 0 }, { t: now, w: 0 }], windows, { now, threshold: t })), [], "24 hours of history");
+  assert.deepEqual(json(pd.pdMissed([{ t: at(5), w: 0 }, { t: now, w: 0 }], windows, { now, threshold: t })), []);
+  assert.deepEqual(json(pd.pdMissed([], windows, { now, threshold: t })), []);
+  // Two windows a day: heating at noon only counts too.
+  const both = pd.pdOffPeak(["22:00-06:00", "12:30-14:00"], at(15) - 2 * 864e5, at(15));
+  const noon = [{ t: at(15, 0, -2), w: 0 }, { t: at(13), w: 1800 }, { t: at(13, 20), w: 0 }, { t: at(15), w: 0 }];
+  assert.deepEqual(json(pd.pdMissed(noon, both, { now: at(15), threshold: t })), []);
+  assert.equal(pd.pdMissed([{ t: at(15, 0, -2), w: 0 }, { t: at(15), w: 0 }], both, { now: at(15), threshold: t }).length, 4);
+  // The plug switched off for most of last night: it could not heat then, not told; off for an hour of it, told;
+  // its switch's history unknown, told.
+  assert.deepEqual(json(pd.pdMissed(cold, windows, { now, threshold: t, offs: [{ start: at(20, 0, -1), end: Infinity }] })), []);
+  assert.equal(pd.pdMissed(cold, windows, { now, threshold: t, offs: [{ start: at(22, 0, -1), end: at(23, 0, -1) }] }).length, 2);
+  assert.equal(pd.pdMissed(cold, windows, { now, threshold: t, offs: null }).length, 2, "unknown: not excused");
+  // The plug unreachable most of last night (its coordinator down) while its last reading, 0 W, holds: no data, no
+  // alert. Unreachable for an hour of it: still told.
+  const rows = [[at(7, 0, -2), "0"], [at(21, 0, -1), "unavailable"], [at(5, 30), "0"]].map(([lu, s]) => ({ s, lu: lu / 1000 }));
+  const gaps = pd.pdGaps(rows);
+  assert.deepEqual(json(gaps), [{ start: at(21, 0, -1), end: at(5, 30) }]);
+  assert.deepEqual(json(pd.pdMissed([...pd.pdPoints(rows), { t: now, w: 0 }], windows, { now, threshold: t, gaps })), []);
+  assert.equal(pd.pdMissed(cold, windows, { now, threshold: t, gaps: [{ start: at(23, 0, -1), end: at(0) }] }).length, 2);
+  assert.deepEqual(json(pd.pdSpans([{ s: "on", lu: at(22, 0, -1) / 1000 }, { s: "off", lu: at(6) / 1000 }], (v) => v === "off")), [{ start: at(6), end: null }]);
+});
+
+test("water heater models: vertical by default, horizontal from the option or the name", () => {
+  assert.equal(pd.pdModelOf("water_heater", undefined, "Chauffe-eau"), "vertical");
+  assert.equal(pd.pdModelOf("water_heater", "horizontal", "Chauffe-eau"), "horizontal");
+  assert.equal(pd.pdModelOf("water_heater", undefined, "Cumulus horizontal"), "horizontal");
+  assert.equal(pd.pdModelOf("water_heater", "under_sink", "Cumulus"), "vertical", "no under-sink model");
+  assert.ok(pd.PD_I18N.en.m_vertical && pd.PD_I18N.en.m_horizontal);
+});
+
+// The off-peak window around the real clock: from `a` to `b` minutes from now, as "HH:MM-HH:MM".
+const hhmm = (min) => {
+  const d = new Date(Date.now() + min * 60000);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+const WATER = { ...FRYER, title: "Chauffe-eau", animations: false };
+
+test("a water heater (#44): heating in the laundry, at temperature after, never done; its chips", async () => {
+  const history = [[-1440, 0], [-1300, 2150], [-1100, 0], [-700, 2100], [-640, 0], [-85, 2140], [-1, 2140]];
+  const card = make("power-device-card", WATER, makeHass({ watts: "2140", history }));
+  await settle();
+  card._sig = null;
+  card._render();
+  assert.equal(card._items.kind, "water_heater");
+  assert.equal(card._items.model, "vertical");
+  assert.equal(card._items.state, "heating");
+  let html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-laundry"/);
+  assert.match(html, /mdi:water-boiler"/);
+  assert.match(html, /<span class="bpt">Heating<\/span>/);
+  assert.match(html, /Heating for 1 h 2\d/);
+  assert.match(html, /heat-ups today/);
+  assert.match(html, /Avg heat-up/);
+  assert.match(html, /Thermostat cut-off ≈ /, "while it heats, the cut-off due at the average heat-up's length");
+  assert.match(html, /stroke="#ff5a1f"/, "the element glows");
+  // At temperature: green, its last cut-off.
+  const hold = make("power-device-card", WATER, makeHass({ watts: "0", history: history.slice(0, -2).concat([[-30, 2140], [-10, 0]]) }));
+  await settle();
+  hold._sig = null;
+  hold._render();
+  assert.equal(hold._items.state, "holding");
+  html = hold.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">At temperature<\/span>/);
+  assert.match(html, /At temperature for 10 min/);
+  assert.match(html, /Thermostat cut off at /);
+  assert.match(html, /fill="#2e9d5a"/, "a green indicator");
+  // The horizontal model.
+  const flat = make("power-device-card", { ...WATER, model: "horizontal" }, makeHass({ watts: "2140", history }));
+  await settle();
+  assert.match(flat.shadowRoot.innerHTML, /M114 22V12h6/);
+});
+
+test("a water heater's off-peak bands, and its alert when it did not heat during them", async () => {
+  // A window that closed an hour ago, eight hours long, with nothing drawn all day.
+  const offPeak = `${hhmm(-540)}-${hhmm(-60)}`;
+  const card = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", history: [[-2880, 0]] }));
+  await settle();
+  card._sig = null;
+  card._render();
+  assert.equal(card._items.state, "alert");
+  assert.equal(card._items.alert, "no_heat");
+  let html = card.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Didn(&#39;|')t heat during off-peak hours<\/span>/);
+  assert.match(html, /No heat-up between .+ and /);
+  assert.match(html, /mdi:water-boiler-alert/);
+  assert.match(html, /class="miss"/, "the missed window in red on the curve");
+  assert.match(html, /Off-peak \d{1,2}:\d\d(?: [AP]M)?–\d{1,2}:\d\d/);
+  assert.match(html, /fill="#e03131"/, "the red badge");
+  // It heated in the window: blue bands, no alert.
+  const ok = make("power-device-card", { ...WATER, off_peak: [offPeak] }, makeHass({ watts: "0", history: [[-1440, 0], [-400, 2100], [-300, 0]] }));
+  await settle();
+  ok._sig = null;
+  ok._render();
+  assert.equal(ok._items.state, "holding");
+  html = ok.shadowRoot.innerHTML;
+  assert.match(html, /class="hc"/);
+  assert.doesNotMatch(html, /class="miss"/);
+  // Without off_peak, no alert; its plug switched off all through the window (on purpose), none either.
+  const none = make("power-device-card", WATER, makeHass({ watts: "0", history: [[-2880, 0]] }));
+  await settle();
+  none._sig = null;
+  none._render();
+  assert.notEqual(none._items.state, "alert");
+  const off = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", sw: "off", history: [[-2880, 0]], histories: { "switch.fryer": [[-2880, "off"]] } }));
+  await settle();
+  off._sig = null;
+  off._render();
+  assert.equal(off._items.state, "idle");
+  assert.ok(off._hass.ws.some((w) => w.type === "history/history_during_period" && w.entity_ids.join() === "sensor.fryer_power,switch.fryer"), "the switch's history in the power's request");
+  // Its plug used as the off-peak contactor (an automation switches it on for the off-peak hours, off after): off now,
+  // but on all night and it did not heat — told.
+  const contactor = { "switch.fryer": [[-2880, "off"], [-1981, "on"], [-1500, "off"], [-541, "on"], [-60, "off"]] };
+  const auto = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", sw: "off", history: [[-2880, 0]], histories: contactor }));
+  await settle();
+  auto._sig = null;
+  auto._render();
+  assert.equal(auto._items.alert, "no_heat");
+  // The switch's history unknown (no answer for it): a plug off now does not hide the alert.
+  const unknown = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", sw: "off", history: [[-2880, 0]], histories: { "switch.fryer": [] } }));
+  await settle();
+  unknown._sig = null;
+  unknown._render();
+  assert.equal(unknown._items.alert, "no_heat");
+  // Heated the night before (25 hours ago) and not since: its tank may still be hot, not told yet.
+  const hot = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", history: [[-2880, 0], [-1700, 2100], [-1560, 0]] }));
+  await settle();
+  hot._sig = null;
+  hot._render();
+  assert.notEqual(hot._items.state, "alert");
+  assert.ok(hot._hass.ws.some((w) => w.type === "history/history_during_period" && Date.now() - Date.parse(w.start_time) >= 71.9 * 3600000), "72 hours of history");
+  // `no_heat_alert: false`: never told.
+  const quiet = make("power-device-card", { ...WATER, off_peak: offPeak, no_heat_alert: false }, makeHass({ watts: "0", history: [[-2880, 0]] }));
+  await settle();
+  quiet._sig = null;
+  quiet._render();
+  assert.notEqual(quiet._items.state, "alert");
+  assert.match(quiet.shadowRoot.innerHTML, /class="hc"/, "its bands still drawn");
+  // The mini card says it too.
+  const mini = make("power-device-mini-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", history: [[-2880, 0]] }));
+  await settle();
+  mini._sig = null;
+  mini._render();
+  assert.equal(mini._items.state, "alert");
+});
+
+test("a water heater's off-peak hours that do not parse are told on the card, not dropped silently", async () => {
+  const card = make("power-device-card", { ...WATER, off_peak: "22h30-6h30, lunch" }, makeHass({ watts: "0", history: [[-2880, 0]] }));
+  await settle();
+  card._sig = null;
+  card._render();
+  assert.match(card.shadowRoot.innerHTML, /class="warn" role="note">Off-peak hours not understood: lunch</);
+  assert.ok(card._items.offPeak?.length, "the part that parses still counts");
+  const ok = make("power-device-card", { ...WATER, off_peak: ["binary_sensor.off_peak"] }, makeHass({ watts: "0", history: [[-2880, 0]] }));
+  await settle();
+  assert.doesNotMatch(ok.shadowRoot.innerHTML, /class="warn"/);
+  assert.ok(ok._hass.ws.some((w) => w.entity_ids.includes("binary_sensor.off_peak")), "an entity in a list is read as the entity");
+});
+
+test("a water heater's plug unreachable all night: no data, no alert", async () => {
+  const offPeak = `${hhmm(-540)}-${hhmm(-60)}`;
+  const card = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", history: [[-2880, 0], [-600, "unavailable"], [-30, 0]] }));
+  await settle();
+  card._sig = null;
+  card._render();
+  assert.notEqual(card._items.state, "alert");
+});
+
+test("a water heater's heat-up cut by the end of the off-peak hours: neutral, not at temperature", async () => {
+  // The off-peak hours ended 30 minutes ago, cutting a heat-up: the tank may be lukewarm.
+  const offPeak = `${hhmm(-480)}-${hhmm(-30)}`;
+  const card = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", history: [[-2880, 0], [-1900, 2100], [-1800, 0], [-120, 2100], [-30, 0]] }));
+  await settle();
+  card._sig = null;
+  card._render();
+  assert.equal(card._items.state, "idle");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Off-peak ended<\/span>/);
+  assert.doesNotMatch(html, /At temperature/);
+  assert.doesNotMatch(html, /Thermostat cut off at/);
+});
+
+test("a water heater's average heat-up: the full ones alone, the same for its chip and the cut-off due", async () => {
+  // Two full heat-ups of an hour, a 5-minute top-up and one cut by the end of the off-peak hours (25 minutes); heating
+  // for 20 minutes now.
+  const offPeak = `${hhmm(-600)}-${hhmm(-300)}`;
+  const history = [[-2880, 0], [-1300, 2100], [-1240, 0], [-700, 2100], [-640, 0], [-400, 2100], [-395, 0], [-325, 2100], [-300, 0], [-20, 2100], [-1, 2100]];
+  const card = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "2100", history }));
+  await settle();
+  card._sig = null;
+  card._render();
+  const m = card._items;
+  assert.equal(m.state, "heating");
+  assert.equal(Math.round(m.heatAvg / 60000), 60);
+  assert.equal(Math.round((m.cutoff - m.since) / 60000), 60, "the cut-off due at the same average");
+  assert.match(card.shadowRoot.innerHTML, /Avg heat-up 1 h/);
+  assert.match(card.shadowRoot.innerHTML, /Thermostat cut-off ≈ /);
+  // Switched off by hand after a heat-up: no thermostat cut-off to show.
+  const off = make("power-device-card", WATER, makeHass({ watts: "0", sw: "off", history: [[-1440, 0], [-70, 2100], [-10, 0]] }));
+  await settle();
+  off._sig = null;
+  off._render();
+  assert.equal(off._items.cutoff, null);
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /Thermostat cut/);
+});
+
+test("a water heater's off-peak hours from an on/off entity: its history read, drawn as bands, the alert told", async () => {
+  // A binary sensor on last night and the night before, from 9 hours to 1 hour ago (and 33 to 25 hours ago).
+  const spans = { "binary_sensor.off_peak": [[-2880, "off"], [-1980, "on"], [-1500, "off"], [-540, "on"], [-60, "off"]] };
+  const config = { ...WATER, off_peak: "binary_sensor.off_peak" };
+  const card = make("power-device-card", config, makeHass({ watts: "0", history: [[-2880, 0]], histories: spans }));
+  await settle();
+  card._sig = null;
+  card._render();
+  const ask = card._hass.ws.find((w) => w.entity_ids.includes("binary_sensor.off_peak"));
+  assert.equal(ask.type, "history/history_during_period");
+  assert.ok(Date.now() - Date.parse(ask.start_time) >= 47.9 * 3600000, "48 hours of its history");
+  assert.equal(card._items.offPeak.length, 2);
+  assert.equal(card._items.alert, "no_heat");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="miss"/);
+  assert.doesNotMatch(html, /Off-peak \d/, "no hours to tell in the legend");
+  // It heated last night: blue bands, no alert.
+  const ok = make("power-device-card", config, makeHass({ watts: "0", history: [[-2880, 0], [-500, 2100], [-400, 0]], histories: spans }));
+  await settle();
+  ok._sig = null;
+  ok._render();
+  assert.notEqual(ok._items.state, "alert");
+  assert.match(ok.shadowRoot.innerHTML, /class="hc"/);
+});
+
+test("off-peak hours on the days the clocks change: kept as written, the alert still told", (t) => {
+  const tz = process.env.TZ;
+  process.env.TZ = "Europe/Paris";
+  t.after(() => {
+    if (tz === undefined) delete process.env.TZ;
+    else process.env.TZ = tz;
+  });
+  const local = (d, h, m = 0) => new Date(2026, 2, d, h, m).getTime();
+  // Summer time starts on 29 March 2026 at 02:00: the night is an hour shorter, its hours unchanged.
+  const spring = pd.pdOffPeak("22:00-06:00", local(29, 8) - 2 * 864e5, local(29, 8));
+  const night = spring.at(-1);
+  assert.deepEqual([new Date(night.start).getHours(), new Date(night.end).getHours()], [22, 6]);
+  assert.equal((night.end - night.start) / 3600000, 7);
+  const early = pd.pdOffPeak("01:00-07:00", local(29, 0), local(29, 12));
+  assert.equal((early[0].end - early[0].start) / 3600000, 5);
+  assert.equal(pd.pdMissed([{ t: local(27, 8), w: 0 }, { t: local(29, 8), w: 0 }], spring, { now: local(29, 8), threshold: 10 }).length, 2);
+  // Winter time on 25 October 2026: an hour longer.
+  const autumn = pd.pdOffPeak("22:00-06:00", new Date(2026, 9, 25, 8).getTime() - 864e5, new Date(2026, 9, 25, 8).getTime());
+  assert.equal((autumn.at(-1).end - autumn.at(-1).start) / 3600000, 9);
+  assert.equal(new Date(autumn.at(-1).end).getHours(), 6);
+});
+
+test("water heater names: not a coffee machine's or tea boiler, a heating boiler, a pump, a pool heater; immersion heaters", () => {
+  const cases = {
+    "Coffee machine boiler": "coffee",
+    "Espresso machine boiler": "coffee",
+    "Kaffeemaschine Boiler": "coffee",
+    "Boiler koffiemachine": "coffee",
+    "Hot water kettle": "kettle",
+    "Heating boiler": "plug",
+    "Central heating boiler": "plug",
+    "Oil boiler": "plug",
+    "Biomass boiler": "plug",
+    "Wood boiler": "plug",
+    "Boiler room": "plug",
+    "Boiler room light": "plug",
+    "Boiler room (light)": "plug",
+    "Gas water heater": "plug",
+    "Esquentador a gás": "plug",
+    "Scaldabagno a gas": "plug",
+    "Pool water heater": "plug",
+    "Aquarium water heater": "plug",
+    "Hot water heater pump": "plug",
+    Teeboiler: "plug",
+    "Hot water dispenser": "plug",
+    "Instant hot water tap": "plug",
+    "Quooker boiler": "plug",
+    "Immersion heater": "water_heater",
+    "Ballon eau chaude": "water_heater",
+    "Ballon thermodynamique": "water_heater",
+    Untertischspeicher: "water_heater",
+    Kleinspeicher: "water_heater",
+    "Heat pump water heater": "water_heater",
+    "Electric boiler": "water_heater",
+    "Bathroom water heater": "water_heater",
+    "Chauffe-eau thermodynamique": "water_heater",
+    "Water heater element": "water_heater",
+    "Oil heater": "radiator",
+    "Space heater": "radiator",
+  };
+  for (const [name, kind] of Object.entries(cases)) assert.equal(pd.pdKindOf(name), kind, name);
+});
+
+test("hours: 24:00 as an end only", () => {
+  assert.equal(pd.pdHours("24:30-06:00"), null);
+  assert.equal(pd.pdHours("24:00-06:00"), null);
+  assert.equal(pd.pdHours("22:00-24:30"), null);
+  assert.deepEqual(json(pd.pdHours("22:00-24:00")), { from: 1320, to: 1440 });
+  assert.equal(pd.pdQuiet("22-24", at(23)), true);
+  assert.equal(pd.pdQuiet("24:30-6", at(3)), false);
+});
+
+test("a water heater's missed windows: only those the history covers whole, no flicker overnight, whole days too", () => {
+  const t = 10;
+  // Last heat-up 23:00 → 01:00 three nights ago, nothing since; 72 hours of history at each hour of the night.
+  const heatUp = [{ t: at(23, 0, -3), w: 2100 }, { t: at(1, 0, -2), w: 0 }];
+  const told = (h) => {
+    const now = at(h);
+    const pts = [{ t: now - 72 * 3600000, w: 0 }, ...heatUp.filter((p) => p.t > now - 72 * 3600000), { t: now, w: 0 }];
+    return pd.pdMissed(pts, pd.pdOffPeak("22:00-06:00", now - 72 * 3600000, now), { now, threshold: t }).length > 0;
+  };
+  assert.deepEqual([1, 3, 5, 7, 18].map(told), [false, false, false, true, true], "told from the morning after the second night, then for good");
+  // Its history starting in the middle of a window (02:00): that window may have heated before, it is not counted.
+  const now = at(7, 0, 1);
+  const half = [{ t: at(2), w: 0 }, { t: now, w: 0 }];
+  const wins = pd.pdOffPeak("22:00-06:00", at(2) - 864e5, now);
+  assert.deepEqual(json(pd.pdMissed(half, wins, { now, threshold: t })), [], "one whole window only");
+  // Whole-day windows: told after two whole days without a heat-up.
+  const day = at(18);
+  const flat = [{ t: day - 72 * 3600000, w: 0 }, { t: day, w: 0 }];
+  assert.equal(pd.pdMissed(flat, pd.pdOffPeak("00:00-00:00", day - 72 * 3600000, day), { now: day, threshold: t }).length, 2);
+});
+
+test("unavailable stretches: no reading carried across, no energy, no cycle", () => {
+  const rows = [[at(8), "2000"], [at(9), "unavailable"], [at(17), "0"]].map(([lu, s]) => ({ s, lu: lu / 1000 }));
+  const pts = pd.pdPoints(rows, true);
+  assert.deepEqual(json(pts.map((p) => !!p.gap)), [false, true, false]);
+  assert.equal(pd.pdPoints(rows).length, 2, "without breaks (a price), left out");
+  const a = pd.pdAnalyse([...pts, { t: at(18), w: 0 }], { now: at(18), threshold: 10, gap: 3600000 * 10, midnight: at(0) });
+  assert.equal(a.cycles.length, 1);
+  assert.equal(a.cycles[0].end, at(9), "the cycle ends with the break");
+  assert.ok(Math.abs(a.today - 2) < 1e-9, "2 kWh: the hour before it, nothing after");
+  // A break between two runs within the cycle gap: two cycles, not one across it.
+  const b = pd.pdAnalyse([{ t: at(8), w: 2000 }, { t: at(9), w: 0, gap: true }, { t: at(9, 1), w: 2000 }, { t: at(10), w: 0 }], { now: at(11), threshold: 10, gap: 5 * 60000, midnight: at(0) });
+  assert.equal(b.cycles.length, 2);
+  // Heat seen only before a break does not count after it.
+  assert.equal(pd.pdMissed([{ t: at(0, 0, -3), w: 0 }, { t: at(0, 0, -2), w: 0, gap: true }, { t: at(17), w: 0 }], pd.pdOffPeak("22:00-06:00", at(0, 0, -3), at(18)), { now: at(18), threshold: 10 }).length >= 2, true);
+});
+
+test("a water heater's plug unreachable for a day and a half at 2100 W: nothing carried, no heat-up made up", async () => {
+  const offPeak = `${hhmm(-540)}-${hhmm(-60)}`;
+  const card = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", history: [[-4320, 0], [-3000, 2100], [-2880, "unavailable"], [-120, 0]] }));
+  await settle();
+  card._sig = null;
+  card._render();
+  const m = card._items;
+  assert.notEqual(m.state, "holding");
+  assert.equal(m.heatAvg, null, "no 46-hour heat-up");
+  assert.equal(m.cycles, 0, "no heat-up today");
+  assert.ok(m.series.every((p) => p.gap || p.w < 10 || p.t >= Date.now() - 60000), "nothing at 2100 W in the curve");
+  // The same for any kind: a washer unreachable while at 2000 W does not run on in its curve.
+  const washer = make("power-device-card", { entity: "sensor.washer_power", animations: false }, makeHass({ washer: "0", history: [[-1440, 0], [-600, 2000], [-590, "unavailable"], [-30, 0]] }));
+  await settle();
+  washer._sig = null;
+  washer._render();
+  assert.ok(washer._items.lastCycle.end - washer._items.lastCycle.start <= 11 * 60000);
+});
+
+test("a water heater without its alert reads 24 hours, its switch's history left out; hours and an entity both count", async () => {
+  const offPeak = `${hhmm(-540)}-${hhmm(-60)}`;
+  const quiet = make("power-device-card", { ...WATER, off_peak: offPeak, no_heat_alert: false }, makeHass({ watts: "0", history: [[-2880, 0]] }));
+  await settle();
+  const asks = quiet._hass.ws.filter((w) => w.type === "history/history_during_period");
+  assert.equal(asks.length, 1);
+  assert.deepEqual(json(asks[0].entity_ids), ["sensor.fryer_power"]);
+  assert.ok(Date.now() - Date.parse(asks[0].start_time) <= 24.1 * 3600000);
+  // A list mixing hours and an entity: both windows, no warning.
+  const spans = { "binary_sensor.hc": [[-4320, "off"], [-700, "on"], [-650, "off"]] };
+  const mixed = make("power-device-card", { ...WATER, off_peak: [offPeak, "binary_sensor.hc"] }, makeHass({ watts: "0", history: [[-4320, 0]], histories: spans }));
+  await settle();
+  mixed._sig = null;
+  mixed._render();
+  const near = (a, b) => Math.abs(a - b) < 120000;
+  const wins = mixed._items.offPeak;
+  assert.ok(wins.some((w) => near(w.start, Date.now() - 700 * 60000) && near(w.end, Date.now() - 650 * 60000)), "the entity's window");
+  assert.ok(wins.some((w) => near(w.end, Date.now() - 60 * 60000)), "the hours' window");
+  assert.doesNotMatch(mixed.shadowRoot.innerHTML, /class="warn"/);
+  assert.equal(mixed._items.alert, "no_heat");
+});
+
+test("running since before the 24 hours read: 24 h+, not 24 h 00", async () => {
+  const card = make("power-device-card", { entity: "sensor.washer_power", title: "Dryer", animations: false }, makeHass({ washer: "900", history: [[-3000, 0.5], [-1500, 900]] }));
+  await settle();
+  card._sig = null;
+  card._render();
+  assert.equal(card._items.sinceBefore, true);
+  assert.match(card.shadowRoot.innerHTML, /Running for 24 h\+/);
+  const short = make("power-device-card", { entity: "sensor.washer_power", title: "Dryer", animations: false }, makeHass({ washer: "900", history: [[-1440, 0.5], [-90, 900]] }));
+  await settle();
+  short._sig = null;
+  short._render();
+  assert.equal(short._items.sinceBefore, false);
+  assert.match(short.shadowRoot.innerHTML, /Running for 1 h 30/);
+});
+
+test("the alert's wording does not say night: a daytime window too", () => {
+  for (const [lang, t] of Object.entries(pd.PD_I18N)) assert.ok(t.al_no_heat, lang);
+  assert.equal(pd.PD_I18N.en.al_no_heat, "Didn't heat during off-peak hours");
+  assert.equal(pd.PD_I18N.fr.al_no_heat, "Pas chauffé en heures creuses");
 });

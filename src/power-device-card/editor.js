@@ -36,6 +36,9 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "min_temp", selector: { number: { min: -10, max: 30, step: 0.5, mode: "box" } } },
   { name: "quiet_hours", selector: { text: {} } },
   { name: "always_on", selector: { boolean: {} } },
+  // A water heater's off-peak hours as text ("22:00-06:00", or an on/off entity's id); a list stays in YAML.
+  ...(Array.isArray(config?.off_peak) ? [] : [{ name: "off_peak", selector: { text: {} } }]),
+  { name: "no_heat_alert", selector: { boolean: {} } },
   ...rcBooleans(...booleans),
   {
     name: "illustration_theme",
@@ -44,7 +47,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   ...rcAdvanced(PD_I18N, lang, "language"),
 ];
 
-export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "zoom", "language"];
+export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "off_peak", "no_heat_alert", "zoom", "language"];
 
 export const PowerDeviceCardEditor = rcEditor({
   card: PowerDeviceCard,
