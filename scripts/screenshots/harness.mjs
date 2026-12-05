@@ -85,7 +85,11 @@ export const FIXED_NOW = Date.parse("2026-11-17T14:30:00+01:00");
 // A shot's own `now` wins (a Christmas tree in December).
 const fixClock = (page, now) => page.clock.setFixedTime(now ?? FIXED_NOW);
 
-export const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// --disable-partial-raster: a repaint redraws whole tiles. With partial raster, only the changed area of a tile is
+// redrawn over its previous content, so an anti-aliased edge depended on the frames drawn before (CI timing) and the
+// same capture came out with different pixels from one run to the next.
+export const launch = () =>
+  chromium.launch({ args: ["--disable-partial-raster"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
 // A page ready to host a card: theme variables, the <ha-*> stand-ins and the card bundle loaded.
 // A new page per shot: the card's script declares top-level names, which cannot be evaluated twice in one page.
