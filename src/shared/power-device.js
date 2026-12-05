@@ -238,24 +238,36 @@ export const pdFind = (hass, entity, overrides = {}) => {
 };
 
 // Power history as points { t (ms), w (W) }, sorted, from Home Assistant's history (minimal response: `s` the state,
-// `lu` the last update in seconds); unavailable stretches are left out (pdGaps tells them).
-export const pdPoints = (rows) =>
+// `lu` the last update in seconds). With `breaks`, each unavailable or unknown stretch starts with a break { t, w: 0,
+// gap: true }: no reading is carried across it, and it counts neither as energy nor as a cycle; without (a price's
+// history), unavailable stretches are left out.
+export const pdPoints = (rows, breaks = false) =>
   (rows || [])
-    .map((r) => ({ t: Math.round((r.lu ?? Date.parse(r.last_updated ?? r.last_changed) / 1000) * 1000), w: Number.parseFloat(r.s ?? r.state) }))
+    .map((r) => {
+      const v = r.s ?? r.state;
+      const t = Math.round((r.lu ?? Date.parse(r.last_updated ?? r.last_changed) / 1000) * 1000);
+      return breaks && (v === "unavailable" || v === "unknown") ? { t, w: 0, gap: true } : { t, w: Number.parseFloat(v) };
+    })
     .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.w))
     .sort((a, b) => a.t - b.t);
 
 // What the history says, up to `now`: the cycles (stretches at or above `threshold`, two of them merged when the power
 // dropped below it for less than `gap` ms, as a washing machine soaks), each with its energy; the energy since
-// `midnight`; and the curve's peak. Each point's power holds until the next one (a plug reports on change).
+// `midnight`; and the curve's peak. Each point's power holds until the next one (a plug reports on change); a break
+// (an unavailable stretch) counts nothing and ends a cycle for good.
 export const pdAnalyse = (points, { now, threshold, gap, midnight }) => {
   const cycles = [];
   let today = 0;
   let peak = 0;
   let onMs = 0;
+  let broken = false;
   const first = points[0]?.t ?? now;
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
+    if (p.gap) {
+      broken = true;
+      continue;
+    }
     const end = Math.min(points[i + 1]?.t ?? now, now);
     if (end <= p.t) continue;
     peak = Math.max(peak, p.w);
@@ -265,21 +277,23 @@ export const pdAnalyse = (points, { now, threshold, gap, midnight }) => {
     onMs += end - p.t;
     const kwh = (p.w * (end - p.t)) / 3.6e9;
     const last = cycles.at(-1);
-    if (last && p.t - last.end < gap) {
+    if (last && !broken && p.t - last.end < gap) {
       last.end = end;
       last.kwh += kwh;
     } else cycles.push({ start: p.t, end, kwh });
+    broken = false;
   }
   // The share of the time at or above the threshold, over what the history covers.
   const duty = now > first ? onMs / (now - first) : null;
   return { cycles, today, peak, duty };
 };
 
-// Hours "HH:MM-HH:MM" as minutes since midnight { from, to } — "22h30-6h30", "22.30-06.30" and "22-6" too; null when
-// they do not parse.
+// Hours "HH:MM-HH:MM" as minutes since midnight { from, to } — "22h30-6h30", "22.30-06.30" and "22-6" too, "24:00" as
+// an end; null when they do not parse.
 export const pdHours = (hours) => {
   const m = /^\s*(\d{1,2})(?:[:h.](\d{2})?)?\s*[-–]\s*(\d{1,2})(?:[:h.](\d{2})?)?\s*$/i.exec(String(hours ?? ""));
-  if (!m || Number(m[1]) > 24 || Number(m[3]) > 24 || Number(m[2] || 0) > 59 || Number(m[4] || 0) > 59) return null;
+  // 24:00 only as the end (midnight); no 24:30, no 24:00 as the start.
+  if (!m || Number(m[1]) > 23 || Number(m[3]) > 24 || Number(m[2] || 0) > 59 || Number(m[4] || 0) > 59 || (Number(m[3]) === 24 && Number(m[4] || 0) > 0)) return null;
   return { from: Number(m[1]) * 60 + Number(m[2] || 0), to: Number(m[3]) * 60 + Number(m[4] || 0) };
 };
 
@@ -293,15 +307,26 @@ export const pdQuiet = (hours, now) => {
 };
 
 // Off-peak hours (`off_peak`): one "HH:MM-HH:MM" window or a list of them, each across midnight when its end comes
-// first ("22:00-06:00"), the whole day when both ends are the same — or an on/off entity's id, alone or in a list.
+// first ("22:00-06:00"), the whole day when both ends are the same — or an on/off entity's id, alone or in a list with
+// hours (both count).
 const pdIsEntityId = (v) => typeof v === "string" && /^[a-z_]+\.\w+$/.test(v.trim());
 const pdOffPeakParts = (spec) => (Array.isArray(spec) ? spec : String(spec ?? "").split(/[,;]/)).map((v) => String(v ?? "").trim()).filter(Boolean);
-// The entity whose history gives the windows (on meaning off-peak); null with hours.
+// The entity whose history gives windows (on meaning off-peak); null with hours alone.
 export const pdOffPeakEntity = (spec) => pdOffPeakParts(spec).find(pdIsEntityId)?.trim() || null;
-// Their windows as { from, to } minutes.
-export const pdOffPeakHours = (spec) => (pdOffPeakEntity(spec) ? [] : pdOffPeakParts(spec).map(pdHours).filter(Boolean));
-// The parts that do not parse, to say so on the card.
-export const pdOffPeakBad = (spec) => (pdOffPeakEntity(spec) ? [] : pdOffPeakParts(spec).filter((v) => !pdHours(v)));
+// The hours' windows as { from, to } minutes.
+export const pdOffPeakHours = (spec) => pdOffPeakParts(spec).filter((v) => !pdIsEntityId(v)).map(pdHours).filter(Boolean);
+// The parts that do not parse (neither hours nor the entity), to say so on the card.
+export const pdOffPeakBad = (spec) => pdOffPeakParts(spec).filter((v) => !pdIsEntityId(v) && !pdHours(v));
+// Windows { start, end } sorted, overlapping ones merged (new objects: the ones given are left as they are).
+export const pdMergeWindows = (list) => {
+  const merged = [];
+  for (const w of [...list].sort((a, b) => a.start - b.start)) {
+    const last = merged.at(-1);
+    if (last && w.start < last.end) last.end = Math.max(last.end, w.end);
+    else merged.push({ start: w.start, end: w.end });
+  }
+  return merged;
+};
 
 // Each time those windows open between `from` and `to` (ms): { start, end }, sorted, one that has begun but not ended
 // included, overlapping ones merged. Local midnights, so a change of clock (summer time) keeps the hours as written.
@@ -321,14 +346,7 @@ export const pdOffPeak = (spec, from, to) => {
       if (end > from && start < to) out.push({ start, end });
     }
   }
-  out.sort((a, b) => a.start - b.start);
-  const merged = [];
-  for (const w of out) {
-    const last = merged.at(-1);
-    if (last && w.start < last.end) last.end = Math.max(last.end, w.end);
-    else merged.push(w);
-  }
-  return merged;
+  return pdMergeWindows(out);
 };
 
 // The stretches of an entity's history whose state passes `test`, as { start, end }, the one still going ending at
@@ -358,7 +376,8 @@ export const pdCover = (spans, w, now) => (spans || []).reduce((a, x) => a + Mat
 const PD_NO_HEAT_MS = 36 * 3600000;
 
 // A water heater that did not heat: no heat-up (power at or above `threshold`) for more than 36 hours, through the
-// last two off-peak windows that closed — each covered by the history, none excused: a window during which the plug's
+// last two off-peak windows that closed — each wholly covered by the history (one it began before may have heated
+// before the history starts), none excused: a window during which the plug's
 // switch was off most of the time (`offs`, its stretches off; unknown when null) could not heat, and one mostly spent
 // unavailable or unknown (`gaps`: the plug unreachable, its coordinator down — it may have heated unseen) has no data.
 // Those windows since the last heat-up, oldest first; [] when it heated, or when it cannot be told.
@@ -368,12 +387,12 @@ export const pdMissed = (points, windows, { now, threshold, offs = null, gaps = 
   let heat = null;
   for (let i = 0; i < points.length; i++) {
     const end = Math.min(points[i + 1]?.t ?? now, now);
-    if (points[i].w >= threshold && end > points[i].t) heat = end;
+    if (!points[i].gap && points[i].w >= threshold && end > points[i].t) heat = end;
   }
   const since = heat ?? first;
   if (now - since <= PD_NO_HEAT_MS) return [];
   const half = (spans, w) => pdCover(spans, w, now) * 2 > w.end - w.start;
-  const closed = windows.filter((w) => w.end <= now && first <= (w.start + w.end) / 2 && (heat == null || w.start >= heat));
+  const closed = windows.filter((w) => w.end <= now && w.start > first && (heat == null || w.start >= heat));
   const lastTwo = closed.slice(-2);
   if (lastTwo.length < 2 || lastTwo.some((w) => half(offs, w) || half(gaps, w))) return [];
   return closed.filter((w) => !half(offs, w) && !half(gaps, w));

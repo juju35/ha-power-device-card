@@ -178,7 +178,7 @@ export class PowerDeviceCard extends RcCard {
     Promise.resolve(h.callWS({ type: "history/history_during_period", start_time: new Date(now - span).toISOString(), entity_ids, minimal_response: true, no_attributes: true, significant_changes_only: false }))
       .then((res) => {
         if (this._hist?.key !== key) return;
-        this._hist = { key, at: Date.now(), points: pdPoints(res?.[id]), gaps: pdGaps(res?.[id]), offs: sw && res?.[sw]?.length ? pdSpans(res[sw], (v) => v === "off") : null };
+        this._hist = { key, at: Date.now(), points: pdPoints(res?.[id], true), gaps: pdGaps(res?.[id]), offs: sw && res?.[sw]?.length ? pdSpans(res[sw], (v) => v === "off") : null };
         this._sig = null;
         this._render();
       })
@@ -209,14 +209,16 @@ export class PowerDeviceCard extends RcCard {
     const w = switchedOff ? 0 : watts;
     const now = Date.now();
     const midnight = new Date(now).setHours(0, 0, 0, 0);
-    // A water heater with off-peak hours: 48 hours of history, its switch's with it, to tell a night it did not heat.
-    const offPeakAlert = PD_WATER.has(kind) && this._offPeakSet();
+    // A water heater with off-peak hours and its alert: 72 hours of history, its switch's with it, to tell a night it
+    // did not heat; else 24 hours.
+    const offPeakAlert = this._noHeatAlert(kind);
     const hist = this._history(e.power, offPeakAlert ? { span: PD_WATER_HISTORY_MS, sw: e.switch } : {});
     const points = hist?.points ?? null;
-    // The last 24 hours of the history (the step in force 24 hours ago from then on), closed by the live reading.
+    // The last 24 hours of the history (the step in force 24 hours ago from then on — a break stays a break), closed
+    // by the live reading.
     const from = now - PD_DAY_MS;
     const prior = points?.findLast((p) => p.t < from);
-    const series = points ? [...(prior ? [{ t: from, w: prior.w }] : []), ...points.filter((p) => p.t >= from), ...(w != null ? [{ t: now, w }] : [])] : null;
+    const series = points ? [...(prior ? [{ ...prior, t: from }] : []), ...points.filter((p) => p.t >= from), ...(w != null ? [{ t: now, w }] : [])] : null;
     const a = series ? pdAnalyse(series, { now, threshold, gap, midnight }) : null;
     const last = a?.cycles.at(-1);
     let state;
@@ -226,6 +228,8 @@ export class PowerDeviceCard extends RcCard {
     else if (w >= standbyAt) state = "standby";
     else state = "idle";
     const current = state === "running" && last && now - last.end < gap ? last : null;
+    // Running since before the 24 hours read: how long is not known ("24 h+").
+    const longer = !!current && current.start <= from && !!prior && !prior.gap && prior.w >= threshold;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
     const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, gaps: hist?.gaps ?? null, cycles: a?.cycles, now, midnight, id: e.power });
     // A towel rail says so, not "Radiator".
@@ -250,6 +254,7 @@ export class PowerDeviceCard extends RcCard {
       series,
       peak: a?.peak ?? null,
       since: current ? current.start : null,
+      sinceBefore: longer,
       cycle: current || (state === "done" ? last : null),
       lastCycle: last || null,
       duty: a?.duty ?? null,
@@ -365,12 +370,13 @@ export class PowerDeviceCard extends RcCard {
   // the off-peak hours (its breaker tripped, its contactor failed).
   _water({ state, current, last, w, threshold, switchedOff, points, offs, gaps, cycles, now }) {
     const heating = state === "running";
-    const windows = this._offPeak(now);
+    const alertOn = this._noHeatAlert("water_heater");
+    const windows = this._offPeak(now, alertOn);
     // The whole history fetched, closed by the live reading. A plug switched off now says nothing of last night (an
     // automation may switch it on for the off-peak hours only): its switch's history does — a window it spent off
     // does not count, nor does one the plug spent unreachable (no data).
     const all = points ? [...points, ...(w != null ? [{ t: now, w }] : [])] : null;
-    const missed = windows && all && !heating && state !== "offline" && this._config.no_heat_alert !== false ? pdMissed(all, windows, { now, threshold, offs, gaps }) : [];
+    const missed = windows && all && !heating && state !== "offline" && alertOn ? pdMissed(all, windows, { now, threshold, offs, gaps }) : [];
     // A heat-up cut short — at the end of an off-peak window (the contactor's doing) or by the plug's switch — did not
     // reach its thermostat's cut-off.
     const near = (t, list) => list.some((x) => Math.abs(x - t) < PD_CONTACTOR_MS);
@@ -400,38 +406,47 @@ export class PowerDeviceCard extends RcCard {
     return out;
   }
 
-  // The off-peak windows (`off_peak`) of the last two days: from its hours, or from the history of an on/off entity
-  // (on meaning off-peak). null with none.
+  // Whether a water heater has off-peak hours (`off_peak`).
   _offPeakSet() {
     const spec = this._config.off_peak;
     return !(spec == null || spec === "" || (Array.isArray(spec) && !spec.length));
   }
 
-  _offPeak(now) {
-    const spec = this._config.off_peak;
-    if (!this._offPeakSet()) return null;
-    const entity = pdOffPeakEntity(spec);
-    if (entity) return this._spans(entity, now);
-    const list = pdOffPeak(spec, now - 2 * PD_DAY_MS, now);
-    return list.length ? list : null;
+  // Whether the alert when a water heater did not heat is on: off-peak hours, and `no_heat_alert` not false.
+  _noHeatAlert(kind) {
+    return PD_WATER.has(kind) && this._offPeakSet() && this._config.no_heat_alert !== false;
   }
 
-  // An on/off entity's stretches on over the last 48 hours, fetched again every PD_HISTORY_MS ([] until it is there).
-  _spans(id, now) {
+  // The off-peak windows (`off_peak`) of the history read (72 hours with the alert, else 24): from its hours and from
+  // the history of an on/off entity (on meaning off-peak), merged. null with none.
+  _offPeak(now, alert) {
+    const spec = this._config.off_peak;
+    if (!this._offPeakSet()) return null;
+    const span = alert ? PD_WATER_HISTORY_MS : PD_DAY_MS;
+    const entity = pdOffPeakEntity(spec);
+    const hours = pdOffPeak(spec, now - span, now);
+    if (!entity) return hours.length ? hours : null;
+    const spans = this._spans(entity, now, span);
+    return hours.length ? pdMergeWindows([...spans, ...hours]) : spans;
+  }
+
+  // An on/off entity's stretches on over the last `span` ms, fetched again every PD_HISTORY_MS ([] until it is there).
+  _spans(id, now, span) {
     const h = this._hass;
     if (typeof h.callWS !== "function") return [];
+    const key = `${id}|${span}`;
     const cache = this._spanHist;
-    if (cache?.id === id && (cache.pending || now - cache.at < PD_HISTORY_MS)) return cache.spans;
-    this._spanHist = { id, at: now, pending: true, spans: cache?.id === id ? cache.spans : [] };
-    Promise.resolve(h.callWS({ type: "history/history_during_period", start_time: new Date(now - PD_WATER_HISTORY_MS).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false }))
+    if (cache?.key === key && (cache.pending || now - cache.at < PD_HISTORY_MS)) return cache.spans;
+    this._spanHist = { key, at: now, pending: true, spans: cache?.key === key ? cache.spans : [] };
+    Promise.resolve(h.callWS({ type: "history/history_during_period", start_time: new Date(now - span).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false }))
       .then((res) => {
-        if (this._spanHist?.id !== id) return;
-        this._spanHist = { id, at: Date.now(), spans: pdOnSpans(res?.[id]) };
+        if (this._spanHist?.key !== key) return;
+        this._spanHist = { key, at: Date.now(), spans: pdOnSpans(res?.[id]) };
         this._sig = null;
         this._render();
       })
       .catch(() => {
-        if (this._spanHist?.id === id) this._spanHist = { id, at: Date.now(), spans: [] };
+        if (this._spanHist?.key === key) this._spanHist = { key, at: Date.now(), spans: [] };
       });
     return this._spanHist.spans;
   }
@@ -463,7 +478,7 @@ export class PowerDeviceCard extends RcCard {
     let quietSince = null;
     if ((w ?? 0) < standbyAt && series?.length) {
       quietSince = now;
-      for (let i = series.length - 1; i >= 0 && series[i].w < standbyAt; i--) quietSince = series[i].t;
+      for (let i = series.length - 1; i >= 0 && series[i].w < standbyAt && !series[i].gap; i--) quietSince = series[i].t;
     }
     let alert = null;
     if (doorSt) alert = "door";
@@ -485,7 +500,7 @@ export class PowerDeviceCard extends RcCard {
     for (const [i, p] of (series || []).entries()) {
       const from = Math.max(p.t, midnight);
       const end = Math.min(series[i + 1]?.t ?? now, now);
-      if (p.w >= threshold && end > from) litMs += end - from;
+      if (!p.gap && p.w >= threshold && end > from) litMs += end - from;
     }
     const out = { festive: true, litMs, state: state === "offline" ? undefined : lit ? "running" : "idle" };
     const season = pdSeason(this._config.season || PD_SEASON, now);
@@ -541,6 +556,11 @@ export class PowerDeviceCard extends RcCard {
     return (m.building && PD_BUILDING_ICONS[m.model]) || PD_KIND_ICONS[m.kind] || "mdi:power-plug-outline";
   }
 
+  // How long it has run: "24 h+" when it was already running before the 24 hours read.
+  _ran(m, now) {
+    return m.sinceBefore ? "24 h+" : pdDur(now - (m.since ?? now));
+  }
+
   // The line under the big reading: how long it has run, how long ago it finished, or the state.
   _line(m) {
     const now = Date.now();
@@ -553,9 +573,9 @@ export class PowerDeviceCard extends RcCard {
       if (m.alert === "cut") return m.quietSince ? this._t("no_power_for", { d: pdDur(now - m.quietSince) }) : this._t("cut_line");
       return this._t("night_line");
     }
-    if (m.festive) return this._t(m.state === "running" ? "lit_for" : `st_${m.state}`, { d: pdDur(now - (m.since ?? now)) });
+    if (m.festive) return this._t(m.state === "running" ? "lit_for" : `st_${m.state}`, { d: this._ran(m, now) });
     if (m.building) {
-      if (m.state === "running" && m.since) return this._t("in_use_for", { d: pdDur(now - m.since) });
+      if (m.state === "running" && m.since) return this._t("in_use_for", { d: this._ran(m, now) });
       if (m.state === "running") return this._t("st_in_use");
       if (m.state === "idle") return m.quietSince ? this._t("nothing_on_for", { d: pdDur(now - m.quietSince) }) : this._t("st_nothing_on");
       return this._t(`st_${m.state}`);
@@ -567,15 +587,15 @@ export class PowerDeviceCard extends RcCard {
       if (m.alert === "door") return m.doorSince ? this._t("door_for", { d: pdDur(now - m.doorSince) }) : this._t("al_door");
       if (m.alert === "warm") return this._t("warm_line", { max: `${this._fmt(m.max, 0)} ${m.temp?.unit || "°C"}` });
       if (m.alert === "cut") return this._t("cut_line");
-      return m.since ? this._t("long_for", { d: pdDur(now - m.since) }) : this._t("al_long");
+      return m.since ? this._t("long_for", { d: this._ran(m, now) }) : this._t("al_long");
     }
-    if (m.state === "cooling" && m.since) return this._t("running_for", { d: pdDur(now - m.since) });
-    if (m.state === "heating" && m.since) return this._t("heating_for", { d: pdDur(now - m.since) });
+    if (m.state === "cooling" && m.since) return this._t("running_for", { d: this._ran(m, now) });
+    if (m.state === "heating" && m.since) return this._t("heating_for", { d: this._ran(m, now) });
     if (m.water && m.state === "idle" && m.offPeakEnded) return this._t("st_off_peak_ended");
     if (m.state === "holding") return m.lastCycle ? this._t("hold_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_holding");
     if (m.cold && m.state === "standby") return m.lastCycle ? this._t("rest_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_resting");
     if (m.phase && !m.warm) return this._t(m.phase === "warm" ? "warm_for" : "brewing_for", { d: pdDur(now - m.phaseSince) });
-    if (m.state === "running" && m.since) return this._t("running_for", { d: pdDur(now - m.since) });
+    if (m.state === "running" && m.since) return this._t("running_for", { d: this._ran(m, now) });
     if (m.state === "done" && m.lastCycle) return this._t("done_ago", { d: pdDur(now - m.lastCycle.end) });
     return this._t(`st_${m.state}`);
   }
