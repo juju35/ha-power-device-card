@@ -163,8 +163,8 @@ export class PowerDeviceCard extends RcCard {
     return this._seasonCache.days;
   }
 
-  // The power history of the last 24 hours (`span` ms), with the plug's switch history in the same request (`sw`, as its
-  // stretches off; null when unknown), fetched once and again every PD_HISTORY_MS (or for other entities).
+  // The power history of the last 24 hours (`span` ms) and its stretches unavailable (`gaps`), with the plug's switch
+  // history in the same request (`sw`, as its stretches off; null when unknown), fetched once and again every PD_HISTORY_MS (or for other entities).
   _history(id, { span = PD_DAY_MS, sw = null } = {}) {
     const h = this._hass;
     if (!id || typeof h.callWS !== "function") return null;
@@ -173,17 +173,17 @@ export class PowerDeviceCard extends RcCard {
     const hist = this._hist;
     if (hist?.key === key && (hist.pending || now - hist.at < PD_HISTORY_MS)) return hist;
     const same = hist?.key === key;
-    this._hist = { key, at: now, pending: true, points: same ? hist.points : null, offs: same ? hist.offs : null };
+    this._hist = { key, at: now, pending: true, points: same ? hist.points : null, gaps: same ? hist.gaps : null, offs: same ? hist.offs : null };
     const entity_ids = sw ? [id, sw] : [id];
     Promise.resolve(h.callWS({ type: "history/history_during_period", start_time: new Date(now - span).toISOString(), entity_ids, minimal_response: true, no_attributes: true, significant_changes_only: false }))
       .then((res) => {
         if (this._hist?.key !== key) return;
-        this._hist = { key, at: Date.now(), points: pdPoints(res?.[id]), offs: sw && res?.[sw]?.length ? pdSpans(res[sw], (v) => v === "off") : null };
+        this._hist = { key, at: Date.now(), points: pdPoints(res?.[id]), gaps: pdGaps(res?.[id]), offs: sw && res?.[sw]?.length ? pdSpans(res[sw], (v) => v === "off") : null };
         this._sig = null;
         this._render();
       })
       .catch(() => {
-        if (this._hist?.key === key) this._hist = { key, at: Date.now(), points: [], offs: null };
+        if (this._hist?.key === key) this._hist = { key, at: Date.now(), points: [], gaps: null, offs: null };
       });
     return this._hist;
   }
@@ -227,7 +227,7 @@ export class PowerDeviceCard extends RcCard {
     else state = "idle";
     const current = state === "running" && last && now - last.end < gap ? last : null;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
-    const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, cycles: a?.cycles, now, midnight, id: e.power });
+    const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, gaps: hist?.gaps ?? null, cycles: a?.cycles, now, midnight, id: e.power });
     // A towel rail says so, not "Radiator".
     const kindName = this._t(kind === "radiator" && model === "towel" ? "m_towel" : `k_${kind}`);
     const todays = a ? a.cycles.filter((x) => x.end > midnight) : [];
@@ -289,7 +289,7 @@ export class PowerDeviceCard extends RcCard {
 
   // What a fridge, a freezer or a filter coffee maker adds: its compressor cooling or resting, its temperatures and
   // alerts (door open, too warm, no power, running non-stop); a filter coffee maker brewing, then keeping warm.
-  _extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs, cycles, now, midnight, id }) {
+  _extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs, gaps, cycles, now, midnight, id }) {
     const h = this._hass;
     const c = this._config;
     if (kind === "coffee" && model === "filter" && state === "running" && current) {
@@ -299,7 +299,7 @@ export class PowerDeviceCard extends RcCard {
       return { phase: warm ? "warm" : "brewing", phaseSince: warm ? current.start + brew : current.start, offIn: c.auto_off === false ? null : current.start + off - now };
     }
     if (PD_WARM.has(kind)) return this._warm({ state });
-    if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, offs, cycles, now });
+    if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, offs, gaps, cycles, now });
     if (PD_BUILDING.has(kind)) return this._building({ state, w, standbyAt, switchedOff, series, now });
     if (PD_FESTIVE.has(kind)) return this._festive({ state, w, threshold, series, now, midnight, id });
     if (!PD_COLD.has(kind)) return {};
@@ -363,14 +363,14 @@ export class PowerDeviceCard extends RcCard {
   // thermostat cuts it off (due at the average heat-up's length while it heats, else when the last heat-up ended —
   // unless that was the end of an off-peak window, the contactor's doing), and the alert when it did not heat during
   // the off-peak hours (its breaker tripped, its contactor failed).
-  _water({ state, current, last, w, threshold, switchedOff, points, offs, cycles, now }) {
+  _water({ state, current, last, w, threshold, switchedOff, points, offs, gaps, cycles, now }) {
     const heating = state === "running";
     const windows = this._offPeak(now);
     // The whole history fetched, closed by the live reading. A plug switched off now says nothing of last night (an
     // automation may switch it on for the off-peak hours only): its switch's history does — a window it spent off
-    // does not count.
+    // does not count, nor does one the plug spent unreachable (no data).
     const all = points ? [...points, ...(w != null ? [{ t: now, w }] : [])] : null;
-    const missed = windows && all && !heating && state !== "offline" ? pdMissed(all, windows, { now, threshold, offs }) : [];
+    const missed = windows && all && !heating && state !== "offline" ? pdMissed(all, windows, { now, threshold, offs, gaps }) : [];
     const done = (cycles || []).filter((x) => x !== current && x.end - x.start >= 60000);
     const avg = done.length ? done.reduce((s, x) => s + x.end - x.start, 0) / done.length : null;
     let cutoff = null;

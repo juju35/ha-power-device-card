@@ -236,7 +236,7 @@ export const pdFind = (hass, entity, overrides = {}) => {
 };
 
 // Power history as points { t (ms), w (W) }, sorted, from Home Assistant's history (minimal response: `s` the state,
-// `lu` the last update in seconds); unavailable stretches are left out.
+// `lu` the last update in seconds); unavailable stretches are left out (pdGaps tells them).
 export const pdPoints = (rows) =>
   (rows || [])
     .map((r) => ({ t: Math.round((r.lu ?? Date.parse(r.last_updated ?? r.last_changed) / 1000) * 1000), w: Number.parseFloat(r.s ?? r.state) }))
@@ -346,17 +346,21 @@ export const pdSpans = (rows, test) => {
 };
 // The off-peak windows from an on/off entity's history (`on` meaning off-peak: a binary sensor, a schedule).
 export const pdOnSpans = (rows) => pdSpans(rows, (s) => s === "on");
+// The stretches a sensor's history spent unavailable or unknown.
+export const pdGaps = (rows) => pdSpans(rows, (v) => v === "unavailable" || v === "unknown");
 // How long `spans` cover of the window `w`, up to `now` (ms).
 export const pdCover = (spans, w, now) => (spans || []).reduce((a, x) => a + Math.max(0, Math.min(x.end, w.end, now) - Math.max(x.start, w.start)), 0);
 
 // A water heater that did not heat: the off-peak windows that closed in the last 24 hours, the history covering at
 // least half of each, with no heat-up (power at or above `threshold`) in any of them nor since. A window during which
 // the plug's switch was off most of the time (`offs`, its stretches off; unknown when null) does not count: it could
-// not heat. [] when it heated, or when no such window has closed yet.
-export const pdMissed = (points, windows, { now, threshold, offs = null }) => {
+// not heat. Nor does a window mostly spent unavailable or unknown (`gaps`: the plug unreachable, its coordinator down —
+// it may have heated unseen): no data, no alert. [] when it heated, or when no such window has closed yet.
+export const pdMissed = (points, windows, { now, threshold, offs = null, gaps = null }) => {
   const first = points?.[0]?.t;
   if (first == null || !windows?.length) return [];
-  const due = windows.filter((w) => w.end <= now && w.end > now - 864e5 && first <= (w.start + w.end) / 2 && pdCover(offs, w, now) * 2 <= w.end - w.start);
+  const half = (spans, w) => pdCover(spans, w, now) * 2 > w.end - w.start;
+  const due = windows.filter((w) => w.end <= now && w.end > now - 864e5 && first <= (w.start + w.end) / 2 && !half(offs, w) && !half(gaps, w));
   if (!due.length) return [];
   const since = Math.max(first, Math.min(...due.map((w) => w.start)));
   for (let i = 0; i < points.length; i++) {

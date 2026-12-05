@@ -888,6 +888,14 @@ test("a water heater that did not heat during the off-peak hours, and one that d
   assert.deepEqual(json(pd.pdMissed(cold, windows, { now, threshold: t, offs: [{ start: at(20, 0, -1), end: Infinity }] })), []);
   assert.equal(pd.pdMissed(cold, windows, { now, threshold: t, offs: [{ start: at(22, 0, -1), end: at(23, 0, -1) }] }).length, 1);
   assert.equal(pd.pdMissed(cold, windows, { now, threshold: t, offs: null }).length, 1, "unknown: not excused");
+  // The plug unreachable most of the night (its coordinator down) while its last reading, 0 W, holds: no data, no alert.
+  const rows = [[at(7, 0, -1), "0"], [at(21, 0, -1), "unavailable"], [at(5, 30), "0"]].map(([lu, s]) => ({ s, lu: lu / 1000 }));
+  const gaps = pd.pdGaps(rows);
+  assert.deepEqual(json(gaps), [{ start: at(21, 0, -1), end: at(5, 30) }]);
+  assert.deepEqual(json(pd.pdMissed([...pd.pdPoints(rows), { t: now, w: 0 }], windows, { now, threshold: t, gaps })), []);
+  // Unreachable for an hour of it: still told.
+  const short = [{ start: at(23, 0, -1), end: at(0) }];
+  assert.equal(pd.pdMissed(cold, windows, { now, threshold: t, gaps: short }).length, 1);
   assert.deepEqual(json(pd.pdSpans([{ s: "on", lu: at(22, 0, -1) / 1000 }, { s: "off", lu: at(6) / 1000 }], (v) => v === "off")), [{ start: at(6), end: null }]);
 });
 
@@ -1011,4 +1019,13 @@ test("a water heater's off-peak hours that do not parse are told on the card, no
   await settle();
   assert.doesNotMatch(ok.shadowRoot.innerHTML, /class="warn"/);
   assert.ok(ok._hass.ws.some((w) => w.entity_ids.includes("binary_sensor.off_peak")), "an entity in a list is read as the entity");
+});
+
+test("a water heater's plug unreachable all night: no data, no alert", async () => {
+  const offPeak = `${hhmm(-540)}-${hhmm(-60)}`;
+  const card = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", history: [[-1440, 0], [-600, "unavailable"], [-30, 0]] }));
+  await settle();
+  card._sig = null;
+  card._render();
+  assert.notEqual(card._items.state, "alert");
 });
