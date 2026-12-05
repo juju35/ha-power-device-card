@@ -29,6 +29,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "freezer_temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "max_temp", selector: { number: { min: -40, max: 30, step: 1, mode: "box" } } },
+  { name: "alert_when_off", selector: { boolean: {} } },
   { name: "door", selector: { entity: { domain: "binary_sensor" } } },
   { name: "climate", selector: { entity: { domain: ["climate", "select", "input_select"] } } },
   { name: "window", selector: { entity: { domain: "binary_sensor" } } },
@@ -43,7 +44,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   ...rcAdvanced(PD_I18N, lang, "language"),
 ];
 
-export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "zoom", "language"];
+export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "zoom", "language"];
 
 export const PowerDeviceCardEditor = rcEditor({
   card: PowerDeviceCard,

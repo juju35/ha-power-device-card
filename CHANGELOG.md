@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 - 2026-12-05
+
+### Features
+- **`alert_when_off`** (fridges and freezers): `false` shows a fridge or a freezer whose plug is switched off on purpose plainly *Off* — grey, door shut, no frost, no *no power*, too-warm or door alert — instead of a red *no power* alert; switched on, it is watched as usual (no power after 3 hours without a compressor cycle, too warm, running non-stop). For a spare fridge, a wine cellar, a freezer unplugged for the summer. On by default; in the visual editor (#39).
+
 ## 1.5.2 - 2026-12-03
 
 ### Fixes

@@ -5,7 +5,7 @@ import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illus
 export class PowerDeviceCard extends RcCard {
   static tag = "power-device-card";
   static i18n = PD_I18N;
-  static defaults = { illustration: true, illustration_theme: "auto", kind: "auto", model: "auto", threshold: 10, standby: 1, show_graph: true, animations: true, show_controls: true };
+  static defaults = { illustration: true, illustration_theme: "auto", kind: "auto", model: "auto", threshold: 10, standby: 1, show_graph: true, animations: true, show_controls: true, alert_when_off: true };
 
   // The most likely appliance of the home: the power sensor of a smart plug.
   static getStubConfig(hass) {
@@ -302,6 +302,9 @@ export class PowerDeviceCard extends RcCard {
     const t1 = temp(c.temperature);
     const t2 = kind === "fridge" && model === "combi" ? temp(c.freezer_temperature) : null;
     const max = c.max_temp !== undefined && c.max_temp !== "" && Number.isFinite(Number(c.max_temp)) ? Number(c.max_temp) : kind === "freezer" ? -12 : 8;
+    // A spare fridge, a wine cellar or a chest freezer switched off on purpose (`alert_when_off: false`, #39): plainly
+    // off, grey, its door shut and no frost — no "no power", too warm or door alert while its plug is off.
+    if (switchedOff && c.alert_when_off === false && state !== "offline") return { cold: true, cooling: false, temp: t1, temp2: t2, max, alert: null, state: "idle" };
     const doorSt = c.door ? h.states[c.door] : null;
     const cooling = state === "running";
     const longMs = (Number(c.long_run) > 0 ? Number(c.long_run) : PD_LONG_RUN_MIN) * 60000;

@@ -154,6 +154,8 @@ export default {
     ed_freezer_temperature_helper: "Drugi czujnik lodówko-zamrażarki, dla zamrażarki",
     ed_max_temp: "Temperatura maksymalna",
     ed_max_temp_helper: "Powyżej alert; puste: 8 dla lodówki, −12 dla zamrażarki",
+    ed_alert_when_off: "Ostrzegaj po wyłączeniu",
+    ed_alert_when_off_helper: "Lodówka, zamrażarka: wyłączone — wyłączone gniazdko nie jest alarmem (lodówka zapasowa, zamrażarka sezonowa)",
     ed_entity: "Czujnik mocy",
     ed_entity_helper: "Czujnik mocy (W) urządzenia lub przełącznik jego inteligentnego gniazdka",
     ed_switch: "Przełącznik",

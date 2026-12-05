@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "Kyl-frysens andra sensor, för frysen",
     ed_max_temp: "Maxtemperatur",
     ed_max_temp_helper: "Över den ett larm; tom: 8 för ett kylskåp, −12 för en frys",
+    ed_alert_when_off: "Varna när den är avstängd",
+    ed_alert_when_off_helper: "Kylskåp, frys: av, ett avstängt uttag är inget larm (extra kylskåp, säsongsfrys)",
     ed_entity: "Effektsensor",
     ed_entity_helper: "Apparatens effektsensor (W), eller brytaren på dess smarta kontakt",
     ed_switch: "Brytare",

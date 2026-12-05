@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "Kombinētā otrais sensors, saldētavai",
     ed_max_temp: "Maksimālā temperatūra",
     ed_max_temp_helper: "Virs tās brīdinājums; tukšs: 8 ledusskapim, −12 saldētavai",
+    ed_alert_when_off: "Brīdināt, kad izslēgts",
+    ed_alert_when_off_helper: "Ledusskapis, saldētava: izslēgts — izslēgta kontaktligzda nav brīdinājums (rezerves ledusskapis, sezonas saldētava)",
     ed_entity: "Jaudas sensors",
     ed_entity_helper: "Ierīces jaudas sensors (W) vai tās viedās kontaktligzdas slēdzis",
     ed_switch: "Slēdzis",

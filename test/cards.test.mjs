@@ -395,6 +395,21 @@ test("fridge alerts: the door, too warm, no power, running non-stop", async () =
   assert.match(long.shadowRoot.innerHTML, /Running non-stop for 2 h 30/);
 });
 
+test("a spare fridge switched off on purpose (`alert_when_off: false`): plainly off, no alert (#39)", async () => {
+  const off = make("power-device-card", { ...FRIDGE, alert_when_off: false }, fridgeHass({ temp: "19", hass: { sw: "off" } }));
+  await settle();
+  off._render();
+  assert.equal(off._items.alert, null);
+  assert.equal(off._items.state, "idle");
+  assert.match(off.shadowRoot.innerHTML, /<span class="bpt">Off<\/span>/);
+  // Switched on again, it is a fridge as usual: no compressor cycle for hours is a power cut.
+  const silent = make("power-device-card", { ...FRIDGE, alert_when_off: false }, fridgeHass({ watts: "0", hass: { history: [[-600, 0]] } }));
+  await settle();
+  assert.equal(silent._items.alert, "cut");
+  // By default, the plug switched off is still an alert.
+  assert.equal(make("power-device-card", FRIDGE, fridgeHass({ hass: { sw: "off" } }))._items.alert, "cut");
+});
+
 test("filter coffee maker: brewing, then keeping warm, and when it turns itself off", async () => {
   const brewing = make("power-device-card", { ...FRYER, kind: "coffee", model: "filter" }, makeHass({ watts: "950", history: [[-600, 0], [-6, 950]] }));
   await settle();

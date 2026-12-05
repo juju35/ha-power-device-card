@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "De tweede sensor van een combinatie, voor de vriezer",
     ed_max_temp: "Maximumtemperatuur",
     ed_max_temp_helper: "Daarboven een melding te warm; leeg: 8 voor een koelkast, −12 voor een vriezer",
+    ed_alert_when_off: "Waarschuwen wanneer uitgeschakeld",
+    ed_alert_when_off_helper: "Koelkast, vriezer: uit, een uitgeschakelde stekker is geen waarschuwing (reservekoelkast, seizoensvriezer)",
     ed_entity: "Vermogenssensor",
     ed_entity_helper: "De vermogenssensor (W) van het apparaat, of de schakelaar van zijn slimme stekker",
     ed_switch: "Schakelaar",

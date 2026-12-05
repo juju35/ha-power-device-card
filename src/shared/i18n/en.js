@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "A fridge-freezer's second sensor, for its freezer",
     ed_max_temp: "Maximum temperature",
     ed_max_temp_helper: "Above it, a too-warm alert; empty: 8 for a fridge, −12 for a freezer",
+    ed_alert_when_off: "Alert when switched off",
+    ed_alert_when_off_helper: "Fridge, freezer: off, a switched-off plug is no alert (a spare fridge, a seasonal freezer)",
     ed_entity: "Power sensor",
     ed_entity_helper: "The appliance's power sensor (W), or the switch of its smart plug",
     ed_switch: "Switch",

@@ -155,6 +155,8 @@ export default {
     ed_freezer_temperature_helper: "Drugi senzor kombinovanog, za zamrzivač",
     ed_max_temp: "Najviša temperatura",
     ed_max_temp_helper: "Iznad nje upozorenje; prazno: 8 za frižider, −12 za zamrzivač",
+    ed_alert_when_off: "Upozori kada je isključen",
+    ed_alert_when_off_helper: "Frižider, zamrzivač: isključeno, isključena utičnica nije upozorenje (rezervni frižider, sezonski zamrzivač)",
     ed_entity: "Senzor snage",
     ed_entity_helper: "Senzor snage (W) uređaja, ili prekidač njegove pametne utičnice",
     ed_switch: "Prekidač",

@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "Kølefryseskabets anden sensor, til fryseren",
     ed_max_temp: "Maksimal temperatur",
     ed_max_temp_helper: "Over den en alarm; tom: 8 for et køleskab, −12 for en fryser",
+    ed_alert_when_off: "Advar når den er slukket",
+    ed_alert_when_off_helper: "Køleskab, fryser: fra, et slukket stik er ingen alarm (ekstra køleskab, sæsonfryser)",
     ed_entity: "Effektsensor",
     ed_entity_helper: "Apparatets effektsensor (W), eller kontakten på dets smarte stikkontakt",
     ed_switch: "Kontakt",

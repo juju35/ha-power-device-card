@@ -153,6 +153,8 @@ export default {
     ed_freezer_temperature_helper: "Le second capteur d'un combiné, pour son congélateur",
     ed_max_temp: "Température maximale",
     ed_max_temp_helper: "Au-dessus, une alerte « trop chaud » ; vide : 8 pour un réfrigérateur, −12 pour un congélateur",
+    ed_alert_when_off: "Alerter quand il est éteint",
+    ed_alert_when_off_helper: "Frigo, congélateur : désactivé, une prise coupée n'est pas une alerte (frigo de secours, congélateur saisonnier)",
     ed_entity: "Capteur de puissance",
     ed_entity_helper: "Le capteur de puissance (W) de l'appareil, ou l'interrupteur de sa prise connectée",
     ed_switch: "Interrupteur",
