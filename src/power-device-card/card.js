@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WATER_HISTORY_MS, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -163,26 +163,29 @@ export class PowerDeviceCard extends RcCard {
     return this._seasonCache.days;
   }
 
-  // The power history of the last 24 hours, fetched once and again every PD_HISTORY_MS (or for another sensor).
-  _history(id) {
+  // The power history of the last 24 hours (`span` ms), with the plug's switch history in the same request (`sw`, as its
+  // stretches off; null when unknown), fetched once and again every PD_HISTORY_MS (or for other entities).
+  _history(id, { span = PD_DAY_MS, sw = null } = {}) {
     const h = this._hass;
     if (!id || typeof h.callWS !== "function") return null;
     const now = Date.now();
+    const key = `${id}|${sw || ""}|${span}`;
     const hist = this._hist;
-    if (hist?.id === id && (hist.pending || now - hist.at < PD_HISTORY_MS)) return hist.points;
-    const start = new Date(now - PD_DAY_MS).toISOString();
-    this._hist = { id, at: now, pending: true, points: hist?.id === id ? hist.points : null };
-    Promise.resolve(h.callWS({ type: "history/history_during_period", start_time: start, entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false }))
+    if (hist?.key === key && (hist.pending || now - hist.at < PD_HISTORY_MS)) return hist;
+    const same = hist?.key === key;
+    this._hist = { key, at: now, pending: true, points: same ? hist.points : null, offs: same ? hist.offs : null };
+    const entity_ids = sw ? [id, sw] : [id];
+    Promise.resolve(h.callWS({ type: "history/history_during_period", start_time: new Date(now - span).toISOString(), entity_ids, minimal_response: true, no_attributes: true, significant_changes_only: false }))
       .then((res) => {
-        if (this._hist?.id !== id) return;
-        this._hist = { id, at: Date.now(), points: pdPoints(res?.[id]) };
+        if (this._hist?.key !== key) return;
+        this._hist = { key, at: Date.now(), points: pdPoints(res?.[id]), offs: sw && res?.[sw]?.length ? pdSpans(res[sw], (v) => v === "off") : null };
         this._sig = null;
         this._render();
       })
       .catch(() => {
-        if (this._hist?.id === id) this._hist = { id, at: Date.now(), points: [] };
+        if (this._hist?.key === key) this._hist = { key, at: Date.now(), points: [], offs: null };
       });
-    return this._hist.points;
+    return this._hist;
   }
 
   // The appliance's state and readings.
@@ -206,9 +209,14 @@ export class PowerDeviceCard extends RcCard {
     const w = switchedOff ? 0 : watts;
     const now = Date.now();
     const midnight = new Date(now).setHours(0, 0, 0, 0);
-    const points = this._history(e.power);
-    // The history, closed by the live reading.
-    const series = points ? [...points.filter((p) => p.t >= now - PD_DAY_MS), ...(w != null ? [{ t: now, w }] : [])] : null;
+    // A water heater with off-peak hours: 48 hours of history, its switch's with it, to tell a night it did not heat.
+    const offPeakAlert = PD_WATER.has(kind) && this._offPeakSet();
+    const hist = this._history(e.power, offPeakAlert ? { span: PD_WATER_HISTORY_MS, sw: e.switch } : {});
+    const points = hist?.points ?? null;
+    // The last 24 hours of the history (the step in force 24 hours ago from then on), closed by the live reading.
+    const from = now - PD_DAY_MS;
+    const prior = points?.findLast((p) => p.t < from);
+    const series = points ? [...(prior ? [{ t: from, w: prior.w }] : []), ...points.filter((p) => p.t >= from), ...(w != null ? [{ t: now, w }] : [])] : null;
     const a = series ? pdAnalyse(series, { now, threshold, gap, midnight }) : null;
     const last = a?.cycles.at(-1);
     let state;
@@ -219,7 +227,7 @@ export class PowerDeviceCard extends RcCard {
     else state = "idle";
     const current = state === "running" && last && now - last.end < gap ? last : null;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
-    const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, cycles: a?.cycles, now, midnight, id: e.power });
+    const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, cycles: a?.cycles, now, midnight, id: e.power });
     // A towel rail says so, not "Radiator".
     const kindName = this._t(kind === "radiator" && model === "towel" ? "m_towel" : `k_${kind}`);
     const todays = a ? a.cycles.filter((x) => x.end > midnight) : [];
@@ -281,7 +289,7 @@ export class PowerDeviceCard extends RcCard {
 
   // What a fridge, a freezer or a filter coffee maker adds: its compressor cooling or resting, its temperatures and
   // alerts (door open, too warm, no power, running non-stop); a filter coffee maker brewing, then keeping warm.
-  _extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, cycles, now, midnight, id }) {
+  _extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs, cycles, now, midnight, id }) {
     const h = this._hass;
     const c = this._config;
     if (kind === "coffee" && model === "filter" && state === "running" && current) {
@@ -291,7 +299,7 @@ export class PowerDeviceCard extends RcCard {
       return { phase: warm ? "warm" : "brewing", phaseSince: warm ? current.start + brew : current.start, offIn: c.auto_off === false ? null : current.start + off - now };
     }
     if (PD_WARM.has(kind)) return this._warm({ state });
-    if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, cycles, now });
+    if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, offs, cycles, now });
     if (PD_BUILDING.has(kind)) return this._building({ state, w, standbyAt, switchedOff, series, now });
     if (PD_FESTIVE.has(kind)) return this._festive({ state, w, threshold, series, now, midnight, id });
     if (!PD_COLD.has(kind)) return {};
@@ -355,12 +363,14 @@ export class PowerDeviceCard extends RcCard {
   // thermostat cuts it off (due at the average heat-up's length while it heats, else when the last heat-up ended —
   // unless that was the end of an off-peak window, the contactor's doing), and the alert when it did not heat during
   // the off-peak hours (its breaker tripped, its contactor failed).
-  _water({ state, current, last, w, threshold, switchedOff, points, cycles, now }) {
+  _water({ state, current, last, w, threshold, switchedOff, points, offs, cycles, now }) {
     const heating = state === "running";
     const windows = this._offPeak(now);
-    // The whole history fetched (from 24 hours before it was fetched), closed by the live reading.
+    // The whole history fetched, closed by the live reading. A plug switched off now says nothing of last night (an
+    // automation may switch it on for the off-peak hours only): its switch's history does — a window it spent off
+    // does not count.
     const all = points ? [...points, ...(w != null ? [{ t: now, w }] : [])] : null;
-    const missed = windows && all && !heating && !switchedOff && state !== "offline" ? pdMissed(all, windows, { now, threshold }) : [];
+    const missed = windows && all && !heating && state !== "offline" ? pdMissed(all, windows, { now, threshold, offs }) : [];
     const done = (cycles || []).filter((x) => x !== current && x.end - x.start >= 60000);
     const avg = done.length ? done.reduce((s, x) => s + x.end - x.start, 0) / done.length : null;
     let cutoff = null;
@@ -379,9 +389,14 @@ export class PowerDeviceCard extends RcCard {
 
   // The off-peak windows (`off_peak`) of the last two days: from its hours, or from the history of an on/off entity
   // (on meaning off-peak). null with none.
+  _offPeakSet() {
+    const spec = this._config.off_peak;
+    return !(spec == null || spec === "" || (Array.isArray(spec) && !spec.length));
+  }
+
   _offPeak(now) {
     const spec = this._config.off_peak;
-    if (spec == null || spec === "" || (Array.isArray(spec) && !spec.length)) return null;
+    if (!this._offPeakSet()) return null;
     const entity = pdOffPeakEntity(spec);
     if (entity) return this._spans(entity, now);
     const list = pdOffPeak(spec, now - 2 * PD_DAY_MS, now);

@@ -69,6 +69,8 @@ export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfrye
 // A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak
 // contactor, not by its thermostat.
 export const PD_CONTACTOR_MS = 5 * 60000;
+// A water heater with off-peak hours reads this much history, for its alert when it did not heat.
+export const PD_WATER_HISTORY_MS = 48 * 3600000;
 
 // The status pill's place, decided by measurement after each render and each new width (the same rule on every
 // ha-* card): on the title row, right after the title, only when the whole title and the pill's whole label fit there;

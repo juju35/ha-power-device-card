@@ -883,6 +883,12 @@ test("a water heater that did not heat during the off-peak hours, and one that d
   const noon = [{ t: at(15, 0, -1), w: 0 }, { t: at(13), w: 1800 }, { t: at(13, 20), w: 0 }, { t: at(15), w: 0 }];
   assert.deepEqual(json(pd.pdMissed(noon, both, { now: at(15), threshold: t })), []);
   assert.equal(pd.pdMissed([{ t: at(15, 0, -1), w: 0 }, { t: at(15), w: 0 }], both, { now: at(15), threshold: t }).length, 2);
+  // The plug switched off for most of a window: it could not heat then, that window does not count; off for an hour
+  // of it, it does.
+  assert.deepEqual(json(pd.pdMissed(cold, windows, { now, threshold: t, offs: [{ start: at(20, 0, -1), end: Infinity }] })), []);
+  assert.equal(pd.pdMissed(cold, windows, { now, threshold: t, offs: [{ start: at(22, 0, -1), end: at(23, 0, -1) }] }).length, 1);
+  assert.equal(pd.pdMissed(cold, windows, { now, threshold: t, offs: null }).length, 1, "unknown: not excused");
+  assert.deepEqual(json(pd.pdSpans([{ s: "on", lu: at(22, 0, -1) / 1000 }, { s: "off", lu: at(6) / 1000 }], (v) => v === "off")), [{ start: at(6), end: null }]);
 });
 
 test("water heater models: vertical by default, horizontal from the option or the name", () => {
@@ -960,17 +966,32 @@ test("a water heater's off-peak bands, and its alert when it did not heat during
   html = ok.shadowRoot.innerHTML;
   assert.match(html, /class="hc"/);
   assert.doesNotMatch(html, /class="miss"/);
-  // Without off_peak, no alert; switched off on purpose, none either.
+  // Without off_peak, no alert; its plug switched off all through the window (on purpose), none either.
   const none = make("power-device-card", WATER, makeHass({ watts: "0", history: [[-1440, 0]] }));
   await settle();
   none._sig = null;
   none._render();
   assert.notEqual(none._items.state, "alert");
-  const off = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", sw: "off", history: [[-1440, 0]] }));
+  const off = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", sw: "off", history: [[-1440, 0]], histories: { "switch.fryer": [[-1440, "off"]] } }));
   await settle();
   off._sig = null;
   off._render();
   assert.equal(off._items.state, "idle");
+  assert.ok(off._hass.ws.some((w) => w.type === "history/history_during_period" && w.entity_ids.join() === "sensor.fryer_power,switch.fryer"), "the switch's history in the power's request");
+  // Its plug used as the off-peak contactor (an automation switches it on for the off-peak hours, off after): off now,
+  // but on all night and it did not heat — told.
+  const contactor = { "switch.fryer": [[-1440, "off"], [-541, "on"], [-60, "off"]] };
+  const auto = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", sw: "off", history: [[-1440, 0]], histories: contactor }));
+  await settle();
+  auto._sig = null;
+  auto._render();
+  assert.equal(auto._items.alert, "no_heat");
+  // The switch's history unknown (no answer for it): a plug off now does not hide the alert.
+  const unknown = make("power-device-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", sw: "off", history: [[-1440, 0]], histories: { "switch.fryer": [] } }));
+  await settle();
+  unknown._sig = null;
+  unknown._render();
+  assert.equal(unknown._items.alert, "no_heat");
   // The mini card says it too.
   const mini = make("power-device-mini-card", { ...WATER, off_peak: offPeak }, makeHass({ watts: "0", history: [[-1440, 0]] }));
   await settle();
