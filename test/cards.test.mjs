@@ -191,7 +191,18 @@ test("the curve is drawn to the minute, so an update within the same minute leav
   }
 });
 
-test("states: done after a cycle, standby, idle, offline; a switched-off plug draws nothing", async () => {
+test("states: done after a cycle, standby, idle, offline; a switched-off plug draws nothing", async (t) => {
+  // The washer's cycle ran 71 to 6 min before now, counted in today's energy: pin the clock in the afternoon, or the
+  // test fails in the first 71 minutes after midnight.
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const realNow = Date.now;
+  const realPdNow = pd.Date.now;
+  Date.now = () => afternoon;
+  pd.Date.now = () => afternoon;
+  t.after(() => {
+    Date.now = realNow;
+    pd.Date.now = realPdNow;
+  });
   const done = make("power-device-card", { entity: "sensor.washer_power" }, makeHass({ history: [[-120, 0.5], [-71, 2000], [-6, 0.8]] }));
   await settle();
   assert.equal(done._items.state, "done");
