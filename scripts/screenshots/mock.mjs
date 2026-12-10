@@ -242,6 +242,17 @@ const SCENES = {
     extra: [temp("fridge_temp", 6), ["binary_sensor.fridge_door", "on", { device_class: "door", friendly_name: "Fridge door" }, 0.75]],
     history: compressor(15, 25, 92, [[-40, 92], [-25, 1.1], [-3, 96]]),
   },
+  // A wine cooler cooling at 12 °C (its compressor runs short and often: a small one, the kitchen warmer than its bottles).
+  "fridge-wine": {
+    name: "Wine cooler",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    watts: 58,
+    today: 0.34,
+    config: { temperature: "sensor.wine_temp", price: 0.2516 },
+    extra: [temp("wine_temp", 12.4)],
+    history: compressor(10, 30, 56, [[-45, 57], [-35, 1.1], [-4, 58]]),
+  },
   // A chest freezer in the garage, cooling, −20 °C.
   "freezer-chest": {
     name: "Chest freezer",

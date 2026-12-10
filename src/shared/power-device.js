@@ -13,6 +13,8 @@ import { rcPerRegistry } from "./core.js";
 // termosifone): those stay with their own kind or a plug. A TV and what plays on it (a box, a console, a soundbar, a
 // projector) comes after the media server (a homelab) and the phone charger (a console's controller), and before the
 // computer screens and the desktop PC (a gaming PC), which name none of it.
+// termosifone): those stay with their own kind or a plug. A wine cooler is a fridge (`model: wine`): a wine word with a
+// cabinet's, a cooler's or a cellar's — a bare cellar ("cave", "cantina", "adega", "Keller") stays a plug.
 export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
   ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?|immersion.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
@@ -25,7 +27,7 @@ export const PD_KIND_NAMES = [
   ["bread_maker", /bread.?(?:maker|machine)|machine [àa] pain|brot.?back|panificador|macchina (?:del|per il|da) pane|brood.?(?:bak)?machine|wypiekacz|automat do chleba|m[aá]quina de p[aã]o|ma[sșş]in[aă] de p[aâ]ine|br[øo]d.?bage|bagemaskin|bakmaskin|хлебопек|хлебопеч|хлібопіч|машина за хляб|пекач хлеба|peka[čc] (?:hleba|kruha)|keny[eé]rs[uü]t|pek[aá]re[nň]|pek[aá]rn|kruhomat|maizes (?:kr[aā]sn|cep)|αρτοπαρασκευαστ|ψωμιέρ/],
   ["kettle", /kettle|bouilloire|wasserkocher|hervidor|bollitore|waterkoker|czajnik|chaleira|fierb[aă]tor|elkedel|vattenkokare|чайник|vízforral|kanvica|rychlovarn|grelnik|tējkanna|βραστήρ/],
   ["toaster", /toast|grille.?pain|tostad|tostapane|torradeira|pr[aă]jitor|brødrister|brödrost|тостер|kenyérpirít|hriankova|topinkova|opeka|φρυγανιέρ/],
-  ["fridge", /fridge|frigo|r[eé]frig[eé]rat|refrigerator|k[uü]hl|nevera|frigor[ií]f|koelkast|lod[oó]wk|frigider|k[oø]leskab|kylsk[aå]p|хладилник|холодильник|хладњак|hladnjak|hűtő|chladni[cč]k|lednic|hladilnik|ledusskap|ψυγε/],
+  ["fridge", /wine.?(?:cell|cool|fridge|cabinet|chill|stor)|cave.{1,3}vins?\b|cave de (?:vieillissement|service|mise)|wein.?(?:klima|schrank|temperier)|vinot[eé][ck]a|cantinett|wijn.?(?:klimaat|kast)|ch[lł]odziark|winiark|garrafeira|adega.?(?:climat|el[eé]tr|de vinho)|cava (?:de|para) vinos?|enfriador de vino|r[aă]citor de vin|vin.?k[oø]le|vinsk[aå][bp]|vinkyl|винарск|витрин\S* за вино|винн\S* (?:шкаф|шаф|погр)|винен\S* (?:витрин|шкаф)|охладител за вино|vinsk\S* vitrin|vitrin\S* za vino|borh[uű]t|borkl[ií]m|v[iī]na (?:skap|dzes)|κρασι|fridge|frigo|r[eé]frig[eé]rat|refrigerator|k[uü]hl|nevera|frigor[ií]f|koelkast|lod[oó]wk|frigider|k[oø]leskab|kylsk[aå]p|хладилник|холодильник|хладњак|hladnjak|hűtő|chladni[cč]k|lednic|hladilnik|ledusskap|ψυγε/],
   ["freezer", /freez|cong[eé]la|gefrier|vriez|zamra[zż]ar|fryse|frys|морозил|фризер|замрзивач|zamrziva|fagyaszt|mrazni[cč]k|mraz[aá]k|zamrzoval|sald[eē]tav|καταψ/],
   ["coffee", /coffee|caf[eé]|espresso|kaffee|koffie|kawa|cafea|kaffe|кафе|кофе|кава|kávé|kávovar|kavni|kafij|καφ/],
   ["water_heater", /^(?!.*(?:heating|central|\boil\b|fioul|\bwood|\bbois|biomass|pellet|\broom\b|\bgas|\bgaz|\bgás|\bpool|piscine|aquarium|kettle|coffee|caf[eé]|kaffee|koffie|espresso|\btea\b|\bthee\b|\btee|pump(?!.*water.?heater)|pompe(?! [aà] chaleur)|dispenser|\btap\b|quooker|combi|kombi|steam|stoom|dampf|\bkook|zirkul|circul)).*(?:water.?heater|hot.?water|warmwasser|chauffe.?eau|cumulus|ballon.{0,4}eau|thermodynamique|immersion|boiler|hei[sß]wasserspeicher|durchlauferhitzer|untertischspeicher|kleinspeicher|calentador de agua|termo.?el[eé]ctrico|scaldabagno|scaldacqua|termoacumulador|esquentador|warmwaterboiler|bojler|podgrzewacz wody|termoplonjor|vandvarmer|varmtvandsbeholder|varmvattenberedare|varmvattenbehållare|бойлер|бојлер|водонагрев|водонагрів|ohřívač vody|ohrievač vody|vízmelegítő|ūdens sildītāj|θερμοσίφων)/],
@@ -99,6 +101,8 @@ export const PD_MODELS = {
   ],
   fridge: [
     ["single", null],
+    // A wine cooler (a wine cellar, an ageing or serving cabinet): any wine word, as the name is already a fridge's.
+    ["wine", /wine|wein|wijn|\bwin[ao]\b|winiark|\bv[iíī]n(?:[ao]|ho|s)?\b|vinot|vinsk|vink[oø]l|vinkyl|cantinett|garrafeira|adega|\bcava\b|cave.{1,3}vin|cave de|borh|borkl|вин(?:н|ар|ен|о(?![а-яё]))|κρασ|κάβα/],
     ["combi", /combi|fridge.?freezer|frigo.?cong|r[eé]frig[eé]rateur.?cong|k[uü]hl.?gefrier|kombi|koel.?vries|lod[oó]wko.?zamr|k[oø]le.?frys|kyl.?frys|двухкамер|двокамер|комбин|δίπορτ/],
     ["american", /am[eé]ric|side.?by|amerik|американ|америчк|αμερικ/],
     ["multi_door", /french|multi.?(door|porte|t[uü]r)|4.?(door|porte)|cross.?door|multiporte/],

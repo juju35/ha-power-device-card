@@ -31,6 +31,8 @@ const scenes = [
   "fridge-combi",
   "fridge-american",
   "fridge-door",
+  // The wine cooler cooling at 12 °C (pd-fridge-wine; pd-mini-fridge-wine below, pd-fridge-wine.gif in animations.mjs).
+  "fridge-wine",
   "freezer-chest",
   "freezer-drawers",
   "coffee-filter",
@@ -69,6 +71,7 @@ await shoot({
     ...still("airfryer", { scene: "airfryer" }),
     ...still("washer", { scene: "washer" }),
     ...still("fridge-door", { scene: "fridge-door" }),
+    ...still("fridge-wine", { scene: "fridge-wine" }),
     ...still("freezer-chest", { scene: "freezer-chest" }),
     ...still("coffee-filter", { scene: "coffee-filter" }),
     ...still("radiator-climate", { scene: "radiator-climate" }),
