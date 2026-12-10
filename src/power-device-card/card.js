@@ -1139,10 +1139,10 @@ export class PowerDeviceCard extends RcCard {
     /* The plug's switch: no filled button (ha-* charter) — a see-through face with a 1 px outline at 18 % of the text
        colour, a light accent tint on hover; on, its outline, its icon in the state's colour. border-box: same size. */
     .pw { all: unset; box-sizing: border-box; flex: none; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
-          color: var(--secondary-text-color); background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+          color: var(--primary-text-color); background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
     .pw.on { color: var(--c); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
     .pw:hover { background: color-mix(in srgb, var(--c) 8%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
-    .pw.on:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+    .pw.on:hover { border-color: color-mix(in srgb, var(--c) 40%, transparent); }
     .pw:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .pw svg { width: 24px; height: 24px; }
     /* The timer: its ring around the power button, the hourglass badge that opens its popup at the top of the card. */
@@ -1159,7 +1159,7 @@ export class PowerDeviceCard extends RcCard {
     .tmb svg { width: 13px; height: 13px; }
     .tmb:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     ha-card { position: relative; }
-    .tpop { position: absolute; z-index: 3; top: 8px; left: 8px; right: 8px; box-sizing: border-box; padding: 10px 12px; border-radius: 12px;
+    .tpop { position: absolute; z-index: 3; top: 8px; left: 8px; right: 8px; box-sizing: border-box; padding: 10px 12px; border-radius: 14px;
             display: flex; flex-direction: column; gap: 10px; background: var(--card-background-color, var(--ha-card-background, #fff));
             border: 1px solid var(--divider-color, rgba(127,127,127,.25)); box-shadow: 0 6px 20px rgba(0,0,0,.18); }
     .tph { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
@@ -1170,7 +1170,7 @@ export class PowerDeviceCard extends RcCard {
        the presets' padding is 1 px less than before the outline, so every button keeps its size. */
     .tp, .tc { all: unset; box-sizing: border-box; cursor: pointer; display: inline-grid; place-items: center; color: var(--primary-text-color);
                background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
-    .tp { padding: 5px 11px; border-radius: 16px; font-size: 13px; }
+    .tp { padding: 5px 11px; border-radius: 18px; font-size: 13px; }
     .tc { width: 36px; height: 36px; border-radius: 50%; }
     .tc.tx { width: 30px; height: 30px; background: none; border: none; color: var(--secondary-text-color); }
     .tc svg { width: 18px; height: 18px; }
@@ -1312,7 +1312,7 @@ export class PowerDeviceCard extends RcCard {
     .banner.night .pw.sm { background: rgba(255,255,255,.12); }
     .banner .pw.sm:hover { background: color-mix(in srgb, var(--c) 8%, rgba(255,255,255,.62)); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
     .banner.night .pw.sm:hover { background: color-mix(in srgb, var(--c) 8%, rgba(255,255,255,.12)); }
-    .banner .pw.sm.on:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+    .banner .pw.sm.on:hover { border-color: color-mix(in srgb, var(--c) 40%, transparent); }
     .banner.night .r { background: rgba(10,20,40,.4); }
     .banner.night .r.pill { color: color-mix(in srgb, var(--c) 45%, #fff); background: rgba(10,20,40,.55); }
   `;
