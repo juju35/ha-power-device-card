@@ -722,7 +722,6 @@ export class PowerDeviceCard extends RcCard {
           clock: m.kind === "microwave" ? pdClock(this._lang()) : "",
           lcd: m.kind === "rice_cooker" ? this._cookLcd(m) : "",
           speed: m.speed,
-          alarm: m.alert === "no_heat",
           alarm: m.alert === "no_heat" || m.alert === "tank",
         });
     return `
