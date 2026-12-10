@@ -12,6 +12,12 @@ const scenes = [
   "kettle",
   // The microwave heating a dish (pd-microwave; pd-microwave.gif in animations.mjs).
   "microwave",
+  // The rice cooker cooking, then keeping warm (its bands on the curve, how long it took), and the multicooker keeping
+  // warm, L and the time on its display (pd-rice-cooker, pd-rice-cooker-warm, pd-multicooker-warm; their GIFs in
+  // animations.mjs, pd-mini-rice-cooker-warm below).
+  "rice-cooker",
+  "rice-cooker-warm",
+  "multicooker-warm",
   "monitor",
   "offline",
   "fridge",
@@ -61,6 +67,7 @@ await shoot({
     ...still("radiator-climate", { scene: "radiator-climate" }),
     ...still("outbuilding", { scene: "outbuilding" }),
     ...still("tree", { scene: "tree" }),
+    ...still("rice-cooker-warm", { scene: "rice-cooker-warm" }),
     ...still("water-heater-alert", { scene: "water-heater-alert" }),
     ...still("zoom", { scene: "airfryer", open: ".zoom" }),
   ],

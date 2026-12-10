@@ -89,6 +89,52 @@ const SCENES = {
     config: { price: 0.2516 },
     history: [[-1440, 2], [-400, 1180], [-398, 2], [-215, 820], [-209, 2], [-207, 840], [-202, 2], [-2, 1150]],
   },
+  // A rice cooker at dinner time (#47), after the lunchtime rice (cooked, then kept warm for a while): a soak at 95 W,
+  // then cooking at 640 W for 12 minutes.
+  "rice-cooker": {
+    name: "Rice cooker",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    now: "2026-11-17T19:40:00+01:00",
+    watts: 640,
+    today: 0.43,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-460, 620], [-430, 38], [-427, 0], [-423, 52], [-420, 0], [-414, 52], [-411, 0], [-405, 52], [-402, 0], [-22, 95], [-12, 640]],
+  },
+  // The same rice cooker half an hour later: cooked in 32 minutes, kept warm since by short pulses of its heater.
+  "rice-cooker-warm": {
+    name: "Rice cooker",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    now: "2026-11-17T20:10:00+01:00",
+    watts: 52,
+    today: 0.71,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-490, 620], [-460, 38], [-457, 0], [-453, 52], [-450, 0], [-444, 52], [-441, 0], [-435, 52], [-432, 0], [-82, 640], [-50, 38], [-47, 0], [-42, 52], [-39, 0], [-33, 52], [-30, 0], [-24, 52], [-21, 0], [-15, 52], [-12, 0], [-6, 52]],
+  },
+  // An electric pressure cooker (a multicooker: Cookeo, Instant Pot) cooking a stew for 25 minutes, its display
+  // counting since it started; its subtitle says Multicooker.
+  multicooker: {
+    name: "Pressure cooker",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    now: "2026-11-17T19:40:00+01:00",
+    watts: 900,
+    today: 0.38,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-25, 900], [-17, 240], [-16, 900], [-6, 300], [-5, 900]],
+  },
+  // The same multicooker done cooking after 40 minutes and keeping the stew warm for 35: L0:35 on its display.
+  "multicooker-warm": {
+    name: "Pressure cooker",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    now: "2026-11-17T20:20:00+01:00",
+    watts: 45,
+    today: 0.62,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-75, 900], [-60, 240], [-59, 900], [-35, 0], [-30, 45], [-27, 0], [-20, 45], [-17, 0], [-10, 45], [-7, 0], [-1, 45]],
+  },
   // A pair of screens on standby, used this morning.
   monitor: {
     name: "Desk screens",
