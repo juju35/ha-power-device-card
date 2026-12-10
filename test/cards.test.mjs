@@ -921,7 +921,17 @@ const hhmm = (min) => {
 };
 const WATER = { ...FRYER, title: "Chauffe-eau", animations: false };
 
-test("a water heater (#44): heating in the laundry, at temperature after, never done; its chips", async () => {
+test("a water heater (#44): heating in the laundry, at temperature after, never done; its chips", async (t) => {
+  // Last night's heat-up is 11 h 40 before now: pin the clock in the afternoon, or "heat-ups today" counts one alone.
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const realNow = Date.now;
+  const realPdNow = pd.Date.now;
+  Date.now = () => afternoon;
+  pd.Date.now = () => afternoon;
+  t.after(() => {
+    Date.now = realNow;
+    pd.Date.now = realPdNow;
+  });
   const history = [[-1440, 0], [-1300, 2150], [-1100, 0], [-700, 2100], [-640, 0], [-85, 2140], [-1, 2140]];
   const card = make("power-device-card", WATER, makeHass({ watts: "2140", history }));
   await settle();
