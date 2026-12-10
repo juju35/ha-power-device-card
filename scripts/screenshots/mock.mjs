@@ -12,6 +12,14 @@ const compressor = (on, off, w, last) => {
   for (let t = -1430; t < -90; t += on + off) rows.push([t, w], [t + on, 1.1]);
   return [...rows, ...last];
 };
+// A dehumidifier's compressor on its humidistat since last night: `on` minutes drying at `w` watts, `off` resting on its
+// fan's few watts, ending with `last`.
+const humidistat = (on, off, w, last) => {
+  const rows = [[-1440, 2.4]];
+  for (let t = -1410; t < -150; t += on + off) rows.push([t, w], [t + on, 2.6]);
+  return [...rows, ...last];
+};
+const humid = (id, v) => [`sensor.${id}`, String(v), { device_class: "humidity", unit_of_measurement: "%", friendly_name: id }];
 const temp = (id, v) => [`sensor.${id}`, String(v), { device_class: "temperature", unit_of_measurement: "°C", friendly_name: id }];
 
 // Each scene: the appliance's name, area and model, its power now, today's energy, the card's options, and its history
@@ -89,6 +97,95 @@ const SCENES = {
     config: { price: 0.2516 },
     history: [[-1440, 2], [-400, 1180], [-398, 2], [-215, 820], [-209, 2], [-207, 840], [-202, 2], [-2, 1150]],
   },
+  // A TV in the evening: the news at lunchtime, a console game this afternoon (its box restarting for a minute), and on
+  // since 20:20 for a film.
+  tv: {
+    name: "TV",
+    area: "Living room",
+    model: "Shelly Plug S Gen3",
+    now: "2026-11-17T21:10:00+01:00",
+    watts: 118,
+    today: 0.43,
+    config: { price: 0.2516 },
+    history: [[-1440, 1.2], [-530, 96], [-490, 1.2], [-250, 165], [-212, 1.2], [-211, 158], [-180, 1.2], [-50, 104], [-34, 121], [-12, 112], [-3, 118]],
+  },
+  // The same TV the next morning, on standby: only its red LED lit.
+  "tv-standby": {
+    name: "TV",
+    area: "Living room",
+    model: "Shelly Plug S Gen3",
+    watts: 1.2,
+    today: 0.06,
+    config: { price: 0.2516 },
+    history: [[-1440, 104], [-1300, 1.2], [-420, 92], [-385, 1.2]],
+  },
+  // A rice cooker at dinner time (#47), after the lunchtime rice (cooked, then kept warm for a while): a soak at 95 W,
+  // then cooking at 640 W for 12 minutes.
+  "rice-cooker": {
+    name: "Rice cooker",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    now: "2026-11-17T19:40:00+01:00",
+    watts: 640,
+    today: 0.43,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-460, 620], [-430, 38], [-427, 0], [-423, 52], [-420, 0], [-414, 52], [-411, 0], [-405, 52], [-402, 0], [-22, 95], [-12, 640]],
+  },
+  // The same rice cooker half an hour later: cooked in 32 minutes, kept warm since by short pulses of its heater.
+  "rice-cooker-warm": {
+    name: "Rice cooker",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    now: "2026-11-17T20:10:00+01:00",
+    watts: 52,
+    today: 0.71,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-490, 620], [-460, 38], [-457, 0], [-453, 52], [-450, 0], [-444, 52], [-441, 0], [-435, 52], [-432, 0], [-82, 640], [-50, 38], [-47, 0], [-42, 52], [-39, 0], [-33, 52], [-30, 0], [-24, 52], [-21, 0], [-15, 52], [-12, 0], [-6, 52]],
+  },
+  // An electric pressure cooker (a multicooker: Cookeo, Instant Pot) cooking a stew for 25 minutes, its display
+  // counting since it started; its subtitle says Multicooker.
+  multicooker: {
+    name: "Pressure cooker",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    now: "2026-11-17T19:40:00+01:00",
+    watts: 900,
+    today: 0.38,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-25, 900], [-17, 240], [-16, 900], [-6, 300], [-5, 900]],
+  },
+  // The same multicooker done cooking after 40 minutes and keeping the stew warm for 35: L0:35 on its display.
+  "multicooker-warm": {
+    name: "Pressure cooker",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    now: "2026-11-17T20:20:00+01:00",
+    watts: 45,
+    today: 0.62,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-75, 900], [-60, 240], [-59, 900], [-35, 0], [-30, 45], [-27, 0], [-20, 45], [-17, 0], [-10, 45], [-7, 0], [-1, 45]],
+  },
+  // A bread maker baking for 12 minutes, after its first and second kneads and the dough rising (the element warming
+  // it in short pulses, the machine almost silent in between).
+  "bread-maker": {
+    name: "Bread maker",
+    area: "Kitchen",
+    model: "Tapo P110",
+    watts: 580,
+    today: 0.29,
+    config: { price: 0.2516 },
+    history: [[-1440, 0.4], [-95, 110], [-82, 3], [-80, 100], [-72, 45], [-60, 3], [-50, 45], [-40, 3], [-35, 95], [-30, 3], [-12, 560], [-8, 610], [-3, 580]],
+  },
+  // The same bread maker 48 minutes into its programme: kneading again after the first rise.
+  "bread-maker-rising": {
+    name: "Bread maker",
+    area: "Kitchen",
+    model: "Tapo P110",
+    watts: 105,
+    today: 0.06,
+    config: { price: 0.2516 },
+    history: [[-1440, 0.4], [-48, 110], [-35, 3], [-33, 95], [-25, 40], [-15, 3], [-6, 40], [-2, 105]],
+  },
   // A pair of screens on standby, used this morning.
   monitor: {
     name: "Desk screens",
@@ -152,6 +249,17 @@ const SCENES = {
     config: { model: "multi_door", temperature: "sensor.fridge_temp", door: "binary_sensor.fridge_door" },
     extra: [temp("fridge_temp", 6), ["binary_sensor.fridge_door", "on", { device_class: "door", friendly_name: "Fridge door" }, 0.75]],
     history: compressor(15, 25, 92, [[-40, 92], [-25, 1.1], [-3, 96]]),
+  },
+  // A wine cooler cooling at 12 °C (its compressor runs short and often: a small one, the kitchen warmer than its bottles).
+  "fridge-wine": {
+    name: "Wine cooler",
+    area: "Kitchen",
+    model: "Shelly Plug S",
+    watts: 58,
+    today: 0.34,
+    config: { temperature: "sensor.wine_temp", price: 0.2516 },
+    extra: [temp("wine_temp", 12.4)],
+    history: compressor(10, 30, 56, [[-45, 57], [-35, 1.1], [-4, 58]]),
   },
   // A chest freezer in the garage, cooling, −20 °C.
   "freezer-chest": {
@@ -355,6 +463,71 @@ const SCENES = {
     today: 0,
     config: { model: "horizontal", price: 0.2068, off_peak: "22:30-06:30" },
     history: [[-2880, 0], [-2860, 2100], [-2740, 0]],
+  },
+  // A pedestal fan on a summer afternoon: an hour on its lowest speed this morning, on since 13:10, turned down from its
+  // top speed an hour ago (its middle speed now).
+  fan: {
+    name: "Living room fan",
+    area: "Living room",
+    model: "Tapo P110",
+    now: "2026-07-18T15:40:00+02:00",
+    watts: 30,
+    today: 0.12,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-410, 22], [-350, 0.3], [-150, 41], [-60, 30]],
+  },
+  // A portable air conditioner cooling a bedroom, its compressor resting now and then (its fan alone draws 50 W).
+  "fan-ac": {
+    name: "Portable AC",
+    area: "Bedroom",
+    model: "Shelly Plus Plug S",
+    now: "2026-07-18T16:20:00+02:00",
+    watts: 820,
+    today: 1.3,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-95, 860], [-70, 48], [-62, 850], [-30, 50], [-24, 820]],
+  },
+  // A dehumidifier in the laundry drying for 24 minutes, the room at 63 % for a 55 % target.
+  dehumidifier: {
+    name: "Dehumidifier",
+    area: "Laundry",
+    model: "Shelly Plug S",
+    watts: 228,
+    today: 1.94,
+    config: { humidity: "sensor.dehumidifier_humidity", price: 0.2516 },
+    extra: [humid("dehumidifier_humidity", 63)],
+    history: humidistat(35, 25, 224, [[-90, 226], [-58, 2.6], [-24, 228]]),
+  },
+  // The same dehumidifier, stopped 50 minutes ago with the room at 71 %: its tank is full.
+  "dehumidifier-full": {
+    name: "Dehumidifier",
+    area: "Laundry",
+    model: "Shelly Plug S",
+    watts: 2.4,
+    today: 1.62,
+    config: { humidity: "sensor.dehumidifier_humidity", price: 0.2516 },
+    extra: [humid("dehumidifier_humidity", 71)],
+    history: humidistat(35, 25, 224, [[-95, 226], [-50, 2.4]]),
+  },
+  // An e-bike charging in the garage since the afternoon ride: its charger at about 180 W, tapering off.
+  ebike: {
+    name: "E-bike",
+    area: "Garage",
+    model: "Shelly Plug S",
+    watts: 164,
+    today: 0.42,
+    config: { price: 0.2516 },
+    history: [[-1440, 0.4], [-130, 184], [-90, 181], [-50, 176], [-20, 170], [-4, 164]],
+  },
+  // An e-scooter charged 12 minutes ago, its charge trickling off at the end; its charger draws 1.8 W since.
+  "ebike-scooter": {
+    name: "Scooter",
+    area: "Garage",
+    model: "Tapo P110",
+    watts: 1.8,
+    today: 0.38,
+    config: { price: 0.2516 },
+    history: [[-1440, 0.3], [-265, 96], [-120, 92], [-55, 48], [-30, 14], [-21, 9], [-17, 11], [-12, 1.8]],
   },
   offline: {
     name: "Garage plug",

@@ -81,6 +81,61 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Mikrowelle: "microwave",
     Magnetron: "microwave",
     Microondas: "microwave",
+    "Rice cooker": "rice_cooker",
+    "Cuiseur à riz": "rice_cooker",
+    "Cuiseur de riz": "rice_cooker",
+    Reiskocher: "rice_cooker",
+    Arrocera: "rice_cooker",
+    Cuociriso: "rice_cooker",
+    Rijstkoker: "rice_cooker",
+    Ryżowar: "rice_cooker",
+    Рисоварка: "rice_cooker",
+    Rizsfőző: "rice_cooker",
+    "Βραστήρας ρυζιού": "rice_cooker",
+    Multicuiseur: "rice_cooker",
+    "Multi-cooker": "rice_cooker",
+    Cookeo: "rice_cooker",
+    "Instant Pot Duo": "rice_cooker",
+    "Crock-Pot": "rice_cooker",
+    "Slow cooker": "rice_cooker",
+    Mijoteuse: "rice_cooker",
+    Мультиварка: "rice_cooker",
+    "Pressure cooker": "rice_cooker",
+    "Autocuiseur électrique": "rice_cooker",
+    // Not a rice cooker: a kettle, a pressure washer, a cooker hood (a bare "cooker" is a cooking range).
+    Wasserkocher: "kettle",
+    Βραστήρας: "kettle",
+    "Pressure washer": "washer",
+    "Cooker hood": "plug",
+    "Bread maker": "bread_maker",
+    "Bread machine": "bread_maker",
+    "Breadmaker": "bread_maker",
+    "Machine à pain": "bread_maker",
+    "Brotbackautomat": "bread_maker",
+    "Brotbackmaschine": "bread_maker",
+    "Panificadora": "bread_maker",
+    "Macchina del pane": "bread_maker",
+    "Broodbakmachine": "bread_maker",
+    "Wypiekacz do chleba": "bread_maker",
+    "Máquina de pão": "bread_maker",
+    "Mașină de pâine": "bread_maker",
+    "Bagemaskine": "bread_maker",
+    "Bakmaskin": "bread_maker",
+    "Хлебопекарна": "bread_maker",
+    "Хлебопечка": "bread_maker",
+    "Хлібопічка": "bread_maker",
+    "Пекач хлеба": "bread_maker",
+    "Pekač hleba": "bread_maker",
+    "Domáca pekáreň": "bread_maker",
+    "Domácí pekárna": "bread_maker",
+    "Kenyérsütő": "bread_maker",
+    "Kruhomat": "bread_maker",
+    "Maizes krāsns": "bread_maker",
+    "Αρτοπαρασκευαστής": "bread_maker",
+    "Toaster": "toaster",
+    "Grille-pain": "toaster",
+    "Brødrister": "toaster",
+    "Kenyérpirító": "toaster",
     "Lave-vaisselle": "dishwasher",
     Waschmaschine: "washer",
     "Sèche-linge": "dryer",
@@ -140,6 +195,200 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Warmwasserpumpe: "plug",
     Termostato: "plug",
     "Four à convection": "plug",
+    // A TV and what plays on it, in several languages; none of it a screen, a PC, a charger or a media server.
+    "TV salon": "tv",
+    "Prise télé": "tv",
+    Téléviseur: "tv",
+    "Smart TV": "tv",
+    "switch.prise_tv_salon": "tv",
+    Fernseher: "tv",
+    Televisor: "tv",
+    Televisore: "tv",
+    Telewizor: "tv",
+    Televízor: "tv",
+    Телевизор: "tv",
+    Телевізор: "tv",
+    Τηλεόραση: "tv",
+    "Meuble multimédia": "tv",
+    "Home cinéma": "tv",
+    Heimkino: "tv",
+    "Barre de son": "tv",
+    Soundbar: "tv",
+    Vidéoprojecteur: "tv",
+    Beamer: "tv",
+    "Apple TV": "tv",
+    "Freebox Player": "tv",
+    "PlayStation 5": "tv",
+    PS5: "tv",
+    Xbox: "tv",
+    "Console de jeux": "tv",
+    Spielkonsole: "tv",
+    "Game console": "tv",
+    "Consola de videojuegos": "tv",
+    "Herní konzole": "tv",
+    "DVD player": "tv",
+    // A record player is no TV, nor a bare console (a console table).
+    "Record player": "plug",
+    "Vinyl player": "plug",
+    Console: "plug",
+    "Lampe console": "plug",
+    "Écran PC": "monitor",
+    Monitor: "monitor",
+    "PC gaming": "pc",
+    "Chargeur manette PS5": "charger",
+    Téléphone: "charger",
+    "Media server": "homelab",
+    "Projecteur jardin": "plug",
+    "Telekom router": "plug",
+    "Steve's lamp": "plug",
+    // A wine cooler is a fridge (`model: wine`); a bare cellar, a pantry or a fridge in the cellar stay what they are.
+    "Cave à vin": "fridge",
+    "Wine cellar": "fridge",
+    "Wine cooler": "fridge",
+    Weinklimaschrank: "fridge",
+    Vinoteca: "fridge",
+    Cantinetta: "fridge",
+    Wijnklimaatkast: "fridge",
+    "Chłodziarka do wina": "fridge",
+    Garrafeira: "fridge",
+    "Răcitor de vin": "fridge",
+    Vinkyl: "fridge",
+    "Винный шкаф": "fridge",
+    "Винна шафа": "fridge",
+    "Винарска витрина": "fridge",
+    Vinotéka: "fridge",
+    "Vīna skapis": "fridge",
+    Cave: "plug",
+    "Lumière cave": "plug",
+    "Frigo cave": "fridge",
+    "Congélateur cave": "freezer",
+    "Garde-manger": "plug",
+    Cantina: "plug",
+    Adega: "plug",
+    Weinkeller: "plug",
+    "Platine vinyle": "plug",
+    // A fan or a portable air conditioner — but a fan heater is a radiator, a heat pump is not one, and a PC's or a
+    // server's fan stays with them.
+    Ventilateur: "fan",
+    "Ventilo chambre": "fan",
+    "Tower fan": "fan",
+    "Desk fan": "fan",
+    Standventilator: "fan",
+    Ventilador: "fan",
+    Ventilatore: "fan",
+    Wentylator: "fan",
+    Ventilátor: "fan",
+    Fläkt: "fan",
+    Вентилатор: "fan",
+    Вентилятор: "fan",
+    Ανεμιστήρας: "fan",
+    "Clim mobile": "fan",
+    Climatiseur: "fan",
+    "Climatiseur portable": "fan",
+    "Air conditioner": "fan",
+    "Portable AC": "fan",
+    "Mobiles Klimagerät": "fan",
+    "Aire acondicionado portátil": "fan",
+    "Condizionatore portatile": "fan",
+    "Mobiele airco": "fan",
+    "Klimatyzator przenośny": "fan",
+    Климатик: "fan",
+    Кондиционер: "fan",
+    Кондиціонер: "fan",
+    "Mobil klíma": "fan",
+    Κλιματιστικό: "fan",
+    Heizlüfter: "radiator",
+    "Fan heater": "radiator",
+    "Ventilateur chauffage": "radiator",
+    Convecteur: "radiator",
+    "Pompe à chaleur": "plug",
+    PAC: "plug",
+    "Clim PAC": "plug",
+    "Heat pump": "plug",
+    Wärmepumpe: "plug",
+    "Ventilateur de PC": "pc",
+    "PC fan": "pc",
+    "Server fan": "homelab",
+    "Ventilateur baie serveur": "homelab",
+    "Laptop cooling fan": "laptop",
+    // A dehumidifier, in the card's languages — before the dryer and the radiator; a humidifier is none.
+    Dehumidifier: "dehumidifier",
+    "Déshumidificateur buanderie": "dehumidifier",
+    Luftentfeuchter: "dehumidifier",
+    Deshumidificador: "dehumidifier",
+    Deumidificatore: "dehumidifier",
+    Luchtontvochtiger: "dehumidifier",
+    "Osuszacz powietrza": "dehumidifier",
+    Desumidificador: "dehumidifier",
+    Dezumidificator: "dehumidifier",
+    Affugter: "dehumidifier",
+    Avfuktare: "dehumidifier",
+    Обезвлажнител: "dehumidifier",
+    Осушитель: "dehumidifier",
+    Осушувач: "dehumidifier",
+    Одвлаживач: "dehumidifier",
+    Odvlaživač: "dehumidifier",
+    Odvlhčovač: "dehumidifier",
+    Páramentesítő: "dehumidifier",
+    Razvlažilnik: "dehumidifier",
+    "Gaisa sausinātājs": "dehumidifier",
+    Αφυγραντήρας: "dehumidifier",
+    "Dehumidifier laundry dryer": "dehumidifier",
+    Humidifier: "plug",
+    Humidificateur: "plug",
+    Luftbefeuchter: "plug",
+    Humidificador: "plug",
+    Umidificatore: "plug",
+    Luchtbevochtiger: "plug",
+    Nawilżacz: "plug",
+    Luftfuktare: "plug",
+    Увлажнитель: "plug",
+    Zvlhčovač: "plug",
+    Υγραντήρας: "plug",
+    // An e-bike or an e-scooter, its charger too — before the phone charger and the tools' battery charger.
+    "E-bike": "ebike",
+    "Vélo électrique": "ebike",
+    // An exercise bike is no e-bike.
+    "Vélo d'appartement": "plug",
+    "Home trainer": "plug",
+    "Exercise bike": "plug",
+    Heimtrainer: "plug",
+    Cyclette: "plug",
+    VAE: "ebike",
+    Pedelec: "ebike",
+    "Chargeur vélo": "ebike",
+    "E-bike charger": "ebike",
+    "E-Bike Akku-Ladegerät": "ebike",
+    "Kerékpár töltő": "ebike",
+    "Garage e-bike": "ebike",
+    Trottinette: "ebike",
+    "E-Scooter": "ebike",
+    "E-Roller": "ebike",
+    "Patinete eléctrico": "ebike",
+    "Bici elettrica": "ebike",
+    Monopattino: "ebike",
+    "Elektrische fiets": "ebike",
+    "E-step": "ebike",
+    "Rower elektryczny": "ebike",
+    Hulajnoga: "ebike",
+    Elcykel: "ebike",
+    Elsparkcykel: "ebike",
+    Электросамокат: "ebike",
+    Електровелосипед: "ebike",
+    Тротинетка: "ebike",
+    Elektrokolo: "ebike",
+    Koloběžka: "ebike",
+    Kolobežka: "ebike",
+    Skiro: "ebike",
+    Elektrovelosipēds: "ebike",
+    "Ηλεκτρικό ποδήλατο": "ebike",
+    // …and not what only sounds like one.
+    "Akku-Ladegerät": "tools",
+    "Phone charger": "charger",
+    "Roller shutter": "plug",
+    Rollladen: "plug",
+    "Linksys Velop": "plug",
+    Garage: "outbuilding",
   };
   for (const [name, kind] of Object.entries(cases)) assert.equal(pd.pdKindOf(name), kind, name);
   for (const k of pd.PD_KINDS) assert.ok(pd.PD_I18N.en[`k_${k}`], `k_${k}`);
@@ -359,6 +608,8 @@ test("models: from the option, else from the name, else the kind's first", () =>
   assert.equal(pd.pdModelOf("fridge", undefined, "Frigo américain"), "american");
   assert.equal(pd.pdModelOf("fridge", undefined, "French door fridge"), "multi_door");
   assert.equal(pd.pdModelOf("fridge", undefined, "Frigo cuisine"), "single");
+  assert.equal(pd.pdModelOf("fridge", undefined, "Frigo cave"), "single", "a fridge in the cellar is no wine cooler");
+  assert.equal(pd.pdModelOf("fridge", "wine", "Frigo"), "wine");
   assert.equal(pd.pdModelOf("freezer", undefined, "Congélateur coffre"), "chest");
   assert.equal(pd.pdModelOf("freezer", undefined, "Congélateur cellier"), "drawers");
   assert.equal(pd.pdModelOf("coffee", undefined, "Cafetière filtre"), "filter");
@@ -471,6 +722,59 @@ test("filter coffee maker: brewing, then keeping warm, and when it turns itself 
   assert.equal(warm._items.phase, "warm");
   assert.match(warm.shadowRoot.innerHTML, /Keeping warm for 15 min/);
   assert.match(warm.shadowRoot.innerHTML, /fill="#ff6b6b"/, "the plate glows");
+});
+
+test("wine cooler: a fridge's model found from the name in every language, its subtitle, icon and drawing", async () => {
+  // The model's name in each language is a wine cooler's name: found back as one.
+  for (const [lang, t] of Object.entries(pd.PD_I18N)) {
+    const name = t.m_wine || pd.PD_I18N.en.m_wine;
+    assert.equal(pd.pdKindOf(name), "fridge", `${lang}: ${name}`);
+    assert.equal(pd.pdModelOf("fridge", "auto", name), "wine", `${lang}: ${name}`);
+  }
+  for (const name of ["Wine fridge", "Weinkühlschrank", "Wijnkoelkast", "Vinkøleskab", "Borhűtő", "Hladilnik za vino", "Ψυγείο κρασιών", "Chladnička na víno", "Охладител за вино"])
+    assert.equal(pd.pdModelOf(pd.pdKindOf(name), undefined, name), "wine", name);
+  const card = make("power-device-card", { ...FRIDGE, model: "wine" }, fridgeHass({ temp: "12" }));
+  await settle();
+  card._render();
+  const m = card._items;
+  assert.equal(m.state, "cooling");
+  assert.equal(m.model, "wine");
+  assert.equal(m.max, 18);
+  assert.equal(m.alert, null, "12 °C is right for a wine cooler, too warm for a fridge");
+  assert.match(m.sub, /Wine cooler/, "named a wine cooler, not a fridge");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /icon="mdi:glass-wine"/);
+  assert.match(html, /url\(#wl/, "the inside softly lit");
+  assert.match(html, /fill="#74c0fc"/, "frost while the compressor runs");
+  assert.match(html, />12°</, "its display");
+  const off = make("power-device-card", { ...FRIDGE, model: "wine", alert_when_off: false }, fridgeHass({ temp: "12", hass: { sw: "off" } }));
+  await settle();
+  off._render();
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /url\(#wl/, "switched off, dark inside");
+  assert.equal(make("power-device-card", { ...FRIDGE, model: "single" }, fridgeHass({ temp: "12" }))._items.alert, "warm", "a fridge at 12 °C is too warm");
+});
+
+test("wine cooler alerts: too warm above 18 °C by default, `max_temp` wins; the door drawn open", async () => {
+  const warm = make("power-device-card", { ...FRIDGE, model: "wine" }, fridgeHass({ temp: "19" }));
+  await settle();
+  warm._render();
+  assert.equal(warm._items.alert, "warm");
+  assert.match(warm.shadowRoot.innerHTML, /Above 18 °C/);
+  assert.match(warm.shadowRoot.innerHTML, /fill="#ff8787">19°/, "its display in red");
+  const set = make("power-device-card", { ...FRIDGE, model: "wine", max_temp: 14 }, fridgeHass({ temp: "15" }));
+  assert.equal(set._items.alert, "warm", "above its own 14 °C maximum");
+  assert.equal(make("power-device-card", { ...FRIDGE, model: "wine", max_temp: 20 }, fridgeHass({ temp: "19" }))._items.alert, null);
+  const door = make("power-device-card", { ...FRIDGE, model: "wine", door: "binary_sensor.fridge_door" }, fridgeHass({ temp: "12", door: "on" }));
+  await settle();
+  door._render();
+  assert.equal(door._items.alert, "door");
+  assert.match(door.shadowRoot.innerHTML, /<span class="bpt">Door open<\/span>/);
+  assert.match(door.shadowRoot.innerHTML, /M162 5l16-3v76l-16-3z/, "the glass door swung open");
+  const mini = make("power-device-mini-card", { ...FRIDGE, model: "wine" }, fridgeHass({ temp: "12" }));
+  await settle();
+  mini._render();
+  assert.match(mini.shadowRoot.innerHTML, /icon="mdi:glass-wine"/);
+  assert.match(mini.shadowRoot.innerHTML, /<span>12 °C<\/span>/);
 });
 
 test("mini card of a fridge: its temperature and how long the compressor rests", async () => {
@@ -786,6 +1090,60 @@ test("Christmas tree: lit or off (no cycles), lit today, 3 W by default, its sea
   assert.doesNotMatch(off.shadowRoot.innerHTML, /class="cal"/);
 });
 
+test("a fan: on or off, never done, how long it stayed on today, its speed from its power; a portable AC", async (t) => {
+  // This morning's hour on is 5 h before now: pin the clock in the afternoon.
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const realNow = Date.now;
+  const realPdNow = pd.Date.now;
+  Date.now = () => afternoon;
+  pd.Date.now = () => afternoon;
+  t.after(() => {
+    Date.now = realNow;
+    pd.Date.now = realPdNow;
+  });
+  const shown = async (watts, history, config = {}) => {
+    const card = make("power-device-card", { ...FRYER, title: "Ventilateur", animations: false, price: 0.25, ...config }, makeHass({ watts, history }));
+    await settle();
+    return card;
+  };
+  // On for 40 minutes at its top speed (45 W, after an hour at 25 W this morning).
+  const on = await shown("45", [[-1440, 0], [-300, 25], [-240, 0.4], [-40, 45]]);
+  let m = on._items;
+  assert.equal(m.kind, "fan");
+  assert.equal(m.model, "fan");
+  assert.equal(m.state, "running");
+  assert.equal(on._label(m), "On");
+  assert.equal(on._line(m), "On for 40 min");
+  assert.equal(on._icon(m), "mdi:fan");
+  assert.equal(m.speed, 3);
+  assert.deepEqual(json(on._tileList(m).map((t) => t[1])), ["t_today", "t_cost", "t_peak"]);
+  assert.match(on._chips(m), /1 h 40 on today/);
+  assert.doesNotMatch(on._chips(m), /cycle/i, "no cycles");
+  const html = on.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-living"/);
+  // Its slowest speed: the blades turn slower.
+  assert.equal((await shown("20", [[-1440, 0], [-300, 45], [-240, 0.4], [-40, 20]]))._items.speed, 1);
+  // Turned off five minutes ago: off, not done.
+  const off = await shown("0", [[-1440, 0], [-60, 40], [-5, 0]]);
+  m = off._items;
+  assert.equal(m.state, "idle");
+  assert.equal(off._label(m), "Off");
+  assert.equal(m.speed, 0);
+  // A portable air conditioner, by its name or its model: its icon and its window.
+  const ac = await shown("850", [[-1440, 0], [-20, 850]], { title: "Clim mobile" });
+  assert.equal(ac._items.model, "ac");
+  assert.equal(ac._icon(ac._items), "mdi:air-conditioner");
+  assert.match(ac.shadowRoot.innerHTML, />18°</, "its display while it cools");
+  assert.equal((await shown("850", [[-1440, 0], [-20, 850]], { model: "ac" }))._items.model, "ac");
+});
+
+test("a fan's speed from its power against the day's peak", () => {
+  assert.equal(pd.pdSpeed(45, 45), 3);
+  assert.equal(pd.pdSpeed(32, 45), 2);
+  assert.equal(pd.pdSpeed(20, 45), 1);
+  assert.equal(pd.pdSpeed(20, 0), 3, "no peak known: its top speed");
+});
+
 test("a microwave (#42): in the kitchen, its countdown while it runs, its clock alone on standby, dark when off", async () => {
   const shown = async (watts) => {
     const card = make("power-device-card", { ...FRYER, title: "Micro-ondes", animations: false }, makeHass({ watts }));
@@ -921,7 +1279,17 @@ const hhmm = (min) => {
 };
 const WATER = { ...FRYER, title: "Chauffe-eau", animations: false };
 
-test("a water heater (#44): heating in the laundry, at temperature after, never done; its chips", async () => {
+test("a water heater (#44): heating in the laundry, at temperature after, never done; its chips", async (t) => {
+  // Last night's heat-up is 11 h 40 before now: pin the clock in the afternoon, or "heat-ups today" counts one alone.
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const realNow = Date.now;
+  const realPdNow = pd.Date.now;
+  Date.now = () => afternoon;
+  pd.Date.now = () => afternoon;
+  t.after(() => {
+    Date.now = realNow;
+    pd.Date.now = realPdNow;
+  });
   const history = [[-1440, 0], [-1300, 2150], [-1100, 0], [-700, 2100], [-640, 0], [-85, 2140], [-1, 2140]];
   const card = make("power-device-card", WATER, makeHass({ watts: "2140", history }));
   await settle();
@@ -1283,4 +1651,384 @@ test("the alert's wording does not say night: a daytime window too", () => {
   for (const [lang, t] of Object.entries(pd.PD_I18N)) assert.ok(t.al_no_heat, lang);
   assert.equal(pd.PD_I18N.en.al_no_heat, "Didn't heat during off-peak hours");
   assert.equal(pd.PD_I18N.fr.al_no_heat, "Pas chauffé en heures creuses");
+});
+
+test("a TV: on or not (no cycles), on today as a chip, 2-minute pauses, never done — back to standby or off", async (t) => {
+  // This morning's hour of TV is 5 h before now: pin the clock in the afternoon.
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const realNow = Date.now;
+  const realPdNow = pd.Date.now;
+  Date.now = () => afternoon;
+  pd.Date.now = () => afternoon;
+  t.after(() => {
+    Date.now = realNow;
+    pd.Date.now = realPdNow;
+  });
+  // On from 09:00 to 10:00, then since 12:30, its box restarting for a minute at 13:00 (one stretch, not two).
+  const morning = [[-1440, 1.2], [-300, 95], [-240, 1.2]];
+  const card = make("power-device-card", { ...FRYER, title: "TV salon", price: 0.25 }, makeHass({ watts: "95", history: [...morning, [-90, 95], [-60, 1.2], [-59, 95]] }));
+  await settle();
+  const m = card._items;
+  assert.equal(m.kind, "tv");
+  assert.equal(m.state, "running");
+  assert.equal(card._label(m), "On");
+  assert.equal(card._line(m), "On for 1 h 30");
+  assert.equal(card._icon(m), "mdi:television");
+  assert.equal(m.onMs, 150 * 60000, "an hour this morning and an hour and a half now");
+  assert.match(card._chips(m), /2 h 30 on today/);
+  assert.doesNotMatch(card._chips(m), /cycle/i, "no cycle chips");
+  assert.deepEqual(json(card._tileList(m).map((x) => x[1])), ["t_today", "t_cost", "t_peak"]);
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-living"/);
+  assert.match(html, /<span class="bpt">On<\/span>/);
+  assert.match(html, /fill="#ffe08a"/, "a picture on the screen");
+  // Just turned off: not done — on standby (its LED red), or off.
+  const standby = make("power-device-card", { ...FRYER, title: "TV salon" }, makeHass({ watts: "1.2", history: [...morning, [-90, 95], [-5, 1.2]] }));
+  await settle();
+  assert.equal(standby._items.state, "standby");
+  assert.equal(standby._label(standby._items), "Standby");
+  assert.equal(standby._line(standby._items), "Standby");
+  assert.match(standby._chips(standby._items), /2 h 25 on today/);
+  assert.match(standby.shadowRoot.innerHTML, /fill="#ff4d4f"/, "the red standby LED");
+  assert.doesNotMatch(standby.shadowRoot.innerHTML, /fill="#ffe08a"/, "a black screen");
+  const off = make("power-device-card", { ...FRYER, title: "TV salon" }, makeHass({ watts: "0", history: [[-1440, 0], [-90, 95], [-5, 0]] }));
+  await settle();
+  assert.equal(off._items.state, "idle");
+  assert.equal(off._label(off._items), "Off");
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /fill="#ff4d4f"|fill="#ffe08a"/, "nothing lit");
+  // A French TV says so.
+  const fr = make("power-device-card", { ...FRYER, title: "Télé", language: "fr" }, makeHass({ watts: "95", history: [[-1440, 0], [-90, 95]] }));
+  await settle();
+  assert.equal(fr._label(fr._items), "Allumé");
+  assert.equal(fr._line(fr._items), "Allumé depuis 1 h 30");
+});
+
+// A rice cooker's history (#47), [minutes from now, watts]: this morning's rice, then a soak at 95 W and cooking at
+// 640 W for the last 12 minutes.
+const RICE_COOKING = [[-1440, 0], [-330, 620], [-300, 38], [-297, 0], [-22, 95], [-12, 640]];
+// Cooked for 32 minutes, then kept warm for 50 by short 52 W pulses of its heater, one of them now.
+const RICE_WARM = [[-1440, 0], [-330, 620], [-300, 38], [-297, 0], [-82, 640], [-50, 38], [-47, 0], [-42, 52], [-39, 0], [-33, 52], [-30, 0], [-24, 52], [-21, 0], [-15, 52], [-12, 0], [-6, 52]];
+// The clock pinned in the afternoon: this morning's rice stays today's.
+const pinAfternoon = (t) => {
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const realNow = Date.now;
+  const realPdNow = pd.Date.now;
+  Date.now = () => afternoon;
+  pd.Date.now = () => afternoon;
+  t.after(() => {
+    Date.now = realNow;
+    pd.Date.now = realPdNow;
+  });
+  return afternoon;
+};
+const riceCard = async (config, watts, history, tag = "power-device-card") => {
+  const card = make(tag, { ...FRYER, title: "Rice cooker", animations: false, ...config }, makeHass({ watts, history }));
+  await settle();
+  card._sig = null;
+  card._render();
+  return card;
+};
+
+test("rice cooker models: a classic one by default, a multicooker from the option or the name", () => {
+  assert.equal(pd.pdModelOf("rice_cooker", undefined, "Cuiseur à riz"), "rice");
+  assert.equal(pd.pdModelOf("rice_cooker", "multicooker", "Cuiseur à riz"), "multicooker");
+  for (const name of ["Cookeo", "Instant Pot", "Multicuiseur", "Slow cooker", "Мультиварка", "Multifunkční hrnec"]) assert.equal(pd.pdModelOf("rice_cooker", undefined, name), "multicooker", name);
+  assert.equal(pd.PD_I18N.en.m_multicooker, "Multicooker");
+  assert.ok(pd.PD_I18N.en.m_rice);
+});
+
+test("a rice cooker's phases: cooking (a soak too), then keeping warm; its keep-warm pulses do not cook again", () => {
+  const min = 60000;
+  const now = Date.UTC(2026, 11, 10, 13, 0);
+  const at = (m) => now + m * min;
+  const opts = { cookW: 150, cookMs: 5 * min, afterMs: 2 * min, now };
+  const pts = (steps) => steps.map(([m, w]) => ({ t: at(m), w }));
+  // A soak at 95 W, then 640 W for 30 minutes, then 52 W pulses (one of them at 700 W, its heater's full power).
+  const series = pts([[-60, 0], [-50, 95], [-40, 640], [-10, 0], [-7, 52], [-5, 0], [-3, 700], [-2.5, 0]]);
+  const cycle = { start: at(-50), end: now };
+  assert.deepEqual(json(pd.pdCookPhases(series, cycle, opts)), { warmFrom: at(-10) });
+  // Still cooking: the soak alone, and a dip of a minute in the middle of the cooking.
+  assert.deepEqual(json(pd.pdCookPhases(pts([[-60, 0], [-8, 95]]), { start: at(-8), end: now }, opts)), { warmFrom: null });
+  const dip = pts([[-60, 0], [-30, 640], [-20, 0], [-19, 640]]);
+  assert.deepEqual(json(pd.pdCookPhases(dip, { start: at(-30), end: now }, opts)), { warmFrom: null });
+  // Below the cooking power before 5 minutes of cooking: not kept warm yet.
+  assert.deepEqual(json(pd.pdCookPhases(pts([[-60, 0], [-20, 640], [-17, 0]]), { start: at(-20), end: now }, opts)), { warmFrom: null });
+  assert.equal(pd.pdCookPhases(series, null, opts), null);
+});
+
+test("a rice cooker (#47): cooking, then keeping warm; its bands on the curve and how long it took to cook", async (t) => {
+  const now = pinAfternoon(t);
+  const cooking = await riceCard({}, "640", RICE_COOKING);
+  let m = cooking._items;
+  assert.equal(m.kind, "rice_cooker");
+  assert.equal(m.model, "rice");
+  assert.equal(m.phase, "cooking");
+  let html = cooking.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-kitchen"/);
+  assert.match(html, /mdi:rice"/);
+  assert.match(html, /<span class="bpt">Cooking<\/span>/);
+  assert.match(html, /Cooking for 22 min/, "the soak counts as cooking");
+  assert.match(html, /<div class="subt">Kitchen<\/div>/);
+  assert.match(html, />COOK</);
+  assert.match(html, /<circle cx="131" cy="61" r="1.6" fill="#ff6b6b">/, "the Cook light glows");
+  assert.equal((html.match(/class="ck"/g) || []).length, 2, "this cycle and this morning's in orange");
+  assert.equal((html.match(/class="kw"/g) || []).length, 1, "this morning's kept warm in green");
+  assert.doesNotMatch(html, /Cooked in/);
+  const warm = await riceCard({}, "52", RICE_WARM);
+  m = warm._items;
+  assert.equal(m.state, "running");
+  assert.equal(m.phase, "warm");
+  assert.equal(m.phaseSince, now - 50 * 60000);
+  assert.equal(m.cookedIn, 32 * 60000);
+  html = warm.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Keeping warm<\/span>/);
+  assert.match(html, /Keeping warm for 50 min/);
+  assert.match(html, new RegExp(`Cooked in 32 min · ready at ${warm._hm(now - 50 * 60000)}`));
+  assert.match(html, /<circle cx="149" cy="61" r="1.6" fill="#ffb347">/, "the Warm light glows");
+  assert.equal((html.match(/class="kw"/g) || []).length, 2);
+  // Its cooking power: at 700 W, the 640 W never cooked; still cooking.
+  assert.equal((await riceCard({ cook_power: 700 }, "52", RICE_WARM))._items.phase, "cooking");
+  // Done and off: no phase, the bands stay.
+  const off = await riceCard({}, "0", RICE_COOKING.slice(0, -2));
+  assert.equal(off._items.phase, undefined);
+  assert.match(off.shadowRoot.innerHTML, /class="kw"/);
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /fill="#ff6b6b"|fill="#ffb347"/, "no light on");
+});
+
+test("a multicooker (#47): its own label, its display counting since it started, then L and the time kept warm", async (t) => {
+  pinAfternoon(t);
+  const cooking = await riceCard({ title: "Cookeo" }, "640", RICE_COOKING);
+  assert.equal(cooking._items.model, "multicooker");
+  let html = cooking.shadowRoot.innerHTML;
+  assert.match(html, /<div class="subt">Kitchen · Multicooker<\/div>/, "Multicooker, not Rice cooker");
+  assert.match(html, />0:22</);
+  html = (await riceCard({ title: "Rice cooker", model: "multicooker" }, "52", RICE_WARM)).shadowRoot.innerHTML;
+  assert.match(html, />L0:50</);
+  assert.match(html, /<div class="subt">Kitchen · Multicooker<\/div>/);
+  html = (await riceCard({ title: "Instant Pot" }, "2", RICE_COOKING.slice(0, 3).concat([[-200, 2]]))).shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Standby<\/span>/);
+  assert.match(html, />OFF</);
+  // The mini card says the phase too.
+  const mini = await riceCard({}, "52", RICE_WARM, "power-device-mini-card");
+  assert.match(mini.shadowRoot.innerHTML, /Keeping warm for 50 min/);
+});
+
+test("a bread maker: kneading and rising, then baking once its power holds above bake_power for 3 min, then done", async () => {
+  const shown = async (watts, history, config = {}) => {
+    const card = make("power-device-card", { ...FRYER, title: "Machine à pain", animations: false, ...config }, makeHass({ watts, history }));
+    await settle();
+    card._render();
+    return card;
+  };
+  // Kneading, the dough rising with the machine almost silent for 15 minutes (within its 20-minute pauses), short
+  // pulses of the rising element above 300 W.
+  const rising = await shown("40", [[-1440, 0.4], [-48, 110], [-35, 3], [-33, 95], [-25, 420], [-24, 3], [-9, 40]]);
+  assert.equal(rising._items.kind, "bread_maker");
+  assert.equal(rising._items.phase, "kneading");
+  let html = rising.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-kitchen"/);
+  assert.match(html, /<span class="bpt">Kneading &amp; rising<\/span>/);
+  assert.match(html, /Kneading &amp; rising for 48 min/);
+  assert.match(html, /mdi:bread-slice-outline/);
+  assert.match(html, /fill="#f4e6c8"/, "pale dough in the window");
+  // Baking: 580 W held for 12 minutes.
+  const baking = await shown("580", [[-1440, 0.4], [-95, 110], [-60, 3], [-35, 95], [-30, 3], [-12, 560], [-3, 580]]);
+  assert.equal(baking._items.phase, "baking");
+  html = baking.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Baking<\/span>/);
+  assert.match(html, /Baking for 12 min/);
+  assert.match(html, /fill="#b8661f"/, "a golden loaf");
+  assert.doesNotMatch(html, /fill="#f4e6c8"/);
+  // A higher bake_power: 580 W is still kneading.
+  assert.equal((await shown("580", [[-1440, 0.4], [-20, 110], [-12, 560], [-3, 580]], { bake_power: 800 }))._items.phase, "kneading");
+  // Only 2 minutes above 300 W so far: not baking yet.
+  assert.equal((await shown("580", [[-1440, 0.4], [-20, 110], [-2, 580]]))._items.phase, "kneading");
+  // Baked, its power under 300 W for 8 minutes (keeping warm in pulses): done, from when it dropped.
+  const done = await shown("40", [[-1440, 0.4], [-120, 110], [-60, 580], [-8, 0.4], [-4, 40], [-3, 0.4], [-1, 40]]);
+  assert.equal(done._items.state, "done");
+  html = done.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Done<\/span>/);
+  assert.match(html, /Done 8 min ago/);
+  assert.match(html, /fill="#b8661f"/, "the golden loaf");
+  assert.doesNotMatch(html, /url\(#bk/, "no glow once done");
+  // Off for 25 minutes after its 20-minute pauses: still done (15 minutes after the pause allowed).
+  const later = await shown("0", [[-1440, 0.4], [-120, 110], [-60, 580], [-25, 0]]);
+  assert.equal(later._items.state, "done");
+  assert.match(later.shadowRoot.innerHTML, /Done 25 min ago/);
+});
+
+test("the bread maker's phase from its power: a stretch held above bake for 3 min, then baked once under it for 5 min", () => {
+  const m = 60000;
+  const now = 1e9;
+  const pts = (steps) => steps.map(([t, w]) => ({ t: now + t * m, w }));
+  const cur = { start: now - 60 * m };
+  assert.equal(pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-19, 3]]), cur, 300, now).phase, "kneading");
+  const b = pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-10, 250], [-9, 500]]), cur, 300, now);
+  assert.deepEqual([b.phase, (now - b.phaseSince) / m], ["baking", 20], "a thermostat pause keeps it baking");
+  const d = pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-6, 0]]), cur, 300, now);
+  assert.deepEqual([d.done, (now - d.doneSince) / m], [true, 6]);
+  assert.equal(pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-4, 0]]), cur, 300, now).phase, "baking", "under it for 4 min only");
+  // Kept warm after baking: short pulses of its element well apart do not bake again.
+  const warm = pd.pdBakePhase(pts([[-60, 100], [-30, 500], [-12, 0], [-8, 450], [-7.5, 0], [-4, 450], [-3.5, 0]]), cur, 300, now);
+  assert.deepEqual([warm.done, (now - warm.doneSince) / m], [true, 12], "done since the loaf was baked");
+});
+
+// A dehumidifier's compressor all day on its humidistat: 30 min drying at 210 W, 30 min resting on its fan's few watts.
+const DEHUMID = (last) => {
+  const rows = [[-1440, 2]];
+  for (let t = -1430; t < -120; t += 60) rows.push([t, 210], [t + 30, 3]);
+  return [...rows, ...last];
+};
+const dehumidHass = (watts, last, rh = "68", extra = {}) => {
+  const h = makeHass({ watts, history: DEHUMID(last), ...extra });
+  h.states = { ...h.states, "sensor.laundry_humidity": st("sensor.laundry_humidity", rh, { device_class: "humidity", unit_of_measurement: "%" }) };
+  return h;
+};
+const DRY = { ...FRYER, title: "Déshumidificateur", humidity: "sensor.laundry_humidity", animations: false };
+const dry = async (config, hass) => {
+  const card = make("power-device-card", config, hass);
+  await settle();
+  card._sig = null;
+  card._render();
+  return card;
+};
+
+test("a dehumidifier: drying in the laundry, its humidity big with its target, never done, 40 W by default", async () => {
+  const card = await dry(DRY, dehumidHass("212", [[-12, 212]]));
+  const m = card._items;
+  assert.equal(m.kind, "dehumidifier");
+  assert.equal(m.threshold, 40, "its fan alone does not dry");
+  assert.equal(m.state, "running");
+  let html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-laundry"/);
+  assert.match(html, /mdi:air-humidifier"/);
+  assert.match(html, /<span class="bpt">Drying<\/span>/);
+  assert.match(html, /Drying for 12 min/);
+  assert.match(html, /<span class="big">68<\/span><span class="u">% → 55 %<\/span>/);
+  assert.match(html, /Duty cycle/);
+  assert.match(html, />68%</, "the humidity on its display");
+  assert.doesNotMatch(html, /Done/);
+  // Its own threshold wins; the fan's 30 W then counts as drying.
+  assert.equal((await dry({ ...DRY, threshold: 20 }, dehumidHass("30", [[-12, 30]])))._items.state, "running");
+  // Without a humidity sensor: the power big, no alert.
+  html = (await dry({ ...FRYER, title: "Dehumidifier", animations: false }, dehumidHass("212", [[-12, 212]]))).shadowRoot.innerHTML;
+  assert.match(html, /<span class="big">212<\/span><span class="u">W<\/span>/);
+});
+
+test("a dehumidifier's compressor off: at target, compressor off above it, off; never done", async () => {
+  // Stopped 6 minutes ago (within its 5-minute pause it would still be drying), the room at 54 %: at target.
+  let card = await dry(DRY, dehumidHass("3", [[-40, 210], [-6, 3]], "54"));
+  assert.equal(card._items.state, "holding");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Target reached<\/span>/);
+  assert.match(html, /Target reached for 6 min/);
+  assert.match(html, /fill="#2e9d5a"/, "a green lamp");
+  // At 59 %, within 5 points of its target: still at target (its humidistat's hysteresis).
+  assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-30, 3]], "59")))._items.state, "holding");
+  // Above it, but for less than 10 minutes (a defrost): compressor off, no alert yet.
+  card = await dry(DRY, dehumidHass("3", [[-40, 210], [-8, 3]], "68"));
+  assert.equal(card._items.state, "standby");
+  assert.match(card.shadowRoot.innerHTML, /Compressor off for 8 min/);
+  // Within its pause: still drying, not done.
+  assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-3, 3]], "54")))._items.state, "running");
+  // Without a humidity sensor: compressor off, never at target.
+  card = await dry({ ...DRY, humidity: undefined }, dehumidHass("3", [[-40, 210], [-20, 3]]));
+  assert.equal(card._items.state, "standby");
+  assert.match(card.shadowRoot.innerHTML, /<span class="bpt">Compressor off<\/span>/);
+  // Nothing drawn at target: off.
+  assert.equal((await dry(DRY, dehumidHass("0", [[-40, 210], [-20, 0]], "50")))._items.state, "idle");
+});
+
+test("a dehumidifier's tank full: not drying for over 10 minutes, 5 points above its target", async () => {
+  const card = await dry(DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "68"));
+  const m = card._items;
+  assert.equal(m.state, "alert");
+  assert.equal(m.alert, "tank");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Tank full\?<\/span>/);
+  assert.match(html, /Not drying at 68 % — tank full\?/);
+  assert.match(html, /<circle cx="157" cy="43.8" r="1.6" fill="#e03131">/, "the tank's lamp red");
+  assert.match(html, /y="56.5" width="28"/, "the water at the top of its window");
+  // Drawing nothing at all (its tank switch cuts everything) is not drying either.
+  assert.equal((await dry(DRY, dehumidHass("0", [[-40, 210], [-25, 0]], "68")))._items.alert, "tank");
+  // Its own target: 65 % leaves 68 % within 5 points.
+  assert.equal((await dry({ ...DRY, target_humidity: 65 }, dehumidHass("3", [[-40, 210], [-25, 3]], "68")))._items.state, "holding");
+  assert.equal((await dry({ ...DRY, target_humidity: 45 }, dehumidHass("3", [[-40, 210], [-25, 3]], "52")))._items.alert, "tank");
+  // Switched off at the plug, or no humidity sensor: no alert.
+  assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "68", { sw: "off" })))._items.state, "idle");
+  assert.equal((await dry({ ...DRY, humidity: undefined }, dehumidHass("3", [[-40, 210], [-25, 3]], "68")))._items.alert, undefined);
+  // Not run in the 24 hours read (put away, switched off on its own button): no tank to fill, no alert.
+  const idle = makeHass({ watts: "1", history: [[-1440, 1]] });
+  idle.states = { ...idle.states, "sensor.laundry_humidity": st("sensor.laundry_humidity", "68", { device_class: "humidity", unit_of_measurement: "%" }) };
+  assert.equal((await dry(DRY, idle))._items.alert, undefined);
+  // The humidity sensor unavailable: no alert.
+  assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "unavailable")))._items.alert, undefined);
+});
+
+test("a dehumidifier's mini card: its humidity and target as a chip, the alert line", async () => {
+  const card = make("power-device-mini-card", DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "68"));
+  await settle();
+  card._sig = null;
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="lvl-alert bn"/);
+  assert.match(html, /<span>68 % → 55 %<\/span>/);
+  assert.match(html, /Not drying at 68 % — tank full\?/);
+});
+
+test("an e-bike: charging in the garage, charged after its trickle, then standby; its own words", async () => {
+  const card = async (watts, history, config = {}) => {
+    const c = make("power-device-card", { ...FRYER, title: "E-bike", animations: false, ...config }, makeHass({ watts, history }));
+    await settle();
+    return c;
+  };
+  const charging = await card("150", [[-1440, 0.5], [-50, 160]]);
+  let m = charging._items;
+  assert.deepEqual([m.kind, m.model, m.state], ["ebike", "bike", "running"]);
+  assert.equal(charging._label(m), "Charging");
+  assert.equal(charging._line(m), "Charging for 50 min");
+  assert.equal(charging._icon(m), "mdi:bicycle-electric");
+  assert.equal(charging._tileList(m)[0][1], "t_charge");
+  assert.equal(charging._chips(m), "", "no cycle count nor average");
+  let html = charging.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-garage"/);
+  assert.match(html, /fill="#ffa94d"/, "bars lit while it charges");
+  assert.doesNotMatch(html, /fill="#40c057"/);
+  // The trickle at the end dips under 10 W: within its 5-minute gap, still charging.
+  const trickle = await card("6", [[-1440, 0.5], [-90, 170], [-10, 8], [-7, 12], [-3, 6]]);
+  assert.equal(trickle._items.state, "running");
+  // Under the threshold for longer than the gap: charged, then the charger's few watts on standby.
+  const charged = await card("3", [[-1440, 0.5], [-200, 180], [-40, 25], [-12, 3]]);
+  m = charged._items;
+  assert.equal(m.state, "done");
+  assert.equal(charged._label(m), "Charged");
+  assert.equal(charged._line(m), "Charged 12 min ago");
+  assert.equal(charged._tileList(m)[0][1], "t_last_charge");
+  html = charged.shadowRoot.innerHTML;
+  assert.match(html, /fill="#40c057"/, "a full green battery");
+  assert.doesNotMatch(html, /fill="#ffa94d"/);
+  const standby = await card("3", [[-1440, 0.5], [-200, 180], [-30, 3]]);
+  m = standby._items;
+  assert.equal(m.state, "standby");
+  assert.equal(standby._label(m), "Standby");
+  assert.match(standby._chips(m), /Last charge 30 min ago/);
+  html = standby.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /fill="#40c057"|fill="#ffa94d"/, "the battery's bars dark");
+  // An e-scooter, from the name: its icon, its model as the subtitle, its battery on the stem.
+  const scooter = await card("90", [[-1440, 0.5], [-20, 95]], { title: "Trottinette" });
+  m = scooter._items;
+  assert.deepEqual([m.kind, m.model], ["ebike", "scooter"]);
+  assert.equal(scooter._icon(m), "mdi:scooter-electric");
+  assert.match(m.sub, /E-scooter/);
+  assert.equal((await card("90", [], { title: "Trottinette", model: "bike" }))._items.model, "bike");
+});
+
+test("an e-bike's charging bars fill one after the other when animated, and stay still otherwise", async () => {
+  const html = async (animations) => {
+    const c = make("power-device-card", { ...FRYER, title: "E-bike", animations }, makeHass({ watts: "150", history: [[-1440, 0.5], [-50, 160]] }));
+    await settle();
+    return c.shadowRoot.innerHTML;
+  };
+  assert.equal(((await html(true)).match(/calcMode="discrete"/g) || []).length, 3, "three bars after the first fill in turn");
+  assert.doesNotMatch(await html(false), /<animate/);
 });

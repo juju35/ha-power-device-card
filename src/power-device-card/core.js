@@ -12,6 +12,8 @@ export const PD_PILOT_COLORS = { comfort: "#e8590c", eco: "#2e9d5a", frost: "#2f
 export const PD_KIND_ICONS = {
   airfryer: "mdi:pot-steam-outline",
   microwave: "mdi:microwave",
+  rice_cooker: "mdi:rice",
+  bread_maker: "mdi:bread-slice-outline",
   kettle: "mdi:kettle-steam-outline",
   radiator: "mdi:radiator",
   toaster: "mdi:toaster",
@@ -29,19 +31,41 @@ export const PD_KIND_ICONS = {
   monitor: "mdi:monitor-multiple",
   pc: "mdi:desktop-tower-monitor",
   piano: "mdi:piano",
+  tv: "mdi:television",
+  fan: "mdi:fan",
   multiplug: "mdi:power-socket-eu",
   plug: "mdi:power-plug-outline",
   outbuilding: "mdi:home-variant-outline",
   tree: "mdi:pine-tree",
   water_heater: "mdi:water-boiler",
+  dehumidifier: "mdi:air-humidifier",
+  ebike: "mdi:bicycle-electric",
 };
 // An outbuilding's icon by its model.
 export const PD_BUILDING_ICONS = { shed: "mdi:home-variant-outline", workshop: "mdi:garage-variant", studio: "mdi:home-outline", pool_house: "mdi:pool" };
+// A model with its own header icon: a wine cooler is no fridge, a portable air conditioner no fan, an e-scooter no bike.
+export const PD_MODEL_ICONS = { wine: "mdi:glass-wine", ac: "mdi:air-conditioner", bike: "mdi:bicycle-electric", scooter: "mdi:scooter-electric" };
+// Models whose own name says what the appliance is better than its kind's (`m_<model>`): "Towel rail", "Multicooker",
+// "Wine cooler", "Portable AC", "E-bike", "E-scooter".
+export const PD_MODEL_LABELS = new Set(["towel", "multicooker", "wine", "ac", "bike", "scooter"]);
+// A wine cooler keeps its bottles at 10 to 18 °C: too warm above this (°C) by default, a fridge above 8.
+export const PD_WINE_MAX_C = 18;
 // One loop of the illustrations' animations (s): steam rises, a drum turns, LEDs blink. The GIFs record one loop.
 export const PD_LOOP = 2.4;
 // A filter coffee maker brews for this long (min), then keeps the jug warm; it turns itself off after `auto_off` (min).
 export const PD_BREW_MIN = 10;
 export const PD_AUTO_OFF_MIN = 40;
+// A rice cooker cooks at or above `cook_power` (W, this by default), then keeps warm once it has cooked PD_COOK_MIN
+// minutes in all and stayed below it PD_WARM_AFTER_MIN minutes (a keep-warm pulse of its heater does not cook again).
+export const PD_COOK_W = 150;
+export const PD_COOK_MIN = 5;
+export const PD_WARM_AFTER_MIN = 2;
+// A bread maker bakes once its power holds at or above `bake_power` (W) for this long (min); before that, its motor
+// kneads and its element warms the dough in short pulses to let it rise.
+export const PD_BAKE_W = 300;
+export const PD_BAKE_MIN = 3;
+// A bread maker is done once its power stays under `bake_power` this long after baking (off, or keeping the loaf warm).
+export const PD_BAKED_MS = 5 * 60000;
 // A fridge's compressor running longer than this (min) without a pause: its door may be ajar (`long_run`).
 export const PD_LONG_RUN_MIN = 120;
 // No compressor cycle for this long while plugged in: the fridge gets no power (or has failed).
@@ -59,13 +83,24 @@ export const PD_FROST_C = 3;
 export const PD_CUT_MS = 5 * 60000;
 // A Christmas tree is lit at or above this (W) when `threshold` is not set: a string of LEDs draws a few watts.
 export const PD_TREE_W = 3;
+// A dehumidifier dries at or above this (W) when `threshold` is not set: its compressor draws 150 W or more, its fan
+// alone (once the room is dry, or defrosting) a few tens of watts.
+export const PD_DEHUMID_W = 40;
+// A dehumidifier's target humidity (%) when `target_humidity` is not set.
+export const PD_TARGET_RH = 55;
+// Not drying for longer than this (ms) with the room more than PD_TANK_RH points above its target: its tank may be full.
+export const PD_TANK_MS = 10 * 60000;
+export const PD_TANK_RH = 5;
 // The Christmas season of a tree's calendar, "MM-DD/MM-DD" (`season`): from Advent to Epiphany.
 export const PD_SEASON = "12-01/01-06";
 // A tree's season, from the recorder's hourly statistics, is fetched again after this long.
 export const PD_SEASON_MS = 30 * 60000;
 // A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries, a microwave waits while the food
-// is stirred or defrosts; a kettle's cycle ends at once.
-export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, homelab: 2, pc: 2, water_heater: 2 };
+// is stirred or defrosts, a TV's box restarts, a rice cooker's keep-warm heater pulses now and then, a bread maker
+// draws almost nothing while the dough rises, a fan is switched off and on again between speeds, a dehumidifier
+// defrosts its coil, an e-bike's charge ends in a long trickle that dips under the threshold; a kettle's cycle ends at
+// once.
+export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, bread_maker: 20, homelab: 2, pc: 2, water_heater: 2, tv: 2, fan: 2, dehumidifier: 5, ebike: 5 };
 // A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak
 // contactor, not by its thermostat.
 export const PD_CONTACTOR_MS = 5 * 60000;

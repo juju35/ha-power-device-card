@@ -15,16 +15,19 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     const banner = this._config.illustration !== false;
     const night = banner && this._night();
     const minute = Math.floor(Date.now() / 60000);
-    if (!this._changed(["mini", m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.alert, m.phase, m.model, m.temp?.v, m.target, m.watts, m.today, m.kind, m.name, m.sub, banner, night, this._dark(), minute])) return;
+    if (!this._changed(["mini", m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.alert, m.phase, m.model, m.temp?.v, m.target, m.humid?.v, m.rhTarget, m.watts, m.today, m.kind, m.name, m.sub, banner, night, this._dark(), minute])) return;
     this._holdHeight();
     const chip = (text, dim) => `<button class="r pill${dim ? " dim" : ""}" data-id="${rcEsc(m.id || "")}" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></button>`;
-    const power = m.temp && !m.building
+    // A dehumidifier's room humidity and its target (68 % → 55 %), like a fridge's temperature.
+    const power = m.humid
+      ? `${this._rh(m.humid.v, m.humid.unit)} ${this._t("to_target", { t: this._rh(m.rhTarget, m.humid.unit) })}`
+      : m.temp && !m.building
       ? `${this._fmt(m.temp.v, (m.warm || Math.abs(m.temp.v) < 10) && m.temp.v % 1 ? 1 : 0)} ${m.temp.unit}${m.target != null ? ` ${this._t("to_target", { t: `${this._fmt(m.target, m.target % 1 ? 1 : 0)}°` })}` : ""}`
       : m.watts != null && (m.state === "running" || m.state === "standby" || m.state === "cooling" || m.state === "heating" || m.state === "holding")
         ? pdPower(m.watts, this._lang())
         : null;
     const counting = m.timer && m.timer.state !== "idle";
-    const line = ["running", "done", "cooling", "heating", "holding", "alert"].includes(m.state) || m.cold || counting ? this._line(m) : null;
+    const line = ["running", "done", "cooling", "heating", "holding", "alert"].includes(m.state) || m.cold || m.dry || counting ? this._line(m) : null;
     // An outbuilding's temperature, beside what it draws.
     const inside = m.building && m.temp ? `${this._fmt(m.temp.v, m.temp.v % 1 ? 1 : 0)} ${m.temp.unit}` : null;
     const today = m.today != null ? `${this._t("t_today")} ${this._kwh(m.today)} kWh` : null;
