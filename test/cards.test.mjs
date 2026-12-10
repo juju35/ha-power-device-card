@@ -140,6 +140,43 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Warmwasserpumpe: "plug",
     Termostato: "plug",
     "Four à convection": "plug",
+    // A TV and what plays on it, in several languages; none of it a screen, a PC, a charger or a media server.
+    "TV salon": "tv",
+    "Prise télé": "tv",
+    Téléviseur: "tv",
+    "Smart TV": "tv",
+    "switch.prise_tv_salon": "tv",
+    Fernseher: "tv",
+    Televisor: "tv",
+    Televisore: "tv",
+    Telewizor: "tv",
+    Televízor: "tv",
+    Телевизор: "tv",
+    Телевізор: "tv",
+    Τηλεόραση: "tv",
+    "Meuble multimédia": "tv",
+    "Home cinéma": "tv",
+    Heimkino: "tv",
+    "Barre de son": "tv",
+    Soundbar: "tv",
+    Vidéoprojecteur: "tv",
+    Beamer: "tv",
+    "Apple TV": "tv",
+    "Freebox Player": "tv",
+    "PlayStation 5": "tv",
+    PS5: "tv",
+    Xbox: "tv",
+    "Console de jeux": "tv",
+    Spielkonsole: "tv",
+    "Écran PC": "monitor",
+    Monitor: "monitor",
+    "PC gaming": "pc",
+    "Chargeur manette PS5": "charger",
+    Téléphone: "charger",
+    "Media server": "homelab",
+    "Projecteur jardin": "plug",
+    "Telekom router": "plug",
+    "Steve's lamp": "plug",
   };
   for (const [name, kind] of Object.entries(cases)) assert.equal(pd.pdKindOf(name), kind, name);
   for (const k of pd.PD_KINDS) assert.ok(pd.PD_I18N.en[`k_${k}`], `k_${k}`);
@@ -1293,4 +1330,54 @@ test("the alert's wording does not say night: a daytime window too", () => {
   for (const [lang, t] of Object.entries(pd.PD_I18N)) assert.ok(t.al_no_heat, lang);
   assert.equal(pd.PD_I18N.en.al_no_heat, "Didn't heat during off-peak hours");
   assert.equal(pd.PD_I18N.fr.al_no_heat, "Pas chauffé en heures creuses");
+});
+
+test("a TV: on or not (no cycles), on today as a chip, 2-minute pauses, never done — back to standby or off", async (t) => {
+  // This morning's hour of TV is 5 h before now: pin the clock in the afternoon.
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const realNow = Date.now;
+  const realPdNow = pd.Date.now;
+  Date.now = () => afternoon;
+  pd.Date.now = () => afternoon;
+  t.after(() => {
+    Date.now = realNow;
+    pd.Date.now = realPdNow;
+  });
+  // On from 09:00 to 10:00, then since 12:30, its box restarting for a minute at 13:00 (one stretch, not two).
+  const morning = [[-1440, 1.2], [-300, 95], [-240, 1.2]];
+  const card = make("power-device-card", { ...FRYER, title: "TV salon", price: 0.25 }, makeHass({ watts: "95", history: [...morning, [-90, 95], [-60, 1.2], [-59, 95]] }));
+  await settle();
+  const m = card._items;
+  assert.equal(m.kind, "tv");
+  assert.equal(m.state, "running");
+  assert.equal(card._label(m), "On");
+  assert.equal(card._line(m), "On for 1 h 30");
+  assert.equal(card._icon(m), "mdi:television");
+  assert.equal(m.onMs, 150 * 60000, "an hour this morning and an hour and a half now");
+  assert.match(card._chips(m), /2 h 30 on today/);
+  assert.doesNotMatch(card._chips(m), /cycle/i, "no cycle chips");
+  assert.deepEqual(json(card._tileList(m).map((x) => x[1])), ["t_today", "t_cost", "t_peak"]);
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-living"/);
+  assert.match(html, /<span class="bpt">On<\/span>/);
+  assert.match(html, /fill="#ffe08a"/, "a picture on the screen");
+  // Just turned off: not done — on standby (its LED red), or off.
+  const standby = make("power-device-card", { ...FRYER, title: "TV salon" }, makeHass({ watts: "1.2", history: [...morning, [-90, 95], [-5, 1.2]] }));
+  await settle();
+  assert.equal(standby._items.state, "standby");
+  assert.equal(standby._label(standby._items), "Standby");
+  assert.equal(standby._line(standby._items), "Standby");
+  assert.match(standby._chips(standby._items), /2 h 25 on today/);
+  assert.match(standby.shadowRoot.innerHTML, /fill="#ff4d4f"/, "the red standby LED");
+  assert.doesNotMatch(standby.shadowRoot.innerHTML, /fill="#ffe08a"/, "a black screen");
+  const off = make("power-device-card", { ...FRYER, title: "TV salon" }, makeHass({ watts: "0", history: [[-1440, 0], [-90, 95], [-5, 0]] }));
+  await settle();
+  assert.equal(off._items.state, "idle");
+  assert.equal(off._label(off._items), "Off");
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /fill="#ff4d4f"|fill="#ffe08a"/, "nothing lit");
+  // A French TV says so.
+  const fr = make("power-device-card", { ...FRYER, title: "Télé", language: "fr" }, makeHass({ watts: "95", history: [[-1440, 0], [-90, 95]] }));
+  await settle();
+  assert.equal(fr._label(fr._items), "Allumé");
+  assert.equal(fr._line(fr._items), "Allumé depuis 1 h 30");
 });

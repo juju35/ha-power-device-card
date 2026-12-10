@@ -89,6 +89,28 @@ const SCENES = {
     config: { price: 0.2516 },
     history: [[-1440, 2], [-400, 1180], [-398, 2], [-215, 820], [-209, 2], [-207, 840], [-202, 2], [-2, 1150]],
   },
+  // A TV in the evening: the news at lunchtime, a console game this afternoon (its box restarting for a minute), and on
+  // since 20:20 for a film.
+  tv: {
+    name: "TV",
+    area: "Living room",
+    model: "Shelly Plug S Gen3",
+    now: "2026-11-17T21:10:00+01:00",
+    watts: 118,
+    today: 0.43,
+    config: { price: 0.2516 },
+    history: [[-1440, 1.2], [-530, 96], [-490, 1.2], [-250, 165], [-212, 1.2], [-211, 158], [-180, 1.2], [-50, 104], [-34, 121], [-12, 112], [-3, 118]],
+  },
+  // The same TV the next morning, on standby: only its red LED lit.
+  "tv-standby": {
+    name: "TV",
+    area: "Living room",
+    model: "Shelly Plug S Gen3",
+    watts: 1.2,
+    today: 0.06,
+    config: { price: 0.2516 },
+    history: [[-1440, 104], [-1300, 1.2], [-420, 92], [-385, 1.2]],
+  },
   // A pair of screens on standby, used this morning.
   monitor: {
     name: "Desk screens",

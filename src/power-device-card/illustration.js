@@ -384,6 +384,43 @@ export const pdMicrowave = ({ on, standby, moving, night, clock = "12:00" }) => 
     <rect x="106" y="78" width="10" height="2" rx="1" fill="#5b6470"/><rect x="164" y="78" width="10" height="2" rx="1" fill="#5b6470"/>`;
 };
 
+// A TV on a low TV stand in the living room, centred on x = 140: a flat screen on its foot, a box and a console on the
+// stand. On, the screen shows a landscape whose sky and light change slowly, a sheen slides across it, and its bluish
+// glow lights the wall around it — over the whole room by night; on standby the screen is black, a small red
+// LED lit; off, nothing is lit.
+export const pdTv = ({ on, standby, moving, night, uid }) => {
+  const id = (n) => `${n}${uid}`;
+  const wood = night ? ["#5a4434", "#4a382b", "#2f241c"] : ["#c79a6b", "#b78858", "#8a6440"];
+  const bezel = night ? "#0c0e12" : "#1a1d23";
+  const dur = `${PD_LOOP}s`;
+  const anim = (attr, values, extra = "") => (moving ? `<animate attributeName="${attr}" values="${values}" dur="${dur}" repeatCount="indefinite"${extra}/>` : "");
+  // The screen's glow on the wall, its colour drifting with the picture.
+  const glow = on
+    ? `<defs><radialGradient id="${id("tg")}"><stop offset="0" stop-color="${night ? "#7fb2ff" : "#9cc4ff"}" stop-opacity="${night ? 0.55 : 0.35}">${anim("stop-color", night ? "#7fb2ff;#9a8cff;#7fb2ff" : "#9cc4ff;#b9b0ff;#9cc4ff")}</stop><stop offset="1" stop-color="#7fb2ff" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="140" cy="36" rx="${night ? 96 : 62}" ry="${night ? 52 : 34}" fill="url(#${id("tg")})">${anim("opacity", ".85;1;.85")}</ellipse>`
+    : "";
+  // The picture: a sky turning from day to dusk and back, the sun going down and up, two hills, a sheen.
+  const picture = on
+    ? `<defs><linearGradient id="${id("ts")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f86e8">${anim("stop-color", "#4f86e8;#6b6fdc;#4f86e8")}</stop><stop offset="1" stop-color="#a8d8f0">${anim("stop-color", "#a8d8f0;#f6c39a;#a8d8f0")}</stop></linearGradient>
+      <linearGradient id="${id("tl")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="${id("tc")}"><rect x="104.5" y="14.5" width="71" height="39" rx="1"/></clipPath></defs>
+      <g clip-path="url(#${id("tc")})"><rect x="104.5" y="14.5" width="71" height="39" fill="url(#${id("ts")})"/>
+      <circle cx="152" cy="30" r="5" fill="#ffe08a">${anim("cy", "28;31;28")}</circle>
+      <path d="M104 46q14-12 30-4t26-6 16 2v16h-72z" fill="#3f9a63"/><path d="M104 50q20-8 40-2t32-4v10h-72z" fill="#2f7d4f"/>
+      <rect x="${moving ? 70 : 118}" y="10" width="16" height="48" fill="url(#${id("tl")})" transform="skewX(-20)">${moving ? `<animate attributeName="x" values="70;200" dur="${dur}" repeatCount="indefinite"/>` : ""}</rect></g>`
+    : `<rect x="104.5" y="14.5" width="71" height="39" rx="1" fill="${night ? "#07080b" : "#11141a"}"/><path d="M110 17l22 0-26 34v-30z" fill="#fff" opacity="${night ? 0.04 : 0.07}"/>`;
+  const led = (x, y, color) => `<circle cx="${x}" cy="${y}" r="1" fill="${color}"/>`;
+  return `${glow}
+    <rect x="102" y="12" width="76" height="44" rx="2.5" fill="${bezel}"/>${picture}
+    ${led(140, 54.6, on ? "#ffffff" : standby ? "#ff4d4f" : bezel)}
+    <rect x="137" y="56" width="6" height="6" fill="${bezel}"/><rect x="127" y="61.5" width="26" height="2.5" rx="1.2" fill="${bezel}"/>
+    <rect x="104" y="58.5" width="18" height="5.5" rx="1.2" fill="${night ? "#3a414b" : "#2b3038"}"/>${led(119, 61.2, on ? "#34d399" : standby ? "#ff4d4f" : "#59616b")}
+    <rect x="158" y="56" width="18" height="8" rx="2" fill="${night ? "#d5dbe1" : "#f4f6f8"}" stroke="${night ? "#8a939d" : "#c3cad2"}" stroke-width=".7"/><path d="M161 60h10" stroke="${night ? "#8a939d" : "#c3cad2"}" stroke-width=".8"/>${led(173.5, 60, on ? "#4dabf7" : "#9aa3ae")}
+    <rect x="96" y="64" width="88" height="13" rx="2" fill="${wood[0]}"/><rect x="96" y="64" width="88" height="2" rx="1" fill="${wood[1]}"/>
+    <path d="M125.3 67v8M154.7 67v8" stroke="${wood[2]}" stroke-width=".8"/><rect x="108" y="70" width="8" height="1.6" rx=".8" fill="${wood[2]}"/><rect x="136" y="70" width="8" height="1.6" rx=".8" fill="${wood[2]}"/><rect x="164" y="70" width="8" height="1.6" rx=".8" fill="${wood[2]}"/>
+    <rect x="100" y="77" width="4" height="3" fill="${wood[2]}"/><rect x="176" y="77" width="4" height="3" fill="${wood[2]}"/>`;
+};
+
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
 export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready, alarm }) => {
@@ -401,6 +438,8 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
       return pdWaterHeater(model, { on, ready, alarm, moving, uid, night, accent });
     case "microwave":
       return pdMicrowave({ on, standby, moving, night, clock });
+    case "tv":
+      return pdTv({ on, standby, moving, night, uid });
     case "kettle":
       return `${pdSteam(128, 28, on, moving, 6)}<path d="M124 34h32l5 42h-42z" fill="${steel[1]}" stroke="${steel[2]}" stroke-width="1.5"/>
         <rect x="128" y="42" width="8" height="28" rx="3" fill="#a9d6f5"/>${on ? '<rect x="128" y="56" width="8" height="14" rx="3" fill="#ff9a3c"/>' : ""}

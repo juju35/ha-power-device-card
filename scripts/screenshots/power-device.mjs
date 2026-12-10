@@ -13,6 +13,9 @@ const scenes = [
   // The microwave heating a dish (pd-microwave; pd-microwave.gif in animations.mjs).
   "microwave",
   "monitor",
+  // The TV on in the evening, then on standby (pd-tv, pd-tv-standby; pd-tv.gif in animations.mjs).
+  "tv",
+  "tv-standby",
   "offline",
   "fridge",
   "fridge-combi",

@@ -307,6 +307,7 @@ export class PowerDeviceCard extends RcCard {
     if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, offs, gaps, cycles, now });
     if (PD_BUILDING.has(kind)) return this._building({ state, w, standbyAt, switchedOff, series, now });
     if (PD_FESTIVE.has(kind)) return this._festive({ state, w, threshold, series, now, midnight, id });
+    if (PD_SCREEN.has(kind)) return this._screen({ state, w, standbyAt, cycles, midnight });
     if (!PD_COLD.has(kind)) return {};
     const temp = (id) => {
       const st = id && h.states[id];
@@ -510,10 +511,18 @@ export class PowerDeviceCard extends RcCard {
     return out;
   }
 
+  // What a TV adds: on or not (no cycles), how long it stayed on today (its stretches on since midnight, pauses of a
+  // box restarting included), and never done — turned off, it goes back to standby, or off.
+  _screen({ state, w, standbyAt, cycles, midnight }) {
+    const onMs = (cycles || []).reduce((a, x) => a + Math.max(0, x.end - Math.max(x.start, midnight)), 0);
+    return { screen: true, onMs, state: state === "done" ? ((w ?? 0) >= standbyAt ? "standby" : "idle") : undefined };
+  }
+
   // The status pill's words.
   _label(m) {
     if (m.state === "alert") return this._t(`al_${m.alert}`);
     if (m.festive) return this._t(m.state === "running" ? "st_lit" : `st_${m.state}`);
+    if (m.screen && m.state === "running") return this._t("st_on");
     if (m.water && m.state === "idle" && m.offPeakEnded) return this._t("st_off_peak_ended");
     if (m.building) return this._t(m.state === "running" ? "st_in_use" : m.state === "idle" ? "st_nothing_on" : `st_${m.state}`);
     if (m.state === "cooling") return this._t("st_cooling");
@@ -574,6 +583,7 @@ export class PowerDeviceCard extends RcCard {
       return this._t("night_line");
     }
     if (m.festive) return this._t(m.state === "running" ? "lit_for" : `st_${m.state}`, { d: this._ran(m, now) });
+    if (m.screen) return m.state === "running" && m.since ? this._t("on_for", { d: this._ran(m, now) }) : this._label(m);
     if (m.building) {
       if (m.state === "running" && m.since) return this._t("in_use_for", { d: this._ran(m, now) });
       if (m.state === "running") return this._t("st_in_use");
@@ -882,7 +892,7 @@ export class PowerDeviceCard extends RcCard {
       lit: ["clock", "t_lit_today", m.litMs != null ? (m.litMs >= 60000 ? [pdDur(m.litMs), ""] : ["0", "min"]) : null],
     };
     if (m.state === "offline") return [];
-    return (m.festive ? ["lit", "today", "cost"] : m.building ? ["today", "cost", "week", "peak"] : m.cold ? ["duty", "today", "cost", "cycle"] : ["cycle", "today", "cost", "peak"])
+    return (m.festive ? ["lit", "today", "cost"] : m.screen ? ["today", "cost", "peak"] : m.building ? ["today", "cost", "week", "peak"] : m.cold ? ["duty", "today", "cost", "cycle"] : ["cycle", "today", "cost", "peak"])
       .map((k) => all[k])
       .filter((t) => t[2])
       .slice(0, 3);
@@ -902,6 +912,10 @@ export class PowerDeviceCard extends RcCard {
     if (m.mode) out.push([PD_SVG.thermo, `${this._t(`pw_${m.mode}`)}${aim}`]);
     if (m.building) {
       if (m.temp) out.push([PD_SVG.thermo, `${this._fmt(m.temp.v, m.temp.v % 1 ? 1 : 0)} ${m.temp.unit}`]);
+      return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
+    }
+    if (m.screen) {
+      if (m.onMs >= 60000) out.push([PD_SVG.clock, this._t("on_today", { d: pdDur(m.onMs) })]);
       return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
     }
     if (m.water) {
