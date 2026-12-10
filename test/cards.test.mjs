@@ -663,6 +663,35 @@ test("editors: defaults stay out of the YAML, every field has a label", () => {
   }
 });
 
+test("editor: once its language's translations are in, the same config redraws a translated form", () => {
+  // As the split bundle does: the table's language is empty until its file is in, then filled in place and the
+  // editor given the same config again.
+  const tables = [pd.RC_I18N.fr, pd.PD_I18N.fr];
+  const saved = tables.map((t) => ({ ...t }));
+  for (const t of tables) for (const k of Object.keys(t)) delete t[k];
+  try {
+    const ed = new (pd.customElements.get("power-device-card-editor"))();
+    ed.appendChild = () => {};
+    const config = { type: "custom:power-device-card", ...FRYER, language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const before = ed._form.schema;
+    const field = { name: "image" };
+    assert.equal(ed._form.computeLabel(field), "Picture");
+    for (const [i, t] of tables.entries()) Object.assign(t, saved[i]);
+    ed.setConfig(config);
+    assert.notEqual(ed._form.schema, before, "the schema is set again");
+    assert.equal(ed._form.computeLabel(field), "Image");
+    assert.match(ed._form.computeHelper(field), /grande valeur/);
+    const kept = ed._form.schema;
+    ed.hass = ed._hass;
+    ed.setConfig(config);
+    assert.equal(ed._form.schema, kept, "and kept while nothing changes");
+  } finally {
+    for (const [i, t] of tables.entries()) Object.assign(t, saved[i]);
+  }
+});
+
 test("models: from the option, else from the name, else the kind's first", () => {
   assert.equal(pd.pdModelOf("fridge", "american", "Frigo"), "american");
   assert.equal(pd.pdModelOf("fridge", "auto", "Frigo combiné"), "combi");

@@ -226,9 +226,16 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
         for (const [k, auto] of Object.entries(autos)) data[k] ??= auto(h, this._config);
         return data;
       });
-      this._form.schema = rcMemo(memo, "schema", [lang, this._config, h.entities, h.devices, h.areas], () =>
-        schema(lang, h, this._config),
-      );
+      // The language's translations load on demand (scripts/i18n-split.mjs): the card is redrawn with the same config
+      // once they are in, so their count is part of the key — the schema (its translated choices) is built again, and
+      // the label and helper callbacks are set again so that the form translates its field names too.
+      const loaded = Object.keys(i18n[lang] || {}).length + Object.keys(RC_I18N[lang] || {}).length;
+      const next = rcMemo(memo, "schema", [lang, loaded, this._config, h.entities, h.devices, h.areas], () => schema(lang, h, this._config));
+      if (next !== this._form.schema) {
+        this._form.computeLabel = (s) => rcT(i18n, this._lang, `ed_${s.name}`);
+        this._form.computeHelper = (s) => (helpers.includes(s.name) ? rcT(i18n, this._lang, `ed_${s.name}_helper`) : undefined);
+        this._form.schema = next;
+      }
     }
   };
 };
