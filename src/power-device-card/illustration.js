@@ -121,6 +121,47 @@ export const pdFridge = (model, { on, moving, door, night, temp, hot }) => {
     ${door ? "" : pdHandle(152, split ? 14 : 20, 24)}${pdLcd(125, split ? 9 : 13, temp, hot)}
     ${door ? pdOpenDoor(121, split ? 5 : 9, 38, (split || 80) - (split ? 6 : 10), moving) : ""}${pdFrost([[168, 24], [172, 42], [166, 58]], on && !door, moving)}`;
 };
+// A wine cooler, centred on x = 140: a dark cabinet with a tinted glass door, wooden shelves of bottles lying down (their
+// necks towards us, foil capsules), a soft light inside while it has power, its display on top; frost while the
+// compressor runs. Its door left open swings out towards us, the inside lit brighter and its light blinking.
+export const pdWine = ({ on, lit, moving, door, night, temp, hot, uid }) => {
+  const frame = night ? "#3a414b" : "#343a40";
+  const edge = night ? "#59616b" : "#212529";
+  const wood = night ? "#8a5f3c" : "#b07a4a";
+  const glassColors = ["#3d1420", "#1f3a2a", "#3d1420", "#24302a"];
+  const foils = ["#b3243a", "#c9a227", "#7a1f2b", "#e9ecef", "#c9a227", "#b3243a"];
+  const back = lit || door ? (night ? "#3a2a1f" : "#4a3424") : night ? "#181b20" : "#22262c";
+  const rows = [22, 33, 44, 55, 66]
+    .map((y, r) => {
+      const bottles = [0, 1, 2, 3]
+        .map((i) => {
+          const x = 125 + i * 8;
+          const k = (r * 4 + i) % foils.length;
+          return `<circle cx="${x}" cy="${y}" r="3.4" fill="${glassColors[(r + i) % 4]}"/><circle cx="${x}" cy="${y}" r="1.6" fill="${foils[k]}"/><circle cx="${x - 1.2}" cy="${y - 1.4}" r=".7" fill="#ffffff" opacity=".35"/>`;
+        })
+        .join("");
+      return `${bottles}<rect x="121" y="${y + 3.6}" width="32" height="1.8" rx=".6" fill="${wood}"/>`;
+    })
+    .join("");
+  const light = lit || door ? `<rect x="121" y="16" width="32" height="58" fill="url(#wl${uid})"/>` : "";
+  const inside = `<clipPath id="wc${uid}"><rect x="121" y="16" width="32" height="58" rx="1.5"/></clipPath>
+    <g clip-path="url(#wc${uid})"><rect x="121" y="16" width="32" height="58" fill="${back}"/>${light}${rows}</g>`;
+  const defs = `<defs><linearGradient id="wl${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd8a0" stop-opacity="${door ? 0.75 : 0.5}"/><stop offset="1" stop-color="#ffb366" stop-opacity="0"/></linearGradient></defs>`;
+  const glass = door
+    ? ""
+    : `<rect x="121" y="16" width="32" height="58" rx="1.5" fill="#0b1a22" opacity="${lit ? 0.28 : 0.45}"/><path d="M125 16h7l-11 22v-12zM139 16h3l-21 44v-6z" fill="#ffffff" opacity="${night ? 0.06 : 0.12}"/>
+      <rect x="121" y="16" width="32" height="58" rx="1.5" fill="none" stroke="${edge}" stroke-width="1"/>${pdHandle(156.5, 30, 28)}`;
+  const swung = door
+    ? `<path d="M162 5l16-3v76l-16-3z" fill="${frame}" stroke="${edge}" stroke-width=".8"/><path d="M164.5 15l10-1.6v58.6l-10-1.4z" fill="#0b1a22" opacity=".45"/><path d="M166 17l3-.5-3 11z" fill="#ffffff" opacity=".18"/>
+      <rect x="175" y="32" width="2.2" height="24" rx="1.1" fill="#adb5bd"/>
+      <rect x="129" y="16.4" width="16" height="1.6" rx=".8" fill="#ffe066">${moving ? `<animate attributeName="opacity" values="1;.55;1" dur="${(PD_LOOP / 2).toFixed(2)}s" repeatCount="indefinite"/>` : ""}</rect>`
+    : "";
+  return `${defs}<rect x="118" y="4" width="44" height="76" rx="4" fill="${frame}" stroke="${edge}"/>
+    <rect x="119" y="5" width="6" height="74" rx="3" fill="#ffffff" opacity="${night ? 0.05 : 0.08}"/>
+    ${pdLcd(132.5, 6.5, temp, hot)}${inside}${glass}${swung}
+    <g stroke="${edge}" stroke-width=".9">${[0, 1, 2, 3, 4].map((i) => `<path d="M${126 + i * 6} 76.5h3.4"/>`).join("")}</g>
+    ${pdFrost([[170, 24], [174, 42], [168, 58]], on && !door, moving)}`;
+};
 // A freezer: a chest (a lid on a low box) or an upright one with three drawers.
 export const pdFreezer = (model, { on, moving, night, temp, hot }) => {
   const body = night ? "#c3cad2" : "#f8f9fb";
@@ -419,6 +460,7 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
     case "radiator":
       return pdRadiator(model, { on, moving, uid, night, color: PD_PILOT_COLORS[phase] || PD_ACCENTS.heating });
     case "fridge":
+      if (model === "wine") return pdWine({ on, lit: on || standby, moving, door, night, temp, hot, uid });
       return pdFridge(model, { on, moving, door, night, temp, hot });
     case "freezer":
       return pdFreezer(model, { on, moving, night, temp, hot });

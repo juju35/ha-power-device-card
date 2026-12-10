@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WATER_HISTORY_MS, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -232,8 +232,8 @@ export class PowerDeviceCard extends RcCard {
     const longer = !!current && current.start <= from && !!prior && !prior.gap && prior.w >= threshold;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
     const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, gaps: hist?.gaps ?? null, cycles: a?.cycles, now, midnight, id: e.power });
-    // A towel rail says so, not "Radiator".
-    const kindName = this._t(kind === "radiator" && model === "towel" ? "m_towel" : `k_${kind}`);
+    // A towel rail says so, not "Radiator"; a wine cooler, not "Fridge".
+    const kindName = this._t((kind === "radiator" && model === "towel") || (kind === "fridge" && model === "wine") ? `m_${model}` : `k_${kind}`);
     const todays = a ? a.cycles.filter((x) => x.end > midnight) : [];
     const energy = est && !rcUnavailable(est) && e.dailyEnergy ? pdKwh(est) : a ? a.today : null;
     // An outbuilding's last seven days: the six before today and today.
@@ -315,7 +315,7 @@ export class PowerDeviceCard extends RcCard {
     };
     const t1 = temp(c.temperature);
     const t2 = kind === "fridge" && model === "combi" ? temp(c.freezer_temperature) : null;
-    const max = c.max_temp !== undefined && c.max_temp !== "" && Number.isFinite(Number(c.max_temp)) ? Number(c.max_temp) : kind === "freezer" ? -12 : 8;
+    const max = c.max_temp !== undefined && c.max_temp !== "" && Number.isFinite(Number(c.max_temp)) ? Number(c.max_temp) : kind === "freezer" ? -12 : model === "wine" ? PD_WINE_MAX_C : 8;
     // A spare fridge, a wine cellar or a chest freezer switched off on purpose (`alert_when_off: false`, #39): plainly
     // off, grey, its door shut and no frost — no "no power", too warm or door alert while its plug is off.
     if (switchedOff && c.alert_when_off === false && state !== "offline") return { cold: true, cooling: false, temp: t1, temp2: t2, max, alert: null, state: "idle" };
@@ -553,7 +553,7 @@ export class PowerDeviceCard extends RcCard {
   _icon(m) {
     if (m.state === "offline") return "mdi:power-plug-off-outline";
     if (m.alert === "no_heat") return "mdi:water-boiler-alert";
-    return (m.building && PD_BUILDING_ICONS[m.model]) || PD_KIND_ICONS[m.kind] || "mdi:power-plug-outline";
+    return (m.building && PD_BUILDING_ICONS[m.model]) || PD_MODEL_ICONS[m.model] || PD_KIND_ICONS[m.kind] || "mdi:power-plug-outline";
   }
 
   // How long it has run: "24 h+" when it was already running before the 24 hours read.

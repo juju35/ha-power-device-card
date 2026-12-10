@@ -37,6 +37,10 @@ export const PD_KIND_ICONS = {
 };
 // An outbuilding's icon by its model.
 export const PD_BUILDING_ICONS = { shed: "mdi:home-variant-outline", workshop: "mdi:garage-variant", studio: "mdi:home-outline", pool_house: "mdi:pool" };
+// A model with its own icon: a wine cooler is not drawn as a fridge in the header.
+export const PD_MODEL_ICONS = { wine: "mdi:glass-wine" };
+// A wine cooler keeps its bottles at 10 to 18 °C: too warm above this (°C) by default, a fridge above 8.
+export const PD_WINE_MAX_C = 18;
 // One loop of the illustrations' animations (s): steam rises, a drum turns, LEDs blink. The GIFs record one loop.
 export const PD_LOOP = 2.4;
 // A filter coffee maker brews for this long (min), then keeps the jug warm; it turns itself off after `auto_off` (min).

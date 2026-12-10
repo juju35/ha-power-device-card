@@ -140,6 +140,32 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Warmwasserpumpe: "plug",
     Termostato: "plug",
     "Four à convection": "plug",
+    // A wine cooler is a fridge (`model: wine`); a bare cellar, a pantry or a fridge in the cellar stay what they are.
+    "Cave à vin": "fridge",
+    "Wine cellar": "fridge",
+    "Wine cooler": "fridge",
+    Weinklimaschrank: "fridge",
+    Vinoteca: "fridge",
+    Cantinetta: "fridge",
+    Wijnklimaatkast: "fridge",
+    "Chłodziarka do wina": "fridge",
+    Garrafeira: "fridge",
+    "Răcitor de vin": "fridge",
+    Vinkyl: "fridge",
+    "Винный шкаф": "fridge",
+    "Винна шафа": "fridge",
+    "Винарска витрина": "fridge",
+    Vinotéka: "fridge",
+    "Vīna skapis": "fridge",
+    Cave: "plug",
+    "Lumière cave": "plug",
+    "Frigo cave": "fridge",
+    "Congélateur cave": "freezer",
+    "Garde-manger": "plug",
+    Cantina: "plug",
+    Adega: "plug",
+    Weinkeller: "plug",
+    "Platine vinyle": "plug",
   };
   for (const [name, kind] of Object.entries(cases)) assert.equal(pd.pdKindOf(name), kind, name);
   for (const k of pd.PD_KINDS) assert.ok(pd.PD_I18N.en[`k_${k}`], `k_${k}`);
@@ -359,6 +385,8 @@ test("models: from the option, else from the name, else the kind's first", () =>
   assert.equal(pd.pdModelOf("fridge", undefined, "Frigo américain"), "american");
   assert.equal(pd.pdModelOf("fridge", undefined, "French door fridge"), "multi_door");
   assert.equal(pd.pdModelOf("fridge", undefined, "Frigo cuisine"), "single");
+  assert.equal(pd.pdModelOf("fridge", undefined, "Frigo cave"), "single", "a fridge in the cellar is no wine cooler");
+  assert.equal(pd.pdModelOf("fridge", "wine", "Frigo"), "wine");
   assert.equal(pd.pdModelOf("freezer", undefined, "Congélateur coffre"), "chest");
   assert.equal(pd.pdModelOf("freezer", undefined, "Congélateur cellier"), "drawers");
   assert.equal(pd.pdModelOf("coffee", undefined, "Cafetière filtre"), "filter");
@@ -471,6 +499,59 @@ test("filter coffee maker: brewing, then keeping warm, and when it turns itself 
   assert.equal(warm._items.phase, "warm");
   assert.match(warm.shadowRoot.innerHTML, /Keeping warm for 15 min/);
   assert.match(warm.shadowRoot.innerHTML, /fill="#ff6b6b"/, "the plate glows");
+});
+
+test("wine cooler: a fridge's model found from the name in every language, its subtitle, icon and drawing", async () => {
+  // The model's name in each language is a wine cooler's name: found back as one.
+  for (const [lang, t] of Object.entries(pd.PD_I18N)) {
+    const name = t.m_wine || pd.PD_I18N.en.m_wine;
+    assert.equal(pd.pdKindOf(name), "fridge", `${lang}: ${name}`);
+    assert.equal(pd.pdModelOf("fridge", "auto", name), "wine", `${lang}: ${name}`);
+  }
+  for (const name of ["Wine fridge", "Weinkühlschrank", "Wijnkoelkast", "Vinkøleskab", "Borhűtő", "Hladilnik za vino", "Ψυγείο κρασιών", "Chladnička na víno", "Охладител за вино"])
+    assert.equal(pd.pdModelOf(pd.pdKindOf(name), undefined, name), "wine", name);
+  const card = make("power-device-card", { ...FRIDGE, model: "wine" }, fridgeHass({ temp: "12" }));
+  await settle();
+  card._render();
+  const m = card._items;
+  assert.equal(m.state, "cooling");
+  assert.equal(m.model, "wine");
+  assert.equal(m.max, 18);
+  assert.equal(m.alert, null, "12 °C is right for a wine cooler, too warm for a fridge");
+  assert.match(m.sub, /Wine cooler/, "named a wine cooler, not a fridge");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /icon="mdi:glass-wine"/);
+  assert.match(html, /url\(#wl/, "the inside softly lit");
+  assert.match(html, /fill="#74c0fc"/, "frost while the compressor runs");
+  assert.match(html, />12°</, "its display");
+  const off = make("power-device-card", { ...FRIDGE, model: "wine", alert_when_off: false }, fridgeHass({ temp: "12", hass: { sw: "off" } }));
+  await settle();
+  off._render();
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /url\(#wl/, "switched off, dark inside");
+  assert.equal(make("power-device-card", { ...FRIDGE, model: "single" }, fridgeHass({ temp: "12" }))._items.alert, "warm", "a fridge at 12 °C is too warm");
+});
+
+test("wine cooler alerts: too warm above 18 °C by default, `max_temp` wins; the door drawn open", async () => {
+  const warm = make("power-device-card", { ...FRIDGE, model: "wine" }, fridgeHass({ temp: "19" }));
+  await settle();
+  warm._render();
+  assert.equal(warm._items.alert, "warm");
+  assert.match(warm.shadowRoot.innerHTML, /Above 18 °C/);
+  assert.match(warm.shadowRoot.innerHTML, /fill="#ff8787">19°/, "its display in red");
+  const set = make("power-device-card", { ...FRIDGE, model: "wine", max_temp: 14 }, fridgeHass({ temp: "15" }));
+  assert.equal(set._items.alert, "warm", "above its own 14 °C maximum");
+  assert.equal(make("power-device-card", { ...FRIDGE, model: "wine", max_temp: 20 }, fridgeHass({ temp: "19" }))._items.alert, null);
+  const door = make("power-device-card", { ...FRIDGE, model: "wine", door: "binary_sensor.fridge_door" }, fridgeHass({ temp: "12", door: "on" }));
+  await settle();
+  door._render();
+  assert.equal(door._items.alert, "door");
+  assert.match(door.shadowRoot.innerHTML, /<span class="bpt">Door open<\/span>/);
+  assert.match(door.shadowRoot.innerHTML, /M162 5l16-3v76l-16-3z/, "the glass door swung open");
+  const mini = make("power-device-mini-card", { ...FRIDGE, model: "wine" }, fridgeHass({ temp: "12" }));
+  await settle();
+  mini._render();
+  assert.match(mini.shadowRoot.innerHTML, /icon="mdi:glass-wine"/);
+  assert.match(mini.shadowRoot.innerHTML, /<span>12 °C<\/span>/);
 });
 
 test("mini card of a fridge: its temperature and how long the compressor rests", async () => {
