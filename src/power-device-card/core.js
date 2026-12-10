@@ -41,14 +41,13 @@ export const PD_KIND_ICONS = {
   dehumidifier: "mdi:air-humidifier",
   ebike: "mdi:bicycle-electric",
 };
-// An e-bike's icon by its model.
-export const PD_EBIKE_ICONS = { bike: "mdi:bicycle-electric", scooter: "mdi:scooter-electric" };
 // An outbuilding's icon by its model.
 export const PD_BUILDING_ICONS = { shed: "mdi:home-variant-outline", workshop: "mdi:garage-variant", studio: "mdi:home-outline", pool_house: "mdi:pool" };
-// A model with its own icon: a wine cooler is not drawn as a fridge in the header.
-export const PD_MODEL_ICONS = { wine: "mdi:glass-wine", ac: "mdi:air-conditioner" };
-// Models whose own name says what the appliance is better than its kind's (`m_<model>`, "Towel rail", "Wine cooler").
-export const PD_MODEL_LABELS = new Set(["towel", "multicooker", "wine", "ac"]);
+// A model with its own header icon: a wine cooler is no fridge, a portable air conditioner no fan, an e-scooter no bike.
+export const PD_MODEL_ICONS = { wine: "mdi:glass-wine", ac: "mdi:air-conditioner", bike: "mdi:bicycle-electric", scooter: "mdi:scooter-electric" };
+// Models whose own name says what the appliance is better than its kind's (`m_<model>`): "Towel rail", "Multicooker",
+// "Wine cooler", "Portable AC", "E-bike", "E-scooter".
+export const PD_MODEL_LABELS = new Set(["towel", "multicooker", "wine", "ac", "bike", "scooter"]);
 // A wine cooler keeps its bottles at 10 to 18 °C: too warm above this (°C) by default, a fridge above 8.
 export const PD_WINE_MAX_C = 18;
 // One loop of the illustrations' animations (s): steam rises, a drum turns, LEDs blink. The GIFs record one loop.

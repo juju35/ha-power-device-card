@@ -223,6 +223,15 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Xbox: "tv",
     "Console de jeux": "tv",
     Spielkonsole: "tv",
+    "Game console": "tv",
+    "Consola de videojuegos": "tv",
+    "Herní konzole": "tv",
+    "DVD player": "tv",
+    // A record player is no TV, nor a bare console (a console table).
+    "Record player": "plug",
+    "Vinyl player": "plug",
+    Console: "plug",
+    "Lampe console": "plug",
     "Écran PC": "monitor",
     Monitor: "monitor",
     "PC gaming": "pc",
@@ -339,6 +348,12 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     // An e-bike or an e-scooter, its charger too — before the phone charger and the tools' battery charger.
     "E-bike": "ebike",
     "Vélo électrique": "ebike",
+    // An exercise bike is no e-bike.
+    "Vélo d'appartement": "plug",
+    "Home trainer": "plug",
+    "Exercise bike": "plug",
+    Heimtrainer: "plug",
+    Cyclette: "plug",
     VAE: "ebike",
     Pedelec: "ebike",
     "Chargeur vélo": "ebike",
@@ -1853,6 +1868,9 @@ test("the bread maker's phase from its power: a stretch held above bake for 3 mi
   const d = pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-6, 0]]), cur, 300, now);
   assert.deepEqual([d.done, (now - d.doneSince) / m], [true, 6]);
   assert.equal(pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-4, 0]]), cur, 300, now).phase, "baking", "under it for 4 min only");
+  // Kept warm after baking: short pulses of its element well apart do not bake again.
+  const warm = pd.pdBakePhase(pts([[-60, 100], [-30, 500], [-12, 0], [-8, 450], [-7.5, 0], [-4, 450], [-3.5, 0]]), cur, 300, now);
+  assert.deepEqual([warm.done, (now - warm.doneSince) / m], [true, 12], "done since the loaf was baked");
 });
 
 // A dehumidifier's compressor all day on its humidistat: 30 min drying at 210 W, 30 min resting on its fan's few watts.
@@ -1939,6 +1957,10 @@ test("a dehumidifier's tank full: not drying for over 10 minutes, 5 points above
   // Switched off at the plug, or no humidity sensor: no alert.
   assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "68", { sw: "off" })))._items.state, "idle");
   assert.equal((await dry({ ...DRY, humidity: undefined }, dehumidHass("3", [[-40, 210], [-25, 3]], "68")))._items.alert, undefined);
+  // Not run in the 24 hours read (put away, switched off on its own button): no tank to fill, no alert.
+  const idle = makeHass({ watts: "1", history: [[-1440, 1]] });
+  idle.states = { ...idle.states, "sensor.laundry_humidity": st("sensor.laundry_humidity", "68", { device_class: "humidity", unit_of_measurement: "%" }) };
+  assert.equal((await dry(DRY, idle))._items.alert, undefined);
   // The humidity sensor unavailable: no alert.
   assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "unavailable")))._items.alert, undefined);
 });
