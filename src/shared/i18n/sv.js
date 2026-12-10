@@ -235,5 +235,11 @@ export default {
     ed_no_heat_alert: "Varna om den inte har värmt",
     ed_no_heat_alert_helper: "Varmvattenberedare med lågpris: en varning efter två lågprisperioder i rad (över 36 h) utan uppvärmning",
     st_off_peak_ended: "Lågpris slut",
+    k_fan: "Fläkt",
+    m_fan: "Golvfläkt",
+    m_ac: "Portabel luftkonditionering",
+    st_on: "På",
+    on_for: "På i {d}",
+    on_today: "På {d} i dag",
   },
 };

@@ -237,5 +237,11 @@ export default {
     ed_no_heat_alert: "Upozorniť, ak nehrial",
     ed_no_heat_alert_helper: "Ohrievač vody s nízkou tarifou: upozornenie po dvoch obdobiach nízkej tarify za sebou (viac ako 36 h) bez ohrevu",
     st_off_peak_ended: "Nízka tarifa skončila",
+    k_fan: "Ventilátor",
+    m_fan: "Stojanový ventilátor",
+    m_ac: "Mobilná klimatizácia",
+    st_on: "Zapnutý",
+    on_for: "Zapnutý {d}",
+    on_today: "Dnes zapnutý {d}",
   },
 };

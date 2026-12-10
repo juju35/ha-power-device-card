@@ -235,5 +235,11 @@ export default {
     ed_no_heat_alert: "Advar hvis den ikke har varmet",
     ed_no_heat_alert_helper: "Vandvarmer med lavlast: en advarsel efter to lavlastperioder i træk (over 36 t) uden opvarmning",
     st_off_peak_ended: "Lavlast slut",
+    k_fan: "Ventilator",
+    m_fan: "Standerventilator",
+    m_ac: "Mobilt aircondition-anlæg",
+    st_on: "Tændt",
+    on_for: "Tændt i {d}",
+    on_today: "Tændt {d} i dag",
   },
 };

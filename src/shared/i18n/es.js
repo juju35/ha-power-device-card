@@ -235,5 +235,11 @@ export default {
     ed_no_heat_alert: "Alertar si no ha calentado",
     ed_no_heat_alert_helper: "Termo con horas valle: una alerta tras dos periodos valle seguidos (más de 36 h) sin calentar",
     st_off_peak_ended: "Horas valle terminadas",
+    k_fan: "Ventilador",
+    m_fan: "Ventilador de pie",
+    m_ac: "Aire acondicionado portátil",
+    st_on: "Encendido",
+    on_for: "Encendido desde hace {d}",
+    on_today: "{d} encendido hoy",
   },
 };

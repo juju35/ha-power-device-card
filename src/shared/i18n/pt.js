@@ -235,5 +235,11 @@ export default {
     ed_no_heat_alert: "Alertar se não aqueceu",
     ed_no_heat_alert_helper: "Termoacumulador com horas de vazio: um alerta após dois períodos de vazio seguidos (mais de 36 h) sem aquecer",
     st_off_peak_ended: "Horas de vazio terminadas",
+    k_fan: "Ventoinha",
+    m_fan: "Ventoinha de pé",
+    m_ac: "Ar condicionado portátil",
+    st_on: "Ligado",
+    on_for: "Ligado há {d}",
+    on_today: "{d} ligado hoje",
   },
 };

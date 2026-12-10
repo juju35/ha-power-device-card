@@ -237,5 +237,11 @@ export default {
     ed_no_heat_alert: "Alertă dacă nu a încălzit",
     ed_no_heat_alert_helper: "Boiler cu tarif redus: o alertă după două intervale cu tarif redus la rând (peste 36 h) fără încălzire",
     st_off_peak_ended: "Tarif redus încheiat",
+    k_fan: "Ventilator",
+    m_fan: "Ventilator cu picior",
+    m_ac: "Aer condiționat portabil",
+    st_on: "Pornit",
+    on_for: "Pornit de {d}",
+    on_today: "Pornit {d} azi",
   },
 };

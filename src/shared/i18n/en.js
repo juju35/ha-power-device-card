@@ -235,5 +235,11 @@ export default {
     ed_no_heat_alert: "Alert when it didn't heat",
     ed_no_heat_alert_helper: "Water heater with off-peak hours: an alert after two off-peak windows in a row (over 36 h) with no heat-up",
     st_off_peak_ended: "Off-peak ended",
+    k_fan: "Fan",
+    m_fan: "Pedestal fan",
+    m_ac: "Portable AC",
+    st_on: "On",
+    on_for: "On for {d}",
+    on_today: "{d} on today",
   },
 };

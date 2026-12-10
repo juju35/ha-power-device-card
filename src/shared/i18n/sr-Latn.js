@@ -238,5 +238,11 @@ export default {
     ed_no_heat_alert: "Upozori ako nije grejao",
     ed_no_heat_alert_helper: "Bojler sa jeftinom tarifom: upozorenje posle dva uzastopna perioda jeftine tarife (preko 36 h) bez grejanja",
     st_off_peak_ended: "Jeftina tarifa završena",
+    k_fan: "Ventilator",
+    m_fan: "Stojeći ventilator",
+    m_ac: "Prenosni klima uređaj",
+    st_on: "Uključen",
+    on_for: "Uključen {d}",
+    on_today: "Danas uključen {d}",
   },
 };

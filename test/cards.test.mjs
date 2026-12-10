@@ -140,6 +140,50 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Warmwasserpumpe: "plug",
     Termostato: "plug",
     "Four à convection": "plug",
+    // A fan or a portable air conditioner — but a fan heater is a radiator, a heat pump is not one, and a PC's or a
+    // server's fan stays with them.
+    Ventilateur: "fan",
+    "Ventilo chambre": "fan",
+    "Tower fan": "fan",
+    "Desk fan": "fan",
+    Standventilator: "fan",
+    Ventilador: "fan",
+    Ventilatore: "fan",
+    Wentylator: "fan",
+    Ventilátor: "fan",
+    Fläkt: "fan",
+    Вентилатор: "fan",
+    Вентилятор: "fan",
+    Ανεμιστήρας: "fan",
+    "Clim mobile": "fan",
+    Climatiseur: "fan",
+    "Climatiseur portable": "fan",
+    "Air conditioner": "fan",
+    "Portable AC": "fan",
+    "Mobiles Klimagerät": "fan",
+    "Aire acondicionado portátil": "fan",
+    "Condizionatore portatile": "fan",
+    "Mobiele airco": "fan",
+    "Klimatyzator przenośny": "fan",
+    Климатик: "fan",
+    Кондиционер: "fan",
+    Кондиціонер: "fan",
+    "Mobil klíma": "fan",
+    Κλιματιστικό: "fan",
+    Heizlüfter: "radiator",
+    "Fan heater": "radiator",
+    "Ventilateur chauffage": "radiator",
+    Convecteur: "radiator",
+    "Pompe à chaleur": "plug",
+    PAC: "plug",
+    "Clim PAC": "plug",
+    "Heat pump": "plug",
+    Wärmepumpe: "plug",
+    "Ventilateur de PC": "pc",
+    "PC fan": "pc",
+    "Server fan": "homelab",
+    "Ventilateur baie serveur": "homelab",
+    "Laptop cooling fan": "laptop",
   };
   for (const [name, kind] of Object.entries(cases)) assert.equal(pd.pdKindOf(name), kind, name);
   for (const k of pd.PD_KINDS) assert.ok(pd.PD_I18N.en[`k_${k}`], `k_${k}`);
@@ -784,6 +828,60 @@ test("Christmas tree: lit or off (no cycles), lit today, 3 W by default, its sea
   assert.equal(off._items.state, "idle");
   assert.equal(off._label(off._items), "Off");
   assert.doesNotMatch(off.shadowRoot.innerHTML, /class="cal"/);
+});
+
+test("a fan: on or off, never done, how long it stayed on today, its speed from its power; a portable AC", async (t) => {
+  // This morning's hour on is 5 h before now: pin the clock in the afternoon.
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const realNow = Date.now;
+  const realPdNow = pd.Date.now;
+  Date.now = () => afternoon;
+  pd.Date.now = () => afternoon;
+  t.after(() => {
+    Date.now = realNow;
+    pd.Date.now = realPdNow;
+  });
+  const shown = async (watts, history, config = {}) => {
+    const card = make("power-device-card", { ...FRYER, title: "Ventilateur", animations: false, price: 0.25, ...config }, makeHass({ watts, history }));
+    await settle();
+    return card;
+  };
+  // On for 40 minutes at its top speed (45 W, after an hour at 25 W this morning).
+  const on = await shown("45", [[-1440, 0], [-300, 25], [-240, 0.4], [-40, 45]]);
+  let m = on._items;
+  assert.equal(m.kind, "fan");
+  assert.equal(m.model, "fan");
+  assert.equal(m.state, "running");
+  assert.equal(on._label(m), "On");
+  assert.equal(on._line(m), "On for 40 min");
+  assert.equal(on._icon(m), "mdi:fan");
+  assert.equal(m.speed, 3);
+  assert.deepEqual(json(on._tileList(m).map((t) => t[1])), ["t_today", "t_cost", "t_peak"]);
+  assert.match(on._chips(m), /1 h 40 on today/);
+  assert.doesNotMatch(on._chips(m), /cycle/i, "no cycles");
+  const html = on.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-living"/);
+  // Its slowest speed: the blades turn slower.
+  assert.equal((await shown("20", [[-1440, 0], [-300, 45], [-240, 0.4], [-40, 20]]))._items.speed, 1);
+  // Turned off five minutes ago: off, not done.
+  const off = await shown("0", [[-1440, 0], [-60, 40], [-5, 0]]);
+  m = off._items;
+  assert.equal(m.state, "idle");
+  assert.equal(off._label(m), "Off");
+  assert.equal(m.speed, 0);
+  // A portable air conditioner, by its name or its model: its icon and its window.
+  const ac = await shown("850", [[-1440, 0], [-20, 850]], { title: "Clim mobile" });
+  assert.equal(ac._items.model, "ac");
+  assert.equal(ac._icon(ac._items), "mdi:air-conditioner");
+  assert.match(ac.shadowRoot.innerHTML, />18°</, "its display while it cools");
+  assert.equal((await shown("850", [[-1440, 0], [-20, 850]], { model: "ac" }))._items.model, "ac");
+});
+
+test("a fan's speed from its power against the day's peak", () => {
+  assert.equal(pd.pdSpeed(45, 45), 3);
+  assert.equal(pd.pdSpeed(32, 45), 2);
+  assert.equal(pd.pdSpeed(20, 45), 1);
+  assert.equal(pd.pdSpeed(20, 0), 3, "no peak known: its top speed");
 });
 
 test("a microwave (#42): in the kitchen, its countdown while it runs, its clock alone on standby, dark when off", async () => {

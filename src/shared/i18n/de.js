@@ -235,5 +235,11 @@ export default {
     ed_no_heat_alert: "Warnen, wenn er nicht geheizt hat",
     ed_no_heat_alert_helper: "Warmwasserspeicher mit Niedertarifzeiten: ein Alarm nach zwei Niedertarifzeiten in Folge (über 36 h) ohne Aufheizen",
     st_off_peak_ended: "Niedertarif beendet",
+    k_fan: "Ventilator",
+    m_fan: "Standventilator",
+    m_ac: "Mobiles Klimagerät",
+    st_on: "An",
+    on_for: "An seit {d}",
+    on_today: "Heute {d} an",
   },
 };

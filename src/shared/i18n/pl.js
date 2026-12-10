@@ -237,5 +237,11 @@ export default {
     ed_no_heat_alert: "Ostrzegaj, gdy nie grzał",
     ed_no_heat_alert_helper: "Podgrzewacz wody z tanią taryfą: ostrzeżenie po dwóch kolejnych okresach taniej taryfy (ponad 36 h) bez grzania",
     st_off_peak_ended: "Tania taryfa zakończona",
+    k_fan: "Wentylator",
+    m_fan: "Wentylator stojący",
+    m_ac: "Klimatyzator przenośny",
+    st_on: "Włączony",
+    on_for: "Włączony od {d}",
+    on_today: "Dziś włączony {d}",
   },
 };

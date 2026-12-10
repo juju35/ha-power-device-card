@@ -235,5 +235,11 @@ export default {
     ed_no_heat_alert: "Figyelmeztetés, ha nem fűtött",
     ed_no_heat_alert_helper: "Vízmelegítő kedvezményes órákkal: figyelmeztetés két egymást követő kedvezményes időszak (több mint 36 óra) után fűtés nélkül",
     st_off_peak_ended: "Kedvezményes idő vége",
+    k_fan: "Ventilátor",
+    m_fan: "Állóventilátor",
+    m_ac: "Mobil klíma",
+    st_on: "Bekapcsolva",
+    on_for: "Bekapcsolva {d} óta",
+    on_today: "Ma {d} bekapcsolva",
   },
 };

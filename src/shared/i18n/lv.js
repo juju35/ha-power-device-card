@@ -235,5 +235,11 @@ export default {
     ed_no_heat_alert: "Brīdināt, ja nav sildījis",
     ed_no_heat_alert_helper: "Ūdens sildītājs ar lēto tarifu: brīdinājums pēc diviem secīgiem lētā tarifa periodiem (vairāk nekā 36 h) bez sildīšanas",
     st_off_peak_ended: "Lētais tarifs beidzies",
+    k_fan: "Ventilators",
+    m_fan: "Grīdas ventilators",
+    m_ac: "Mobilais gaisa kondicionieris",
+    st_on: "Ieslēgts",
+    on_for: "Ieslēgts {d}",
+    on_today: "Šodien ieslēgts {d}",
   },
 };

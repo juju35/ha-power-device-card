@@ -232,8 +232,8 @@ export class PowerDeviceCard extends RcCard {
     const longer = !!current && current.start <= from && !!prior && !prior.gap && prior.w >= threshold;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
     const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, gaps: hist?.gaps ?? null, cycles: a?.cycles, now, midnight, id: e.power });
-    // A towel rail says so, not "Radiator".
-    const kindName = this._t(kind === "radiator" && model === "towel" ? "m_towel" : `k_${kind}`);
+    // A towel rail says so, not "Radiator"; a portable air conditioner, not "Fan".
+    const kindName = this._t((kind === "radiator" && model === "towel") || (kind === "fan" && model === "ac") ? `m_${model}` : `k_${kind}`);
     const todays = a ? a.cycles.filter((x) => x.end > midnight) : [];
     const energy = est && !rcUnavailable(est) && e.dailyEnergy ? pdKwh(est) : a ? a.today : null;
     // An outbuilding's last seven days: the six before today and today.
@@ -307,6 +307,7 @@ export class PowerDeviceCard extends RcCard {
     if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, offs, gaps, cycles, now });
     if (PD_BUILDING.has(kind)) return this._building({ state, w, standbyAt, switchedOff, series, now });
     if (PD_FESTIVE.has(kind)) return this._festive({ state, w, threshold, series, now, midnight, id });
+    if (PD_ON_OFF.has(kind)) return this._onOff({ state, w, threshold, standbyAt, series, now, midnight });
     if (!PD_COLD.has(kind)) return {};
     const temp = (id) => {
       const st = id && h.states[id];
@@ -496,12 +497,7 @@ export class PowerDeviceCard extends RcCard {
   // each day's hours lit and energy (the recorder's statistics, today from the history), and the season's energy.
   _festive({ state, w, threshold, series, now, midnight, id }) {
     const lit = state !== "offline" && (w ?? 0) >= threshold;
-    let litMs = 0;
-    for (const [i, p] of (series || []).entries()) {
-      const from = Math.max(p.t, midnight);
-      const end = Math.min(series[i + 1]?.t ?? now, now);
-      if (!p.gap && p.w >= threshold && end > from) litMs += end - from;
-    }
+    const litMs = pdOnMs(series, threshold, midnight, now);
     const out = { festive: true, litMs, state: state === "offline" ? undefined : lit ? "running" : "idle" };
     const season = pdSeason(this._config.season || PD_SEASON, now);
     if (!season) return out;
@@ -510,10 +506,20 @@ export class PowerDeviceCard extends RcCard {
     return out;
   }
 
+  // What a fan adds: on or off (switched off, it has not finished a cycle: never done), how long it stayed on today,
+  // and its speed (1 to 3) from its power against the 24 hours' peak.
+  _onOff({ state, w, threshold, standbyAt, series, now, midnight }) {
+    const peak = Math.max(0, ...(series || []).filter((p) => !p.gap).map((p) => p.w));
+    const out = { onOff: true, onMs: pdOnMs(series, threshold, midnight, now), speed: state === "running" ? pdSpeed(w, peak) : 0 };
+    if (state === "done") out.state = (w ?? 0) >= standbyAt ? "standby" : "idle";
+    return out;
+  }
+
   // The status pill's words.
   _label(m) {
     if (m.state === "alert") return this._t(`al_${m.alert}`);
     if (m.festive) return this._t(m.state === "running" ? "st_lit" : `st_${m.state}`);
+    if (m.onOff && m.state === "running") return this._t("st_on");
     if (m.water && m.state === "idle" && m.offPeakEnded) return this._t("st_off_peak_ended");
     if (m.building) return this._t(m.state === "running" ? "st_in_use" : m.state === "idle" ? "st_nothing_on" : `st_${m.state}`);
     if (m.state === "cooling") return this._t("st_cooling");
@@ -553,6 +559,7 @@ export class PowerDeviceCard extends RcCard {
   _icon(m) {
     if (m.state === "offline") return "mdi:power-plug-off-outline";
     if (m.alert === "no_heat") return "mdi:water-boiler-alert";
+    if (m.kind === "fan" && m.model === "ac") return "mdi:air-conditioner";
     return (m.building && PD_BUILDING_ICONS[m.model]) || PD_KIND_ICONS[m.kind] || "mdi:power-plug-outline";
   }
 
@@ -574,6 +581,7 @@ export class PowerDeviceCard extends RcCard {
       return this._t("night_line");
     }
     if (m.festive) return this._t(m.state === "running" ? "lit_for" : `st_${m.state}`, { d: this._ran(m, now) });
+    if (m.onOff && m.state === "running") return m.since ? this._t("on_for", { d: this._ran(m, now) }) : this._t("st_on");
     if (m.building) {
       if (m.state === "running" && m.since) return this._t("in_use_for", { d: this._ran(m, now) });
       if (m.state === "running") return this._t("st_in_use");
@@ -627,6 +635,7 @@ export class PowerDeviceCard extends RcCard {
           temp: m.temp ? `${Math.round(m.temp.v)}°` : "",
           hot: m.alert === "warm",
           clock: m.kind === "microwave" ? pdClock(this._lang()) : "",
+          speed: m.speed,
           alarm: m.alert === "no_heat",
         });
     return `
@@ -882,7 +891,7 @@ export class PowerDeviceCard extends RcCard {
       lit: ["clock", "t_lit_today", m.litMs != null ? (m.litMs >= 60000 ? [pdDur(m.litMs), ""] : ["0", "min"]) : null],
     };
     if (m.state === "offline") return [];
-    return (m.festive ? ["lit", "today", "cost"] : m.building ? ["today", "cost", "week", "peak"] : m.cold ? ["duty", "today", "cost", "cycle"] : ["cycle", "today", "cost", "peak"])
+    return (m.festive ? ["lit", "today", "cost"] : m.onOff ? ["today", "cost", "peak"] : m.building ? ["today", "cost", "week", "peak"] : m.cold ? ["duty", "today", "cost", "cycle"] : ["cycle", "today", "cost", "peak"])
       .map((k) => all[k])
       .filter((t) => t[2])
       .slice(0, 3);
@@ -908,6 +917,11 @@ export class PowerDeviceCard extends RcCard {
       if (m.cycles) out.push([PD_SVG.cycle, this._tn("heats", m.cycles)]);
       if (m.heatAvg) out.push([PD_SVG.clock, this._t("avg_heat", { d: pdDur(m.heatAvg) })]);
       if (m.cutoff != null) out.push([PD_SVG.thermo, this._t(m.cutoffEst ? "cutoff_est" : "cutoff_at", { t: this._hm(m.cutoff) })]);
+      return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
+    }
+    // A fan: how long it stayed on today, not its cycles.
+    if (m.onOff) {
+      if (m.onMs >= 60000) out.push([PD_SVG.clock, this._t("on_today", { d: pdDur(m.onMs) })]);
       return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
     }
     if (m.phase && m.offIn > 0) out.push([PD_SVG.clock, this._t("auto_off_in", { d: pdDur(m.offIn) })]);

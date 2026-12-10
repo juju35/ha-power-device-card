@@ -237,5 +237,11 @@ export default {
     ed_no_heat_alert: "Opozori, če ni grel",
     ed_no_heat_alert_helper: "Grelnik vode z nizko tarifo: opozorilo po dveh zaporednih obdobjih nizke tarife (več kot 36 h) brez gretja",
     st_off_peak_ended: "Nizka tarifa končana",
+    k_fan: "Ventilator",
+    m_fan: "Stoječi ventilator",
+    m_ac: "Prenosna klimatska naprava",
+    st_on: "Vklopljen",
+    on_for: "Vklopljen {d}",
+    on_today: "Danes vklopljen {d}",
   },
 };

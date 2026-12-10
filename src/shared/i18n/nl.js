@@ -235,5 +235,11 @@ export default {
     ed_no_heat_alert: "Waarschuwen als hij niet heeft verwarmd",
     ed_no_heat_alert_helper: "Boiler met daluren: een waarschuwing na twee daluurperiodes op rij (meer dan 36 u) zonder opwarmen",
     st_off_peak_ended: "Daluren voorbij",
+    k_fan: "Ventilator",
+    m_fan: "Staande ventilator",
+    m_ac: "Mobiele airco",
+    st_on: "Aan",
+    on_for: "Aan sinds {d}",
+    on_today: "Vandaag {d} aan",
   },
 };

@@ -29,6 +29,7 @@ export const PD_KIND_ICONS = {
   monitor: "mdi:monitor-multiple",
   pc: "mdi:desktop-tower-monitor",
   piano: "mdi:piano",
+  fan: "mdi:fan",
   multiplug: "mdi:power-socket-eu",
   plug: "mdi:power-plug-outline",
   outbuilding: "mdi:home-variant-outline",
@@ -64,8 +65,8 @@ export const PD_SEASON = "12-01/01-06";
 // A tree's season, from the recorder's hourly statistics, is fetched again after this long.
 export const PD_SEASON_MS = 30 * 60000;
 // A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries, a microwave waits while the food
-// is stirred or defrosts; a kettle's cycle ends at once.
-export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, homelab: 2, pc: 2, water_heater: 2 };
+// is stirred or defrosts, a fan is switched off and on again between speeds; a kettle's cycle ends at once.
+export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, fan: 2, homelab: 2, pc: 2, water_heater: 2 };
 // A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak
 // contactor, not by its thermostat.
 export const PD_CONTACTOR_MS = 5 * 60000;
