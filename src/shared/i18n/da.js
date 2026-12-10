@@ -43,6 +43,8 @@ export default {
     zoom_out: "Tilbage til den kompakte visning",
     ed_zoom: "Zoomknap",
     ed_zoom_helper: "Skifter fra minikortet til hele kortet og tilbage",
+    ed_show_power: "Tænd/sluk-knap sammenfoldet",
+    ed_show_power_helper: "Stikkets tænd/sluk-knap også i den kompakte visning",
     rooms_all: "Vis alle rum",
     rooms_check: "Kun rum, der kræver opmærksomhed",
     ed_sort: "Sortering",

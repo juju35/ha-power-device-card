@@ -43,6 +43,8 @@ export default {
     zoom_out: "Wróć do widoku kompaktowego",
     ed_zoom: "Przycisk powiększenia",
     ed_zoom_helper: "Przełącza minikartę na pełną kartę i z powrotem",
+    ed_show_power: "Przycisk zasilania po zwinięciu",
+    ed_show_power_helper: "Przycisk wł. / wył. gniazdka także w widoku kompaktowym",
     rooms_all: "Pokaż wszystkie pomieszczenia",
     rooms_check: "Tylko pomieszczenia wymagające uwagi",
     ed_sort: "Sortowanie",

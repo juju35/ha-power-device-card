@@ -43,6 +43,8 @@ export default {
     zoom_out: "Înapoi la vizualizarea compactă",
     ed_zoom: "Buton de zoom",
     ed_zoom_helper: "Comută între mini-card și cardul complet",
+    ed_show_power: "Buton pornire / oprire în vizualizarea restrânsă",
+    ed_show_power_helper: "Butonul de pornire / oprire al prizei și în vizualizarea compactă",
     rooms_all: "Afișează toate camerele",
     rooms_check: "Doar camerele care necesită atenție",
     ed_sort: "Sortare",

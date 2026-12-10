@@ -43,6 +43,8 @@ export default {
     zoom_out: "Tillbaka till kompakt vy",
     ed_zoom: "Zoomknapp",
     ed_zoom_helper: "Växlar mellan minikortet och hela kortet",
+    ed_show_power: "På/av-knapp hopfälld",
+    ed_show_power_helper: "Uttagets på/av-knapp även i den kompakta vyn",
     rooms_all: "Visa alla rum",
     rooms_check: "Bara rum som behöver ses över",
     ed_sort: "Sortering",

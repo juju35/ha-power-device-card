@@ -65,7 +65,7 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
       this._addZoom();
     }
 
-    _paintMini({ level, icon, status, chips, cls = "", allOff = false }) {
+    _paintMini({ level, icon, status, chips, cls = "", allOff = false, action = "" }) {
       const c = this._config;
       const nav = c.navigation_path;
       // With `allOff` the status is the "turn everything off" button, like the full card's pill.
@@ -83,7 +83,7 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
                 ${st}
               </div>
               <div class="rs">${chips}</div>
-            </div>
+            </div>${action}
           </div>
         </ha-card>`);
       this._rewire();

@@ -43,6 +43,8 @@ export default {
     zoom_out: "Atpakaļ uz kompakto skatu",
     ed_zoom: "Tālummaiņas poga",
     ed_zoom_helper: "Pārslēdz mini karti uz pilno karti un atpakaļ",
+    ed_show_power: "Ieslēgšanas poga sakļautā skatā",
+    ed_show_power_helper: "Kontaktligzdas ieslēgšanas / izslēgšanas poga arī kompaktajā skatā",
     rooms_all: "Rādīt visas telpas",
     rooms_check: "Tikai telpas, kurām jāpievērš uzmanība",
     ed_sort: "Kārtošana",

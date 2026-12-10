@@ -114,7 +114,7 @@ The appliance's kind decides its illustration and its room; it is found from the
 
 ### Power device mini
 
-`custom:power-device-mini-card` — The appliance on the same 90 px illustrated banner (two lines with `illustration: false`): the state as the status pill after the name (*Cooling*, *Door open*, *Brewing*, *Heating*…), then a fridge's, a freezer's or a radiator's temperature (and its target), a dehumidifier's humidity (and its target), or the power while it runs or stands by, how long it has run or since it finished, and today's energy as chips. The **zoom** button (top right) opens the full card in place, a click anywhere else folds it back (`zoom: false` removes the button).
+`custom:power-device-mini-card` — The appliance on the same 90 px illustrated banner (two lines with `illustration: false`): the state as the status pill after the name (*Cooling*, *Door open*, *Brewing*, *Heating*…), then a fridge's, a freezer's or a radiator's temperature (and its target), a dehumidifier's humidity (and its target), or the power while it runs or stands by, how long it has run or since it finished, and today's energy as chips. The **zoom** button (top right) opens the full card in place, a click anywhere else folds it back (`zoom: false` removes the button). With `show_power: true`, the plug's on / off button sits on the folded card too, after the title.
 
 ## Supported integrations
 
@@ -273,6 +273,7 @@ entity: sensor.kettle_power
 | `show_graph` | boolean | `true` | The 24-hour curve |
 | `animations` | boolean | `true` | Steam, drums, fans and LEDs |
 | `show_controls` | boolean | `true` | The plug's switch |
+| `show_power` | boolean | `false` | Mini card: the plug's on / off button also when folded, after the title (with a switch; `show_controls: false` still removes it) |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
 
@@ -454,10 +455,10 @@ actions:
 
 ### Power device mini
 
-| Running | Done | Zoomed in |
-|---|---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-airfryer.png" alt="Mini, running" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-washer.png" alt="Mini, done" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-zoom.png" alt="Mini, zoomed in" width="400"> |
-| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-airfryer-dark.png" alt="Mini, running, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-washer-dark.png" alt="Mini, done, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-zoom-dark.png" alt="Mini, zoomed in, dark" width="400"> |
+| Running | Done | Power button (`show_power`) | Zoomed in |
+|---|---|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-airfryer.png" alt="Mini, running" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-washer.png" alt="Mini, done" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-microwave-power.png" alt="Mini, power button" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-zoom.png" alt="Mini, zoomed in" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-airfryer-dark.png" alt="Mini, running, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-washer-dark.png" alt="Mini, done, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-microwave-power-dark.png" alt="Mini, power button, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-mini-zoom-dark.png" alt="Mini, zoomed in, dark" width="400"> |
 
 | Fridge, door open | Chest freezer | Filter coffee, brewing | Radiator, pilot wire |
 |---|---|---|---|

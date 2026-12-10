@@ -43,6 +43,8 @@ export default {
     zoom_out: "Volver a la vista compacta",
     ed_zoom: "Botón de zoom",
     ed_zoom_helper: "Cambia de la minitarjeta a la tarjeta completa y viceversa",
+    ed_show_power: "Botón de encendido plegada",
+    ed_show_power_helper: "El botón de encendido / apagado del enchufe también en la vista compacta",
     rooms_all: "Mostrar todas las habitaciones",
     rooms_check: "Solo las habitaciones que requieren atención",
     ed_sort: "Orden",

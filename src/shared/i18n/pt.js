@@ -43,6 +43,8 @@ export default {
     zoom_out: "Voltar à vista compacta",
     ed_zoom: "Botão de zoom",
     ed_zoom_helper: "Alterna entre o minicartão e o cartão completo",
+    ed_show_power: "Botão ligar / desligar recolhido",
+    ed_show_power_helper: "O botão ligar / desligar da tomada também na vista compacta",
     rooms_all: "Mostrar todas as divisões",
     rooms_check: "Só as divisões que precisam de atenção",
     ed_sort: "Ordenação",

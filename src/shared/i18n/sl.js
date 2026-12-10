@@ -43,6 +43,8 @@ export default {
     zoom_out: "Nazaj na strnjen pogled",
     ed_zoom: "Gumb za povečavo",
     ed_zoom_helper: "Preklopi mini kartico v celotno kartico in nazaj",
+    ed_show_power: "Gumb za vklop / izklop v strnjenem pogledu",
+    ed_show_power_helper: "Gumb za vklop / izklop vtičnice tudi v strnjenem pogledu",
     rooms_all: "Prikaži vse prostore",
     rooms_check: "Samo prostori, ki potrebujejo pozornost",
     ed_sort: "Razvrščanje",

@@ -43,6 +43,8 @@ export default {
     zoom_out: "Zurück zur kompakten Ansicht",
     ed_zoom: "Zoom-Schaltfläche",
     ed_zoom_helper: "Wechselt von der Mini-Karte zur vollständigen Karte und zurück",
+    ed_show_power: "Ein/Aus-Taste eingeklappt",
+    ed_show_power_helper: "Die Ein/Aus-Taste der Steckdose auch in der kompakten Ansicht",
     rooms_all: "Alle Räume anzeigen",
     rooms_check: "Nur die Räume, die Aufmerksamkeit brauchen",
     ed_sort: "Sortierung",

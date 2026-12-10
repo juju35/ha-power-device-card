@@ -43,6 +43,8 @@ export default {
     zoom_out: "Revenir à la vue compacte",
     ed_zoom: "Bouton zoom",
     ed_zoom_helper: "Bascule la mini-carte en carte complète, et inversement",
+    ed_show_power: "Bouton marche / arrêt replié",
+    ed_show_power_helper: "Le bouton marche / arrêt de la prise aussi en vue repliée",
     rooms_all: "Afficher toutes les pièces",
     rooms_check: "Seulement les pièces à surveiller",
     ed_sort: "Tri",
