@@ -1136,13 +1136,13 @@ export class PowerDeviceCard extends RcCard {
     .pic { flex: none; width: 64px; height: 64px; display: flex; align-items: flex-end; justify-content: center; }
     .pic img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; }
     .pic.dim img { opacity: .75; }
-    /* The plug's switch: smoked glass, outlined, never filled; on, its icon and its ring in the state's colour. */
+    /* The plug's switch: no filled button (ha-* charter) — a see-through face with a 1 px outline at 18 % of the text
+       colour, a light accent tint on hover; on, its outline, its icon in the state's colour. border-box: same size. */
     .pw { all: unset; box-sizing: border-box; flex: none; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
-          color: var(--secondary-text-color); background: color-mix(in srgb, var(--primary-text-color, #212121) 4%, transparent);
-          box-shadow: inset 0 0 0 1px var(--divider-color, rgba(127,127,127,.3)); }
-    .pw.on { color: color-mix(in srgb, var(--c) 75%, var(--primary-text-color, #212121)); background: color-mix(in srgb, var(--c) 8%, transparent);
-             box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
-    .pw:hover { background: color-mix(in srgb, var(--c) 16%, transparent); }
+          color: var(--secondary-text-color); background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+    .pw.on { color: var(--c); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+    .pw:hover { background: color-mix(in srgb, var(--c) 8%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+    .pw.on:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
     .pw:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .pw svg { width: 24px; height: 24px; }
     /* The timer: its ring around the power button, the hourglass badge that opens its popup at the top of the card. */
@@ -1154,7 +1154,7 @@ export class PowerDeviceCard extends RcCard {
     .t-paused .tring .tfg { stroke-dasharray: none; stroke: var(--secondary-text-color); opacity: .6; }
     .tmb { all: unset; box-sizing: border-box; position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
            display: grid; place-items: center; color: var(--secondary-text-color); background: var(--card-background-color, var(--ha-card-background, #fff));
-           border: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
+           border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
     .t-active .tmb, .t-paused .tmb { color: color-mix(in srgb, var(--c) 75%, var(--primary-text-color, #212121)); }
     .tmb svg { width: 13px; height: 13px; }
     .tmb:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
@@ -1166,14 +1166,16 @@ export class PowerDeviceCard extends RcCard {
     .tph > svg { width: 18px; height: 18px; flex: none; color: var(--c); }
     .tph span { flex: 1; min-width: 0; }
     .tps, .tcs { display: flex; flex-wrap: wrap; gap: 6px; }
-    /* The popup's buttons (presets, −/+, pause, resume, cancel): smoked glass, outlined, never filled. */
+    /* The popup's buttons (presets, −/+, pause, resume, cancel): the same outline on a see-through face, never filled;
+       the presets' padding is 1 px less than before the outline, so every button keeps its size. */
     .tp, .tc { all: unset; box-sizing: border-box; cursor: pointer; display: inline-grid; place-items: center; color: var(--primary-text-color);
-               background: color-mix(in srgb, var(--primary-text-color, #212121) 4%, transparent); box-shadow: inset 0 0 0 1px var(--divider-color, rgba(127,127,127,.3)); }
-    .tp { padding: 6px 12px; border-radius: 16px; font-size: 13px; }
+               background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+    .tp { padding: 5px 11px; border-radius: 16px; font-size: 13px; }
     .tc { width: 36px; height: 36px; border-radius: 50%; }
-    .tc.tx { width: 30px; height: 30px; background: none; box-shadow: none; color: var(--secondary-text-color); }
+    .tc.tx { width: 30px; height: 30px; background: none; border: none; color: var(--secondary-text-color); }
     .tc svg { width: 18px; height: 18px; }
-    .tp:hover, .tc:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
+    .tp:hover, .tc:hover { background: color-mix(in srgb, var(--c) 8%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+    .tc.tx:hover { border: none; }
     .tp:focus-visible, .tc:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .warn { margin-top: 8px; font-size: 12px; color: #c92a2a; }
     /* The 24-hour curve. */
@@ -1303,12 +1305,14 @@ export class PowerDeviceCard extends RcCard {
     ha-card:has(.mini > .pw.sm) .head > .zoom { position: absolute; top: 0; right: 0; margin: 0; }
     .mini:has(> .pw.sm) { min-height: 64px; }
     .mini > .pw.sm { align-self: flex-end; }
-    .banner .pw.sm { color: var(--bs); background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(13,42,69,.12); }
-    .banner .pw.sm.on { color: var(--ic); background: color-mix(in srgb, var(--c) 22%, rgba(255,255,255,.7)); }
-    .banner.night .pw.sm { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-    .banner.night .pw.sm.on { background: color-mix(in srgb, var(--c) 30%, rgba(8,18,38,.55)); }
-    .banner .pw.sm:hover { background: color-mix(in srgb, var(--c) 30%, rgba(255,255,255,.75)); }
-    .banner.night .pw.sm:hover { background: color-mix(in srgb, var(--c) 36%, rgba(255,255,255,.12)); }
+    /* On the banner: the same outline (at 18 % of the banner's text colour), on the frosted face of the zoom button beside
+       it so it stays readable over the drawing; on, the outline and the icon in the state's colour, never a tinted fill. */
+    .banner .pw.sm { color: var(--bs); background: rgba(255,255,255,.55); border-color: color-mix(in srgb, var(--bt) 18%, transparent); }
+    .banner .pw.sm.on { color: var(--ic); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+    .banner.night .pw.sm { background: rgba(255,255,255,.12); }
+    .banner .pw.sm:hover { background: color-mix(in srgb, var(--c) 8%, rgba(255,255,255,.62)); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+    .banner.night .pw.sm:hover { background: color-mix(in srgb, var(--c) 8%, rgba(255,255,255,.12)); }
+    .banner .pw.sm.on:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
     .banner.night .r { background: rgba(10,20,40,.4); }
     .banner.night .r.pill { color: color-mix(in srgb, var(--c) 45%, #fff); background: rgba(10,20,40,.55); }
   `;
