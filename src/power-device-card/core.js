@@ -110,31 +110,6 @@ export const PD_MIN_HEAT_MS = 10 * 60000;
 // without a heat-up and the two off-peak windows before them, each wholly covered (whole-day windows too).
 export const PD_WATER_HISTORY_MS = 72 * 3600000;
 
-// The status pill's place, decided by measurement after each render and each new width (the same rule on every
-// ha-* card): on the title row, right after the title, only when the whole title and the pill's whole label fit there;
-// otherwise on its own line under the subtitle; when the label is still cut there, or the text leaves the banner or
-// runs over its ground strip, its dot alone on the title row. A card of 200 px or less shows the dot alone (CSS).
-export const pdPlacePill = (head, row, ground) => {
-  if (!head) return;
-  head.removeAttribute("data-wrap");
-  head.removeAttribute("data-dot");
-  const pill = row.querySelector(":scope > .bpill, :scope > .pill");
-  const text = pill?.querySelector(".bpt, .pt");
-  if (!text?.getBoundingClientRect || text.getBoundingClientRect().width <= 1) return;
-  const name = row.querySelector(".title");
-  const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-  const title = name ? (name.scrollWidth > name.clientWidth ? name.scrollWidth : name.getBoundingClientRect().width) + gap : 0;
-  if (title + pill.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.5) return;
-  head.setAttribute("data-wrap", "");
-  const box = row.parentElement.getBoundingClientRect();
-  const frame = head.getBoundingClientRect();
-  const out = ground && (box.bottom > ground.getBoundingClientRect().top + 0.5 || box.top < frame.top - 0.5);
-  if (text.scrollWidth > text.clientWidth + 0.5 || out) {
-    head.removeAttribute("data-wrap");
-    head.setAttribute("data-dot", "");
-  }
-};
-
 // A timer's auto-off: the presets of its popup (minutes) and the step of its − / + buttons.
 export const PD_TIMER_PRESETS = [15, 30, 60, 120];
 export const PD_TIMER_STEP_MIN = 15;

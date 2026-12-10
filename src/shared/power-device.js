@@ -534,3 +534,41 @@ export const pdCostOf = (points, prices, from, now) => {
   }
   return { kwh, cost };
 };
+
+// The status pill's place, decided by measurement after each render and each new width (the same rule on every
+// ha-* card): on the title row, right after the title, only when the whole title and the pill's whole label fit there;
+// otherwise on its own line under the subtitle; when the label is still cut there, or the text leaves the banner or
+// runs over its ground strip, its dot alone on the title row. A card of 200 px or less shows the dot alone (CSS).
+// A text's whole width (px, fractional), cut or not: its text measured by a range, which neither the ellipsis nor the
+// box clips — scrollWidth and clientWidth are whole pixels, so a text cut by less than one went unseen.
+export const pdTextWidth = (el) => {
+  let w = 0;
+  try {
+    const range = el.ownerDocument.createRange();
+    range.selectNodeContents(el);
+    w = range.getBoundingClientRect().width;
+  } catch {
+    // No range (an old engine): the box's measures below.
+  }
+  return Math.max(w, el.scrollWidth > el.clientWidth ? el.scrollWidth : el.getBoundingClientRect().width);
+};
+export const pdPlacePill = (head, row, ground) => {
+  if (!head) return;
+  head.removeAttribute("data-wrap");
+  head.removeAttribute("data-dot");
+  const pill = row.querySelector(":scope > .bpill, :scope > .pill");
+  const text = pill?.querySelector(".bpt, .pt");
+  if (!text?.getBoundingClientRect || text.getBoundingClientRect().width <= 1) return;
+  const name = row.querySelector(".title");
+  const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+  const title = name ? pdTextWidth(name) + gap : 0;
+  if (title + pill.getBoundingClientRect().width <= row.getBoundingClientRect().width + 0.05) return;
+  head.setAttribute("data-wrap", "");
+  const box = row.parentElement.getBoundingClientRect();
+  const frame = head.getBoundingClientRect();
+  const out = ground && (box.bottom > ground.getBoundingClientRect().top + 0.5 || box.top < frame.top - 0.5);
+  if (pdTextWidth(text) > text.getBoundingClientRect().width + 0.05 || out) {
+    head.removeAttribute("data-wrap");
+    head.setAttribute("data-dot", "");
+  }
+};

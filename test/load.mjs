@@ -63,6 +63,8 @@ export const load = () => {
     // Looked up at each call, so a test's mock timers (t.mock.timers) apply.
     setTimeout: (...a) => globalThis.setTimeout(...a),
     clearTimeout: (id) => globalThis.clearTimeout(id),
+    // The status pill's placement reads the title row's gap.
+    getComputedStyle: () => ({ columnGap: "8px" }),
   };
   // window-level listeners (Escape on the confirmation popup), fired by hand with window.fire(type, ev).
   const winListeners = {};
@@ -89,7 +91,7 @@ export const load = () => {
   const code = [read("shared"), ...cards.map((c) => `{\n${read(c)}}\n`)].join("\n");
   return vm.runInContext(
     `${code}
-    ({ RcCard, RC_I18N, PD_I18N, PD_KINDS, PD_MODELS, rcLang, Date, pdFind, pdDevices, pdAnalyse, pdPoints, pdPrice, pdCostOf, pdKindOf, pdClock, pdCookPhases, pdBakePhase, pdSpeed, pdQuiet, pdModelOf, pdSeason, pdSeasonDays, pdOffPeak, pdOffPeakHours, pdOffPeakBad, pdHours, pdMergeWindows, pdOffPeakEntity, pdOnSpans, pdSpans, pdCover, pdGaps, pdMissed, customElements, window,
+    ({ RcCard, RC_I18N, PD_I18N, PD_KINDS, PD_MODELS, rcLang, Date, pdFind, pdDevices, pdAnalyse, pdPoints, pdPrice, pdCostOf, pdKindOf, pdClock, pdCookPhases, pdBakePhase, pdPlacePill, pdTextWidth, pdSpeed, pdQuiet, pdModelOf, pdSeason, pdSeasonDays, pdOffPeak, pdOffPeakHours, pdOffPeakBad, pdHours, pdMergeWindows, pdOffPeakEntity, pdOnSpans, pdSpans, pdCover, pdGaps, pdMissed, customElements, window,
        cards: Object.fromEntries(${JSON.stringify([...cards, "power-device-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 - 2026-12-10
+
+### Fixes
+- Status pill: a title cut by less than a pixel no longer keeps the pill on the title row with the title ending in « … » (*Multicook…* + *Keeping warm*). The title's and the label's whole widths are now measured from their text (fractional), not from the whole-pixel scroll and client widths, which missed a cut under one pixel; the pill then goes under the subtitle (or shows its dot alone when its label is still cut there).
 ## 1.10.0 - 2026-12-10
 
 ### Features
