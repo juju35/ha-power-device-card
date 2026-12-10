@@ -43,6 +43,8 @@ export default {
     zoom_out: "Back to the compact view",
     ed_zoom: "Zoom button",
     ed_zoom_helper: "Switches the mini card to the full card and back",
+    ed_show_power: "Power button when folded",
+    ed_show_power_helper: "The plug's on / off button also in the compact view",
     rooms_all: "Show every room",
     rooms_check: "Only the rooms needing a look",
     ed_sort: "Sort",

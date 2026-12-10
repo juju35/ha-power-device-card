@@ -43,6 +43,8 @@ export default {
     zoom_out: "Torna alla vista compatta",
     ed_zoom: "Pulsante zoom",
     ed_zoom_helper: "Passa dalla mini scheda alla scheda completa e viceversa",
+    ed_show_power: "Pulsante di accensione compatta",
+    ed_show_power_helper: "Il pulsante di accensione / spegnimento della presa anche nella vista compatta",
     rooms_all: "Mostra tutte le stanze",
     rooms_check: "Solo le stanze da controllare",
     ed_sort: "Ordinamento",

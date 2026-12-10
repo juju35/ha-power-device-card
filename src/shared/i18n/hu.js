@@ -43,6 +43,8 @@ export default {
     zoom_out: "Vissza a kompakt nézethez",
     ed_zoom: "Nagyítás gomb",
     ed_zoom_helper: "Vált a mini kártya és a teljes kártya között",
+    ed_show_power: "Be/ki gomb összecsukva",
+    ed_show_power_helper: "A konnektor be/ki gombja a kompakt nézetben is",
     rooms_all: "Minden helyiség megjelenítése",
     rooms_check: "Csak a figyelmet igénylő helyiségek",
     ed_sort: "Rendezés",

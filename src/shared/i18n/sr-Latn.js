@@ -44,6 +44,8 @@ export default {
     zoom_out: "Nazad na kompaktni prikaz",
     ed_zoom: "Dugme za uvećanje",
     ed_zoom_helper: "Prebacuje mini karticu na pun prikaz i nazad",
+    ed_show_power: "Dugme za uključivanje u skupljenom prikazu",
+    ed_show_power_helper: "Dugme za uključivanje / isključivanje utičnice i u sažetom prikazu",
     rooms_all: "Prikaži svaku sobu",
     rooms_check: "Samo sobe koje zahtevaju pažnju",
     ed_sort: "Sortiranje",

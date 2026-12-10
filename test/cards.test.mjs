@@ -564,6 +564,30 @@ test("mini card: the banner with the state, the power and today's energy as chip
   assert.match(html, /Today 0\.42 kWh/);
 });
 
+test("mini card: show_power puts the plug's switch on the folded card, without navigating", async () => {
+  const hass = makeHass({ history: HISTORY });
+  const plain = make("power-device-mini-card", FRYER, hass);
+  await settle();
+  plain._render();
+  assert.doesNotMatch(plain.shadowRoot.innerHTML, /class="pw/, "off by default");
+  const card = make("power-device-mini-card", { ...FRYER, show_power: true, navigation_path: "/kitchen" }, hass);
+  await settle();
+  card._render();
+  assert.match(card.shadowRoot.innerHTML, /<button class="pw sm on" data-k="power" aria-pressed="true"/);
+  assert.match(card.shadowRoot.innerHTML, /<div class="tt">.*?<\/div><\/div><button class="pw sm on"/s, "on the banner, after the title");
+  click(card, ".pw.sm");
+  assert.deepEqual(json(hass.calls.at(-1)), ["switch", "turn_off", { entity_id: "switch.fryer" }]);
+  // The classic two-line layout has it too; show_controls: false removes it.
+  const flat = make("power-device-mini-card", { ...FRYER, show_power: true, illustration: false }, hass);
+  await settle();
+  flat._render();
+  assert.match(flat.shadowRoot.innerHTML, /<\/div><button class="pw sm on"/);
+  const none = make("power-device-mini-card", { ...FRYER, show_power: true, show_controls: false }, hass);
+  await settle();
+  none._render();
+  assert.doesNotMatch(none.shadowRoot.innerHTML, /class="pw/);
+});
+
 test("translations: every language has every key of English, with the same placeholders", () => {
   const LANGS = ["en", "fr", "de", "es", "sr", "sr-Latn", "it", "nl", "pt", "pl", "ro", "da", "sv", "bg", "ru", "uk", "hu", "sk", "cs", "sl", "lv", "el"];
   const vars = (s) => s.match(/\{\w+\}/g)?.sort() ?? [];

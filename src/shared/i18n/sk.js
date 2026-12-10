@@ -43,6 +43,8 @@ export default {
     zoom_out: "Späť na kompaktné zobrazenie",
     ed_zoom: "Tlačidlo priblíženia",
     ed_zoom_helper: "Prepína minikartu na celú kartu a späť",
+    ed_show_power: "Tlačidlo zap. / vyp. v zbalenom zobrazení",
+    ed_show_power_helper: "Tlačidlo zap. / vyp. zásuvky aj v kompaktnom zobrazení",
     rooms_all: "Zobraziť všetky miestnosti",
     rooms_check: "Len miestnosti vyžadujúce pozornosť",
     ed_sort: "Zoradenie",

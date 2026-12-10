@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 - 2026-12-10
+
+### Features
+- **Mini card**: new option `show_power` (`false` by default, in the visual editor) — the plug's on / off button also on the folded card, a 36 px round button after the title (on the banner's wall, or at the right of the two-line layout with `illustration: false`); tinted in the state's colour while the plug is on. Its click turns the plug on or off without opening `navigation_path` or folding the card; `show_controls: false` still removes it.
+
 ## 1.9.0 - 2026-12-10
 
 ### Features

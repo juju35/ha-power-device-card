@@ -43,6 +43,8 @@ export default {
     zoom_out: "Terug naar de compacte weergave",
     ed_zoom: "Zoomknop",
     ed_zoom_helper: "Schakelt de minikaart naar de volledige kaart en terug",
+    ed_show_power: "Aan/uit-knop ingeklapt",
+    ed_show_power_helper: "De aan/uit-knop van de stekker ook in de compacte weergave",
     rooms_all: "Alle ruimtes tonen",
     rooms_check: "Alleen de ruimtes die aandacht nodig hebben",
     ed_sort: "Sortering",
