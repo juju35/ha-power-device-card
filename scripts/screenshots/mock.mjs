@@ -89,6 +89,27 @@ const SCENES = {
     config: { price: 0.2516 },
     history: [[-1440, 2], [-400, 1180], [-398, 2], [-215, 820], [-209, 2], [-207, 840], [-202, 2], [-2, 1150]],
   },
+  // A bread maker baking for 12 minutes, after its first and second kneads and the dough rising (the element warming
+  // it in short pulses, the machine almost silent in between).
+  "bread-maker": {
+    name: "Bread maker",
+    area: "Kitchen",
+    model: "Tapo P110",
+    watts: 580,
+    today: 0.29,
+    config: { price: 0.2516 },
+    history: [[-1440, 0.4], [-95, 110], [-82, 3], [-80, 100], [-72, 45], [-60, 3], [-50, 45], [-40, 3], [-35, 95], [-30, 3], [-12, 560], [-8, 610], [-3, 580]],
+  },
+  // The same bread maker 48 minutes into its programme: kneading again after the first rise.
+  "bread-maker-rising": {
+    name: "Bread maker",
+    area: "Kitchen",
+    model: "Tapo P110",
+    watts: 105,
+    today: 0.06,
+    config: { price: 0.2516 },
+    history: [[-1440, 0.4], [-48, 110], [-35, 3], [-33, 95], [-25, 40], [-15, 3], [-6, 40], [-2, 105]],
+  },
   // A pair of screens on standby, used this morning.
   monitor: {
     name: "Desk screens",

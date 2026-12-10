@@ -384,9 +384,40 @@ export const pdMicrowave = ({ on, standby, moving, night, clock = "12:00" }) => 
     <rect x="106" y="78" width="10" height="2" rx="1" fill="#5b6470"/><rect x="164" y="78" width="10" height="2" rx="1" fill="#5b6470"/>`;
 };
 
+// A bread maker on the worktop, centred on x = 140: a body with its control panel, a domed lid with a window on the
+// loaf pan. Kneading and rising (`phase`), pale dough rises in the lit window; baking, a golden loaf glows warm and
+// steam leaves the vent; done, the golden loaf in a dark window; off, the empty pan.
+export const pdBreadMaker = ({ on, moving, phase, done, night, uid }) => {
+  const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
+  const baking = on && phase === "baking";
+  const rising = on && !baking;
+  const glass = night ? "#14181d" : "#2a2f36";
+  const lit = baking ? `url(#bk${uid})` : rising ? (night ? "#4a3f33" : "#5c4d3d") : glass;
+  // The dough: a pale dome on the pan's floor (y = 37), rising gently while it proves.
+  const dough = '<path d="M-13 0v-3q0-5 13-5t13 5v3z" fill="#f4e6c8" stroke="#d8c398" stroke-width=".8"/>';
+  const rise = moving ? `<animateTransform attributeName="transform" type="scale" values="1 .8;1.04 1.12;1 .8" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : "";
+  const loaf = `<path d="M127 37v-5q0-7 13-7t13 7v5z" fill="#b8661f" stroke="#7a3f12" stroke-width=".9"/><path d="M130 31q10-5 20 0" stroke="#d98b3e" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/>
+    <path d="M133 29.5l2 2M139 28.6l2 2M145 29.5l2 2" stroke="#f3d39b" stroke-width="1" stroke-linecap="round"/>`;
+  const inside = rising ? `<g transform="translate(140 37)"><g>${dough}${rise}</g></g>` : baking || done ? loaf : "";
+  const glow = baking ? `<rect x="119" y="23" width="42" height="15" rx="4.5" fill="#ffb347" opacity=".25">${moving ? `<animate attributeName="opacity" values=".25;.05;.25" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : ""}</rect>` : "";
+  // The display: the time left of the programme while it runs, 0:00 once done.
+  const lcd = on || done ? `<text x="131" y="57.3" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700" font-size="5" fill="${done ? "#34d399" : "#ffb347"}">${done ? "0:00" : baking ? "0:52" : "2:35"}</text>` : "";
+  const buttons = [0, 1, 2].map((k) => `<circle cx="${149 + k * 7}" cy="55" r="2.2" fill="${steel[0]}" stroke="${steel[2]}" stroke-width=".8"/>`).join("");
+  return `<defs><radialGradient id="bk${uid}" cx="50%" cy="70%" r="70%"><stop offset="0" stop-color="#ffe3a6"/><stop offset=".55" stop-color="#f6a54a"/><stop offset="1" stop-color="#9a4614"/></radialGradient></defs>
+    ${pdSteam(150, 17, baking, moving, 5)}<rect x="104" y="40" width="72" height="38" rx="8" fill="${steel[1]}" stroke="${steel[2]}"/>
+    <path d="M106 44v-14q0-12 14-12h40q14 0 14 12v14z" fill="${steel[0]}" stroke="${steel[2]}"/><rect x="146" y="19.5" width="8" height="2" rx="1" fill="${steel[2]}"/>
+    <rect x="117" y="21" width="46" height="19" rx="6" fill="${night ? "#1b1f25" : "#3a3f47"}"/><rect x="119" y="23" width="42" height="15" rx="4.5" fill="${lit}"/>
+    <rect x="124" y="35.5" width="32" height="2.5" rx="1" fill="${night ? "#2c3138" : "#454b55"}"/>${inside}${glow}
+    <path d="M121 25.5q4-1.5 9-1.5" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <rect x="104" y="44" width="72" height="2" fill="${steel[2]}" opacity=".6"/>
+    <rect x="120" y="51" width="22" height="8.5" rx="1.5" fill="#12151b"/>${lcd}${buttons}${pdLed(169, 55, baking ? "#ff7a1a" : "#34d399", on || done, false, 0, 1.4)}
+    <rect x="112" y="66" width="56" height="2" rx="1" fill="${steel[2]}" opacity=".7"/>
+    <rect x="110" y="78" width="10" height="2" rx="1" fill="#5b6470"/><rect x="160" y="78" width="10" height="2" rx="1" fill="#5b6470"/>`;
+};
+
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
-export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready, alarm }) => {
+export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready, alarm, done }) => {
   const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
   const dark = night ? "#1b1f25" : "#2b2f36";
   const glow = `url(#g${uid})`;
@@ -401,6 +432,8 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
       return pdWaterHeater(model, { on, ready, alarm, moving, uid, night, accent });
     case "microwave":
       return pdMicrowave({ on, standby, moving, night, clock });
+    case "bread_maker":
+      return pdBreadMaker({ on, moving, phase, done, night, uid });
     case "kettle":
       return `${pdSteam(128, 28, on, moving, 6)}<path d="M124 34h32l5 42h-42z" fill="${steel[1]}" stroke="${steel[2]}" stroke-width="1.5"/>
         <rect x="128" y="42" width="8" height="28" rx="3" fill="#a9d6f5"/>${on ? '<rect x="128" y="56" width="8" height="14" rx="3" fill="#ff9a3c"/>' : ""}
@@ -530,7 +563,7 @@ export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
   const thing = image
     ? `<image href="${rcEsc(image)}" x="108" y="16" width="64" height="64" preserveAspectRatio="xMidYMax meet"${state === "idle" || state === "offline" ? ' opacity=".75"' : ""}/>`
-    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready: state === "holding", alarm });
+    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready: state === "holding", alarm, done: state === "done" });
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 

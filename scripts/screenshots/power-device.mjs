@@ -12,6 +12,10 @@ const scenes = [
   "kettle",
   // The microwave heating a dish (pd-microwave; pd-microwave.gif in animations.mjs).
   "microwave",
+  // The bread maker baking, then kneading and rising (pd-bread-maker, pd-bread-maker-rising; their GIFs in
+  // animations.mjs).
+  "bread-maker",
+  "bread-maker-rising",
   "monitor",
   "offline",
   "fridge",
