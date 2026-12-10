@@ -175,7 +175,7 @@ export default {
     ed_energy_helper: "Današnji kWh; prazno: izračunano iz moči",
     ed_kind: "Naprava",
     ed_image: "Slika",
-    ed_image_helper: "Vaša slika naprave (/local/…), prikazana namesto ilustracije",
+    ed_image_helper: "Lastna slika naprave (/local/…) poleg velike vrednosti; uporabljena le brez ilustrirane glave (ilustracija izklopljena), ki obdrži svojo risbo",
     ed_threshold: "Deluje nad",
     ed_threshold_helper: "Vati: nad to vrednostjo naprava deluje",
     ed_standby: "Pripravljenost nad",

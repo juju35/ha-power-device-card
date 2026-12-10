@@ -67,11 +67,19 @@ const scenes = [
   "ebike",
   "ebike-scooter",
 ].flatMap((scene) => still(scene, { scene }));
+// `image`: a picture of the user's own beside the big reading, with the classic header (pd-image) — never in the banner.
+// A small drawing of an air fryer stands in for a /local/ picture (a transparent background, like a cut-out PNG).
+const OWN_PICTURE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="61" rx="22" ry="2.5" fill="#000" opacity=".12"/>' +
+    '<path d="M14 14q0-8 8-8h20q8 0 8 8v40q0 6-6 6H20q-6 0-6-6z" fill="#2b2f33"/><rect x="20" y="10" width="24" height="9" rx="3" fill="#11161a"/>' +
+    '<text x="32" y="17" font-family="Arial" font-size="6" fill="#ff9a3c" text-anchor="middle">180°</text>' +
+    '<rect x="16" y="28" width="32" height="26" rx="4" fill="#3a4046"/><rect x="26" y="36" width="12" height="5" rx="2.5" fill="#1d2125"/></svg>',
+)}`;
 // The auto-off timer (pd-timer) and its popup open (pd-timer-popup) close the list.
 await shoot({
   prefix: "pd",
   tag: "power-device-card",
-  shots: [...scenes, ...still("pc-night", { scene: "pc", config: { illustration_theme: "night" } }), ...still("compact", { scene: "airfryer", config: { show_graph: false } }), ...still("timer", { scene: "pc-timer" }), ...still("timer-popup", { scene: "pc-timer", open: ".tmb" })],
+  shots: [...scenes, ...still("pc-night", { scene: "pc", config: { illustration_theme: "night" } }), ...still("compact", { scene: "airfryer", config: { show_graph: false } }), ...still("image", { scene: "airfryer", config: { illustration: false, image: OWN_PICTURE } }), ...still("timer", { scene: "pc-timer" }), ...still("timer-popup", { scene: "pc-timer", open: ".tmb" })],
   setup,
   ws: wsFor,
 });

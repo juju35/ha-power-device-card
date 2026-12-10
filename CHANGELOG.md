@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.2 - 2026-12-10
+
+### Fixes
+- **Your own picture** (`image`): no longer drawn in the illustrated header. The 90 px banner always keeps its drawn appliance; the picture now shows beside the big reading, whole and standing on its bottom edge (dimmed when the appliance is off), and only without the banner (`illustration: false`) — never on the compact mini card (its expanded view without the banner shows it). Existing configurations keep working: the option is still accepted, it is simply not shown while the banner is on. The visual editor's help says so in every language.
+- Design consistency with the other cards: the plug's power button and the timer popup's buttons (presets, −/+, pause, resume, cancel) are smoked glass with an outline instead of a filled grey disc or pill — on, the power button's icon and ring take the state's colour; the three tiles under the curve have the 10 px corner radius of the other tiles (12 px before).
+
 ## 1.10.1 - 2026-12-10
 
 ### Fixes

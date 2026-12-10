@@ -174,7 +174,7 @@ export default {
     ed_energy_helper: "Šodienas kWh; tukšs: aprēķināts no jaudas",
     ed_kind: "Ierīce",
     ed_image: "Attēls",
-    ed_image_helper: "Jūsu attēls ar ierīci (/local/…), parādīts ilustrācijas vietā",
+    ed_image_helper: "Jūsu attēls ar ierīci (/local/…) blakus lielajai vērtībai; tiek izmantots tikai bez ilustrētās galvenes (ilustrācija izslēgta), kas saglabā savu zīmējumu",
     ed_threshold: "Darbojas virs",
     ed_threshold_helper: "Vati: virs šīs vērtības ierīce darbojas",
     ed_standby: "Gaidstāve virs",

@@ -699,7 +699,6 @@ export class PowerDeviceCard extends RcCard {
       ? pdRoom(room, night)
       : pdScene({
           kind: m.kind,
-          image: c.image,
           state: m.state,
           night,
           uid: this._id(),
@@ -1039,7 +1038,7 @@ export class PowerDeviceCard extends RcCard {
     const graph = this._graph(m);
     const season = this._season(m);
     const tm = m.timer;
-    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, m.humid?.v, m.rhTarget, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, season, m.switchId, m.switchOn, m.offPeakBad, banner, night, this._dark(), minute];
+    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, m.humid?.v, m.rhTarget, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, season, m.switchId, m.switchOn, m.offPeakBad, banner, night, c.image, this._dark(), minute];
     if (!this._changed(parts)) return;
     this._holdHeight();
     const pill = m.none ? "" : this._label(m);
@@ -1069,9 +1068,13 @@ export class PowerDeviceCard extends RcCard {
         ? `<button class="pw${m.switchOn ? " on" : ""}" data-k="power" aria-pressed="${m.switchOn}" aria-label="${rcEsc(this._t(m.switchOn ? "turn_off" : "turn_on"))}" title="${rcEsc(this._t(m.switchOn ? "turn_off" : "turn_on"))}">${pdIcon(PD_SVG.power)}</button>`
         : "";
     const control = m.timer && c.show_controls !== false ? this._tmButton(m, power) : power;
+    // `image`: the user's own picture beside the big reading, only without the illustrated header (the banner always
+    // keeps the drawn appliance; the compact mini card shows none).
+    const img = !banner && typeof c.image === "string" ? c.image.trim() : "";
+    const pic = img ? `<div class="pic${m.state === "idle" || m.state === "offline" ? " dim" : ""}" aria-hidden="true"><img src="${rcEsc(img)}" alt=""></div>` : "";
     const readout = `
       <div class="rd">
-        <button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(this._line(m))}</span></button>
+        ${pic}<button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(this._line(m))}</span></button>
         ${control}
       </div>${m.offPeakBad ? `<div class="warn" role="note">${rcEsc(this._t("off_peak_bad", { v: m.offPeakBad }))}</div>` : ""}`;
     this._paint(m.state, head + readout + graph + season + this._tmPopup(m), tiles.map((t) => this._tile(t)).join(""));
@@ -1129,10 +1132,17 @@ export class PowerDeviceCard extends RcCard {
     .u { font-size: 16px; color: var(--secondary-text-color); }
     .rl { flex-basis: 100%; margin-top: 6px; font-size: 14px; font-weight: 500; color: color-mix(in srgb, var(--c) 55%, var(--primary-text-color, #212121)); }
     .lvl-idle .rl, .lvl-offline .rl { color: var(--secondary-text-color); }
+    /* image (without the banner): the user's picture beside the big reading, whole, standing on the bottom edge. */
+    .pic { flex: none; width: 64px; height: 64px; display: flex; align-items: flex-end; justify-content: center; }
+    .pic img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; }
+    .pic.dim img { opacity: .75; }
+    /* The plug's switch: smoked glass, outlined, never filled; on, its icon and its ring in the state's colour. */
     .pw { all: unset; box-sizing: border-box; flex: none; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
-          color: var(--secondary-text-color); background: var(--secondary-background-color, rgba(127,127,127,.12)); }
-    .pw.on { color: color-mix(in srgb, var(--c) 75%, var(--primary-text-color, #212121)); background: color-mix(in srgb, var(--c) 18%, transparent); }
-    .pw:hover { background: color-mix(in srgb, var(--c) 26%, transparent); }
+          color: var(--secondary-text-color); background: color-mix(in srgb, var(--primary-text-color, #212121) 4%, transparent);
+          box-shadow: inset 0 0 0 1px var(--divider-color, rgba(127,127,127,.3)); }
+    .pw.on { color: color-mix(in srgb, var(--c) 75%, var(--primary-text-color, #212121)); background: color-mix(in srgb, var(--c) 8%, transparent);
+             box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
+    .pw:hover { background: color-mix(in srgb, var(--c) 16%, transparent); }
     .pw:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .pw svg { width: 24px; height: 24px; }
     /* The timer: its ring around the power button, the hourglass badge that opens its popup at the top of the card. */
@@ -1156,11 +1166,12 @@ export class PowerDeviceCard extends RcCard {
     .tph > svg { width: 18px; height: 18px; flex: none; color: var(--c); }
     .tph span { flex: 1; min-width: 0; }
     .tps, .tcs { display: flex; flex-wrap: wrap; gap: 6px; }
+    /* The popup's buttons (presets, −/+, pause, resume, cancel): smoked glass, outlined, never filled. */
     .tp, .tc { all: unset; box-sizing: border-box; cursor: pointer; display: inline-grid; place-items: center; color: var(--primary-text-color);
-               background: var(--secondary-background-color, rgba(127,127,127,.1)); }
+               background: color-mix(in srgb, var(--primary-text-color, #212121) 4%, transparent); box-shadow: inset 0 0 0 1px var(--divider-color, rgba(127,127,127,.3)); }
     .tp { padding: 6px 12px; border-radius: 16px; font-size: 13px; }
     .tc { width: 36px; height: 36px; border-radius: 50%; }
-    .tc.tx { width: 30px; height: 30px; background: none; color: var(--secondary-text-color); }
+    .tc.tx { width: 30px; height: 30px; background: none; box-shadow: none; color: var(--secondary-text-color); }
     .tc svg { width: 18px; height: 18px; }
     .tp:hover, .tc:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
     .tp:focus-visible, .tc:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
@@ -1193,7 +1204,7 @@ export class PowerDeviceCard extends RcCard {
     @container (max-width: 340px) { .cal { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
     /* Three tiles. */
     .grid { margin-top: 12px; gap: 8px; }
-    .xt { min-width: 0; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
+    .xt { min-width: 0; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); }
     .xh { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--c); }
     .lvl-idle .xh, .lvl-offline .xh { color: var(--secondary-text-color); }

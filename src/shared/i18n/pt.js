@@ -174,7 +174,7 @@ export default {
     ed_energy_helper: "Os kWh de hoje; vazio: calculados a partir da potência",
     ed_kind: "Aparelho",
     ed_image: "Imagem",
-    ed_image_helper: "A sua própria imagem do aparelho (/local/…), desenhada em vez da ilustração",
+    ed_image_helper: "A sua própria imagem do aparelho (/local/…), ao lado do valor grande; usada apenas sem o cabeçalho ilustrado (ilustração desligada), que mantém o seu desenho",
     ed_threshold: "A funcionar acima de",
     ed_threshold_helper: "Watts: acima disto, o aparelho está a funcionar",
     ed_standby: "Em espera acima de",
