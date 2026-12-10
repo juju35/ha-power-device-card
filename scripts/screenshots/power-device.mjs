@@ -40,6 +40,9 @@ const scenes = [
   // pd-water-heater-alert; their GIFs in animations.mjs, pd-mini-water-heater-alert below).
   "water-heater",
   "water-heater-alert",
+  // The e-bike charging, then the e-scooter just charged (pd-ebike, pd-ebike-scooter; pd-ebike.gif in animations.mjs).
+  "ebike",
+  "ebike-scooter",
 ].flatMap((scene) => still(scene, { scene }));
 // The auto-off timer (pd-timer) and its popup open (pd-timer-popup) close the list.
 await shoot({

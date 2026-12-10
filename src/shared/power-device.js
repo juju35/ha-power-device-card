@@ -10,7 +10,8 @@ import { rcPerRegistry } from "./core.js";
 // coffee machine and the kettle (a coffee machine's boiler, a hot water kettle), and is none of what its exclusions
 // name anywhere in the name: a heating, gas, oil, wood or pellet boiler, a boiler room, a pool or aquarium heater, a
 // circulation pump, a tea boiler, a hot water dispenser or tap — nor a bare "termo" (a thermos, an Italian
-// termosifone): those stay with their own kind or a plug.
+// termosifone): those stay with their own kind or a plug. An e-bike or an e-scooter comes before the tools and the
+// phone charger: its charger ("Chargeur vélo", "E-Bike Akku-Ladegerät") is the e-bike, not a charger.
 export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
   ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?|immersion.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
@@ -26,6 +27,7 @@ export const PD_KIND_NAMES = [
   ["dishwasher", /dish.?wash|lave.?vaisselle|sp[uü]lmaschine|lavavajillas|lavastoviglie|vaatwasser|zmywark|lavar loi[cç]a|sp[aă]lat vase|opvask|diskmaskin|съдомиял|посудомо|mosogatóg|umýva[cč]k|myčk|pomivaln|trauku|πλυντήριο πιάτων/],
   ["washer", /wash(ing)?.?machine|washer|lave.?linge|waschmaschine|lavadora|lavatrice|wasmachine|pralk|m[aá]quina de lavar|ma[sș]in[aă] de sp[aă]lat|vaskemaskine|tv[aä]ttmaskin|перал|стирал|пральн|mosógép|práčk|pračk|pralni|veļas|πλυντήριο/],
   ["dryer", /dryer|s[eè]che.?linge|trockner|secadora|asciugatrice|droger|suszark|tumble|usc[aă]tor|tørretumbler|torktumlare|сушил|szárító|sušičk|sušiln|žāvētāj|στεγνωτήρ/],
+  ["ebike", /e.?bike|\bbike|bicycl|pedelec|scooter|v[ée]lo\b|\bvae\b|trott|fahrrad|\be.?roller|elektroroller|\broller\b(?!.?(?:shutter|blind|door|t[uü]r|laden))|bicicl|\bbici\b|monopattin|patinet|trotinet|fiets|\bstep\b|\brower|hulajnog|cykel|l[øo]behjul|велосипед|самокат|тротинет|бицикл|bicikl|kerékpár|bicyk|\b(?:elektro|e.?)?kolo\b|kolob[eě]ž|skiro|velosip[eē]d|skrejriten|ποδήλατ|πατίν/],
   ["tools", /\btools?\b|outil|werkzeug|herramient|utensil|gereedschap|narz[eę]dzi|ferrament|unelt|værktøj|verktyg|инструмент|szerszám|náradi|nářadí|orodj|instrument|εργαλ|drill|perceuse|ryobi|makita|dewalt|akku.?lade/],
   ["charger", /phone|t[ée]l[ée]phone|chargeur|charger|ladeger|cargador|caricabatter|oplader|ładowark|carregador|[iî]nc[aă]rc[aă]tor|laddare|зарядн|töltő|nabíja|polnil|lādētāj|φορτιστ|ipad|tablet|iphone|smartphone/],
   ["homelab", /home.?lab|\brack\b|server|serveur|\bnas\b|\bbaie\b|proxmox|servidor|сервер|szerver|serwer|διακομιστ/],
@@ -52,6 +54,7 @@ export const PD_ROOM = {
   dishwasher: "kitchen",
   washer: "laundry",
   dryer: "laundry",
+  ebike: "garage",
   tools: "garage",
   charger: "desk",
   homelab: "rack",
@@ -106,6 +109,10 @@ export const PD_MODELS = {
     ["vertical", null],
     ["horizontal", /horizontal|horizontale?|waagerecht|liegend|orizzontale|horizontaal|liggend|poziom|vodorovn|horizontáln|горизонт|хоризонт|vízszintes|horizontāl|οριζόντ/],
   ],
+  ebike: [
+    ["bike", null],
+    ["scooter", /scooter|trott|roller|patinet|monopattin|\bstep\b|hulajnog|trotinet|l[øo]behjul|sparkcykel|самокат|тротинет|kolob[eě]ž|skiro|skrejriten|πατίν/],
+  ],
   coffee: [
     ["espresso", null],
     ["filter", /filter|filtre|drip|goteo|americana|filtro|przelew|bryggare|шварц|капельн|крапельн|filteres|prekvapk|překap|na filter|filtra|φίλτρου/],
@@ -126,6 +133,8 @@ export const PD_WARM = new Set(["radiator"]);
 export const PD_BUILDING = new Set(["outbuilding"]);
 // Water heaters: heated by a thermostat, often during the off-peak hours; they never show as done either.
 export const PD_WATER = new Set(["water_heater"]);
+// Batteries on charge (an e-bike, an e-scooter): charging, then charged; their cycles are charges.
+export const PD_CHARGE = new Set(["ebike"]);
 // Festive lights: lit or not (no cycles, never done), with how long they stayed lit and a season's calendar.
 export const PD_FESTIVE = new Set(["tree"]);
 

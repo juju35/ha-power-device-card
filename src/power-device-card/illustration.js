@@ -384,9 +384,64 @@ export const pdMicrowave = ({ on, standby, moving, night, clock = "12:00" }) => 
     <rect x="106" y="78" width="10" height="2" rx="1" fill="#5b6470"/><rect x="164" y="78" width="10" height="2" rx="1" fill="#5b6470"/>`;
 };
 
+// An e-bike (`bike`: its battery on the down tube, a mid-drive motor) or an e-scooter (`scooter`: its battery on the
+// stem) in the garage, its charger on the floor plugged into the wall socket. Charging (`on`): the battery's bars fill
+// one after the other under a bolt, the charger's light blinks orange; charged (`full`): the battery full and green;
+// otherwise its bars dark.
+export const pdEbike = (model, { on, full, standby, moving, night }) => {
+  const ink = night ? "#9aa5b1" : "#2b2f36";
+  const frame = night ? "#3f93ad" : "#2f7f9a";
+  const shell = night ? "#15191f" : "#2b2f36";
+  const dim = night ? "#2f3640" : "#4a525d";
+  const scooter = model === "scooter";
+  // The battery, drawn along `angle` (degrees) around (cx, cy); its bars fill from its lower end.
+  const battery = (cx, cy, len, wid, angle) => {
+    const n = 4;
+    const seg = (len - 3) / n;
+    const bars = Array.from({ length: n }, (_, k) => {
+      const lit = full || (on && (moving || k < 3));
+      const color = full ? "#40c057" : on ? "#ffa94d" : dim;
+      const fill = moving && on && k ? `<animate attributeName="opacity" values="0;1" keyTimes="0;${(k / n).toFixed(2)}" dur="${PD_LOOP}s" calcMode="discrete" repeatCount="indefinite"/>` : "";
+      return `<rect x="${(-len / 2 + 1.5 + k * seg + 0.4).toFixed(2)}" y="${(-wid / 2 + 1.4).toFixed(2)}" width="${(seg - 0.8).toFixed(2)}" height="${(wid - 2.8).toFixed(2)}" rx=".8" fill="${lit ? color : dim}"${moving && on && k ? ' opacity="0"' : ""}>${fill}</rect>`;
+    }).join("");
+    const bolt = on ? `<path d="M${cx + 1} ${cy - 5.5}l-4 6.2h3.2l-1.2 4.8 4.4-6.4h-3.2z" fill="#ffffff" stroke="${shell}" stroke-width=".8" stroke-linejoin="round">${moving ? `<animate attributeName="opacity" values="1;.55;1" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : ""}</path>` : "";
+    return `<g transform="translate(${cx} ${cy}) rotate(${angle})"><rect x="${-len / 2}" y="${-wid / 2}" width="${len}" height="${wid}" rx="2" fill="${shell}" stroke="${night ? "#59616b" : "#1b1f25"}" stroke-width=".6"/>${bars}<rect x="${len / 2 - 1}" y="-1.6" width="2.4" height="3.2" rx=".6" fill="${shell}"/></g>${bolt}`;
+  };
+  // The battery's lower end, where the charger's cable goes in.
+  const end = (cx, cy, len, angle) => [cx - (len / 2) * Math.cos((angle * Math.PI) / 180), cy - (len / 2) * Math.sin((angle * Math.PI) / 180)];
+  const wheel = (cx, cy, r) =>
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${ink}" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="${r - 2}" fill="none" stroke="${night ? "#59616b" : "#adb5bd"}" stroke-width=".6"/>` +
+    (r > 9 ? `<g stroke="${night ? "#59616b" : "#adb5bd"}" stroke-width=".5">${[0, 30, 60, 90, 120, 150].map((d) => { const a = (d * Math.PI) / 180; const dx = (r - 2) * Math.cos(a); const dy = (r - 2) * Math.sin(a); return `<line x1="${(cx - dx).toFixed(2)}" y1="${(cy - dy).toFixed(2)}" x2="${(cx + dx).toFixed(2)}" y2="${(cy + dy).toFixed(2)}"/>`; }).join("")}</g>` : "") +
+    `<circle cx="${cx}" cy="${cy}" r="1.6" fill="${night ? "#8c96a3" : "#5b6470"}"/>`;
+  const pack = scooter ? [160, 45, 20, 6.5, -97] : [148, 56.5, 22, 7.5, -41.2];
+  const [px, py] = end(pack[0], pack[1], pack[2], pack[4]);
+  // The charger's light: orange while it charges (blinking), green once charged or plugged in on standby.
+  const lamp = on ? "#ff922b" : full ? "#40c057" : standby ? "#2f9e44" : night ? "#3a424b" : "#6b7480";
+  const charger = `<path d="M88 59q-5 6-1 13" stroke="${ink}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <rect x="83" y="46" width="10" height="13" rx="2" fill="${night ? "#3a3f46" : "#f8f9fa"}" stroke="${night ? "#59616b" : "#adb5bd"}"/><circle cx="86.5" cy="51.5" r=".9" fill="${ink}"/><circle cx="89.5" cy="51.5" r=".9" fill="${ink}"/>
+    <path d="M100 76C${scooter ? `128 80 158 76 ${px.toFixed(1)} ${py.toFixed(1)}` : `116 80 132 75 ${px.toFixed(1)} ${py.toFixed(1)}`}" stroke="${ink}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <rect x="82" y="71" width="19" height="9" rx="2.5" fill="${night ? "#1d2128" : "#343a40"}"/><rect x="84" y="73" width="9" height="1.4" rx=".7" fill="${night ? "#2f3640" : "#495057"}"/>
+    <circle cx="97" cy="75.5" r="1.5" fill="${lamp}">${on && moving ? `<animate attributeName="opacity" values="1;.3;1" dur="${(PD_LOOP / 2).toFixed(2)}s" repeatCount="indefinite"/>` : ""}</circle>`;
+  if (scooter) {
+    return `${charger}${wheel(112, 73, 6.6)}${wheel(166, 73, 6.6)}
+      <path d="M121 69.5A9 9 0 0 0 103.5 70" stroke="${frame}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <rect x="118" y="68" width="42" height="4.5" rx="2.2" fill="${frame}"/><rect x="122" y="67" width="33" height="1.6" rx=".8" fill="${night ? "#1d2128" : "#343a40"}"/>
+      <path d="M166 73l-3.4-6.5M162.6 66.5L157 21" stroke="${frame}" stroke-width="3.2" stroke-linecap="round"/><path d="M159 69l5-2" stroke="${frame}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M148 21h18" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/><circle cx="157" cy="26" r="1.4" fill="#ffd43b"/>
+      ${battery(...pack)}`;
+  }
+  return `${charger}${wheel(114, 67, 12)}${wheel(166, 67, 12)}
+    <g stroke="${frame}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M114 67h22l-5-26M114 67l18-23M131.5 42l26-2.5M136 67l23-21M157.5 39l2 8l6.5 20"/></g>
+    <path d="M162 31l-4.5 8.5" stroke="${ink}" stroke-width="2" stroke-linecap="round"/><path d="M156 31.5h9" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M131 41l-1.2-4.5" stroke="${ink}" stroke-width="1.8"/><path d="M124 36h11q1-2-2-2.4h-8q-2 .6-1 2.4z" fill="${ink}"/>
+    <path d="M100.8 62.2A14 14 0 0 1 121 54.9" stroke="${night ? "#59616b" : "#868e96"}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="136" cy="67" r="4.4" fill="${night ? "#2a3039" : "#495057"}" stroke="${ink}" stroke-width=".8"/><circle cx="136" cy="67" r="1.4" fill="${night ? "#8c96a3" : "#ced4da"}"/>
+    ${battery(...pack)}`;
+};
+
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
-export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready, alarm }) => {
+export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready, full, alarm }) => {
   const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
   const dark = night ? "#1b1f25" : "#2b2f36";
   const glow = `url(#g${uid})`;
@@ -399,6 +454,8 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
         <rect x="132" y="70" width="16" height="5" rx="2.5" fill="#4a505a"/>`;
     case "water_heater":
       return pdWaterHeater(model, { on, ready, alarm, moving, uid, night, accent });
+    case "ebike":
+      return pdEbike(model, { on, full, standby, moving, night });
     case "microwave":
       return pdMicrowave({ on, standby, moving, night, clock });
     case "kettle":
@@ -530,7 +587,7 @@ export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
   const thing = image
     ? `<image href="${rcEsc(image)}" x="108" y="16" width="64" height="64" preserveAspectRatio="xMidYMax meet"${state === "idle" || state === "offline" ? ' opacity=".75"' : ""}/>`
-    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready: state === "holding", alarm });
+    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready: state === "holding", full: state === "done", alarm });
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 
