@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_MODEL_LABELS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DEHUMID_W, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_MODEL_LABELS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TANK_MS, PD_TANK_RH, PD_TARGET_RH, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -13,7 +13,8 @@ export class PowerDeviceCard extends RcCard {
     return entity ? { entity } : {};
   }
 
-  // Whether `threshold` was set: a Christmas tree's default is lower than the other kinds' (PD_TREE_W).
+  // Whether `threshold` was set: a Christmas tree's default is lower than the other kinds' (PD_TREE_W), a
+  // dehumidifier's higher (PD_DEHUMID_W).
   setConfig(config) {
     this._ownThreshold = config?.threshold !== undefined && config?.threshold !== null && config?.threshold !== "";
     super.setConfig(config);
@@ -200,7 +201,8 @@ export class PowerDeviceCard extends RcCard {
     const dev = h.devices?.[pdDeviceOf(h, id || "")];
     const name = c.title || dev?.name_by_user || dev?.name || (id && h.states[id]?.attributes.friendly_name) || this._t("title");
     const kind = c.kind && c.kind !== "auto" && PD_KINDS.includes(c.kind) ? c.kind : pdKindOf([name, dev?.model, id].filter(Boolean).join(" "));
-    const threshold = PD_FESTIVE.has(kind) && !this._ownThreshold ? PD_TREE_W : Number(c.threshold) >= 0 ? Number(c.threshold) : 10;
+    const own = this._ownThreshold && Number(c.threshold) >= 0;
+    const threshold = own ? Number(c.threshold) : PD_FESTIVE.has(kind) ? PD_TREE_W : PD_DRY.has(kind) ? PD_DEHUMID_W : 10;
     const gap = (c.cycle_gap != null && Number(c.cycle_gap) >= 0 ? Number(c.cycle_gap) : (PD_GAPS[kind] ?? 1)) * 60000;
     const standbyAt = Number(c.standby) >= 0 ? Number(c.standby) : 1;
     const watts = pst && !rcUnavailable(pst) ? pdWatts(pst) : null;
@@ -316,6 +318,7 @@ export class PowerDeviceCard extends RcCard {
     if (PD_FESTIVE.has(kind)) return this._festive({ state, w, threshold, series, now, midnight, id });
     if (PD_SCREEN.has(kind)) return this._screen({ state, w, standbyAt, cycles, midnight });
     if (PD_ON_OFF.has(kind)) return this._onOff({ state, w, threshold, standbyAt, series, now, midnight });
+    if (PD_DRY.has(kind)) return this._dry({ state, last, w, standbyAt, switchedOff, series, now });
     if (!PD_COLD.has(kind)) return {};
     const temp = (id) => {
       const st = id && h.states[id];
@@ -554,12 +557,42 @@ export class PowerDeviceCard extends RcCard {
     return out;
   }
 
+  // What a dehumidifier adds: drying (its compressor on), the room's humidity (`humidity`) against its target
+  // (`target_humidity`), at target or compressor off between two runs (never done), and the alert when its tank may be
+  // full: plugged in, not drying for over 10 minutes while the room stays more than 5 points above its target.
+  _dry({ state, last, w, standbyAt, switchedOff, series, now }) {
+    const c = this._config;
+    const st = c.humidity ? this._hass.states[c.humidity] : null;
+    const hv = st && !rcUnavailable(st) ? pdNum(st) : null;
+    const humid = hv == null ? null : { v: hv, unit: st.attributes.unit_of_measurement || "%" };
+    const rhTarget = c.target_humidity !== undefined && c.target_humidity !== null && c.target_humidity !== "" && Number.isFinite(Number(c.target_humidity)) ? Number(c.target_humidity) : PD_TARGET_RH;
+    const out = { dry: true, humid, rhTarget };
+    if (state === "offline") return out;
+    const drying = state === "running";
+    // Not drying since: the last run's end, else the start of the history read (nothing known before it).
+    const since = last ? last.end : series?.length ? series[0].t : null;
+    const humidHigh = !!humid && humid.v > rhTarget + PD_TANK_RH;
+    if (humidHigh && !drying && !switchedOff && since != null && now - since > PD_TANK_MS) {
+      out.alert = "tank";
+      out.state = "alert";
+    } else if (drying) out.state = "running";
+    else if (switchedOff || (w ?? 0) < standbyAt) out.state = "idle";
+    else out.state = humid && !humidHigh ? "holding" : "standby";
+    return out;
+  }
+
+  // A humidity as the card shows it: 68 %.
+  _rh(v, unit = "%") {
+    return `${this._fmt(v, 0)} ${unit}`;
+  }
+
   // The status pill's words.
   _label(m) {
     if (m.state === "alert") return this._t(`al_${m.alert}`);
     if (m.festive) return this._t(m.state === "running" ? "st_lit" : `st_${m.state}`);
     if (m.screen && m.state === "running") return this._t("st_on");
     if (m.onOff && m.state === "running") return this._t("st_on");
+    if (m.dry) return this._t({ running: "st_drying", holding: "st_target", standby: "st_resting" }[m.state] || `st_${m.state}`);
     if (m.water && m.state === "idle" && m.offPeakEnded) return this._t("st_off_peak_ended");
     if (m.building) return this._t(m.state === "running" ? "st_in_use" : m.state === "idle" ? "st_nothing_on" : `st_${m.state}`);
     if (m.state === "cooling") return this._t("st_cooling");
@@ -622,6 +655,13 @@ export class PowerDeviceCard extends RcCard {
     if (m.festive) return this._t(m.state === "running" ? "lit_for" : `st_${m.state}`, { d: this._ran(m, now) });
     if (m.screen) return m.state === "running" && m.since ? this._t("on_for", { d: this._ran(m, now) }) : this._label(m);
     if (m.onOff && m.state === "running") return m.since ? this._t("on_for", { d: this._ran(m, now) }) : this._t("st_on");
+    if (m.dry) {
+      if (m.state === "alert") return this._t("tank_line", { h: this._rh(m.humid.v, m.humid.unit) });
+      if (m.state === "running") return m.since ? this._t("drying_for", { d: this._ran(m, now) }) : this._t("st_drying");
+      if (m.state === "holding") return m.lastCycle ? this._t("target_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_target");
+      if (m.state === "standby") return m.lastCycle ? this._t("rest_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_resting");
+      return this._t(`st_${m.state}`);
+    }
     if (m.building) {
       if (m.state === "running" && m.since) return this._t("in_use_for", { d: this._ran(m, now) });
       if (m.state === "running") return this._t("st_in_use");
@@ -672,12 +712,13 @@ export class PowerDeviceCard extends RcCard {
           frost: m.alert === "frost",
           phase: m.phase,
           cooling: m.cooling,
-          temp: m.temp ? `${Math.round(m.temp.v)}°` : "",
+          temp: m.temp ? `${Math.round(m.temp.v)}°` : m.humid ? `${Math.round(m.humid.v)}%` : "",
           hot: m.alert === "warm",
           clock: m.kind === "microwave" ? pdClock(this._lang()) : "",
           lcd: m.kind === "rice_cooker" ? this._cookLcd(m) : "",
           speed: m.speed,
           alarm: m.alert === "no_heat",
+          alarm: m.alert === "no_heat" || m.alert === "tank",
         });
     return `
       <div class="banner r-${room}${night ? " night" : ""}">
@@ -732,7 +773,7 @@ export class PowerDeviceCard extends RcCard {
     window.addEventListener("click", this._tmOutside, true);
     // The durations ("Running for 18 min") move on by the minute.
     this._tick ??= setInterval(() => {
-      if (["running", "done", "cooling", "heating", "holding", "alert"].includes(this._items?.state) || this._items?.cold || this._items?.building || this._items?.festive || this._items?.timer?.state === "active") {
+      if (["running", "done", "cooling", "heating", "holding", "alert"].includes(this._items?.state) || this._items?.cold || this._items?.building || this._items?.festive || this._items?.dry || this._items?.timer?.state === "active") {
         this._sig = null;
         this._render();
       }
@@ -944,7 +985,7 @@ export class PowerDeviceCard extends RcCard {
       lit: ["clock", "t_lit_today", m.litMs != null ? (m.litMs >= 60000 ? [pdDur(m.litMs), ""] : ["0", "min"]) : null],
     };
     if (m.state === "offline") return [];
-    return (m.festive ? ["lit", "today", "cost"] : m.screen ? ["today", "cost", "peak"] : m.onOff ? ["today", "cost", "peak"] : m.building ? ["today", "cost", "week", "peak"] : m.cold ? ["duty", "today", "cost", "cycle"] : ["cycle", "today", "cost", "peak"])
+    return (m.festive ? ["lit", "today", "cost"] : m.screen ? ["today", "cost", "peak"] : m.onOff ? ["today", "cost", "peak"] : m.building ? ["today", "cost", "week", "peak"] : m.cold || m.dry ? ["duty", "today", "cost", "cycle"] : ["cycle", "today", "cost", "peak"])
       .map((k) => all[k])
       .filter((t) => t[2])
       .slice(0, 3);
@@ -985,7 +1026,7 @@ export class PowerDeviceCard extends RcCard {
     if (m.phase && m.offIn > 0) out.push([PD_SVG.clock, this._t("auto_off_in", { d: pdDur(m.offIn) })]);
     if (m.cycles) out.push([PD_SVG.cycle, this._tn("cycles", m.cycles)]);
     if (m.avg) out.push([PD_SVG.clock, this._t("avg_cycle", { d: pdDur(m.avg) })]);
-    if (m.lastCycle && !m.cold && m.state !== "running" && m.state !== "done") out.push([PD_SVG.clock, this._t("last_ago", { d: pdDur(now - m.lastCycle.end) })]);
+    if (m.lastCycle && !m.cold && !m.dry && m.state !== "running" && m.state !== "done") out.push([PD_SVG.clock, this._t("last_ago", { d: pdDur(now - m.lastCycle.end) })]);
     return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
   }
 
@@ -998,7 +1039,7 @@ export class PowerDeviceCard extends RcCard {
     const graph = this._graph(m);
     const season = this._season(m);
     const tm = m.timer;
-    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, season, m.switchId, m.switchOn, m.offPeakBad, banner, night, this._dark(), minute];
+    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, m.humid?.v, m.rhTarget, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, season, m.switchId, m.switchOn, m.offPeakBad, banner, night, this._dark(), minute];
     if (!this._changed(parts)) return;
     this._holdHeight();
     const pill = m.none ? "" : this._label(m);
@@ -1015,7 +1056,10 @@ export class PowerDeviceCard extends RcCard {
       this._fitPill();
       return;
     }
-    const big = m.temp && !m.building
+    // A dehumidifier's room humidity, with its target: 68 % → 55 %.
+    const big = m.humid
+      ? [this._fmt(m.humid.v, 0), `${m.humid.unit} ${this._t("to_target", { t: this._rh(m.rhTarget, m.humid.unit) })}`]
+      : m.temp && !m.building
       ? [this._fmt(m.temp.v, (m.warm || Math.abs(m.temp.v) < 10) && m.temp.v % 1 ? 1 : 0), m.target != null ? `${m.temp.unit} ${this._t("to_target", { t: `${this._fmt(m.target, m.target % 1 ? 1 : 0)}°` })}` : m.temp2 ? `${m.temp.unit} · ${this._fmt(m.temp2.v, 0)} ${m.temp2.unit}` : m.temp.unit]
       : m.watts != null
         ? pdPower(m.watts, this._lang()).split(" ")

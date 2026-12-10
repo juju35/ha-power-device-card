@@ -19,8 +19,11 @@ import { rcPerRegistry } from "./core.js";
 // (a fan heater, a Heizlüfter, a heater are radiators) and the rack (a server's fans), before the laptop (a "climatiseur
 // portable" is no laptop); it is not a computer's fan ("Ventilateur PC" stays a PC), nor a heat pump (pompe à chaleur,
 // PAC, Wärmepumpe…).
+// termosifone): those stay with their own kind or a plug. A dehumidifier comes before the radiator and the dryer (a
+// laundry-drying mode in its name), and only with the prefix that undoes humidity: a humidifier is none.
 export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
+  ["dehumidifier", /d[eé][sz]?h?umidif|entfeuchter|ontvochtig|osuszacz|avfukt|affugt|изсушител|обезвлажн|влагоуловит|осушител|осушувач|одвлажив|odvla[žz]iv|p[aá]rament|odvlh[čc]ova|razvla[žz]il|sausin[aā]t|αφυγραντ/],
   ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?|immersion.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
   ["airfryer", /air.?fr[iy]|friteuse|fritteuse|freidora|friggitrice|frytkownic|fritadeira|friteuz|frituregryde|fritös|фритюр|olajsüt|fritéz|cvrtnik|frituras|φριτέζα/],
   ["microwave", /micro.?wave|micro.?ondes?|mikrowell|microondas|microonde|magnetron|mikrofal|microunde|mikrob[øo]lge|mikrov[aå]gs|микровълнов|микроволнов|мікрохвил|микроталас|mikrotalas|mikrohull|mikrovln|mikroval|mikroviļņ|μικροκυμ/],
@@ -55,6 +58,7 @@ export const PD_KINDS = [...PD_KIND_NAMES.map(([k]) => k), "plug"];
 // Where each kind is drawn: the room behind it and the strip it stands on.
 export const PD_ROOM = {
   water_heater: "laundry",
+  dehumidifier: "laundry",
   radiator: "living",
   airfryer: "kitchen",
   microwave: "kitchen",
@@ -179,6 +183,9 @@ export const PD_WARM = new Set(["radiator"]);
 export const PD_BUILDING = new Set(["outbuilding"]);
 // Water heaters: heated by a thermostat, often during the off-peak hours; they never show as done either.
 export const PD_WATER = new Set(["water_heater"]);
+// Dehumidifiers: their compressor stops and starts on their humidistat all day, so they never show as done; with the
+// room's humidity, a tank full is told.
+export const PD_DRY = new Set(["dehumidifier"]);
 // Festive lights: lit or not (no cycles, never done), with how long they stayed lit and a season's calendar.
 export const PD_FESTIVE = new Set(["tree"]);
 // Screens: a TV (and what plays on it) is on or not — no cycles, never done: turned off, it goes back to standby —,

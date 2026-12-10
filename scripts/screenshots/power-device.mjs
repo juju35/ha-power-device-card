@@ -59,6 +59,10 @@ const scenes = [
   // animations.mjs).
   "fan",
   "fan-ac",
+  // The dehumidifier drying, then the one whose tank is full (pd-dehumidifier, pd-dehumidifier-full; their GIFs in
+  // animations.mjs, pd-mini-dehumidifier-full below).
+  "dehumidifier",
+  "dehumidifier-full",
 ].flatMap((scene) => still(scene, { scene }));
 // The auto-off timer (pd-timer) and its popup open (pd-timer-popup) close the list.
 await shoot({
@@ -83,6 +87,7 @@ await shoot({
     ...still("tree", { scene: "tree" }),
     ...still("rice-cooker-warm", { scene: "rice-cooker-warm" }),
     ...still("water-heater-alert", { scene: "water-heater-alert" }),
+    ...still("dehumidifier-full", { scene: "dehumidifier-full" }),
     ...still("zoom", { scene: "airfryer", open: ".zoom" }),
   ],
   setup,

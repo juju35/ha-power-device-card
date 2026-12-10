@@ -94,11 +94,12 @@ const browser = await launch();
 // frosts, the filter coffee drips into its jug, then its plate glows, the shed's lamp flickers, the workshop's vent turns, smoke rises from the studio's chimney,
 // the pool's water ripples, the Christmas tree's bulbs twinkle, the water heater's element glows and heat rises from it,
 // the water heater that did not heat blinks its alert, the fan's blades turn and its breeze blows, cold air and
-// snowflakes blow from the portable air conditioner (SVG animations, one loop of 2.4 s, stepped with the page's SVG clock).
+// snowflakes blow from the portable air conditioner, air rises from the drying dehumidifier and drops fall into its
+// tank, the full one blinks its tank's lamp (SVG animations, one loop of 2.4 s, stepped with the page's SVG clock).
 for (const theme of ["light", "dark"]) {
   const dark = theme === "dark";
   const suffix = dark ? "-dark" : "";
-  for (const scene of ["airfryer", "microwave", "tv", "rice-cooker", "rice-cooker-warm", "multicooker", "bread-maker", "bread-maker-rising", "washer-running", "pc", "homelab", "fridge", "fridge-door", "fridge-wine", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool", "tree", "water-heater", "water-heater-alert", "fan", "fan-ac"]) {
+  for (const scene of ["airfryer", "microwave", "tv", "rice-cooker", "rice-cooker-warm", "multicooker", "bread-maker", "bread-maker-rising", "washer-running", "pc", "homelab", "fridge", "fridge-door", "fridge-wine", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool", "tree", "water-heater", "water-heater-alert", "fan", "fan-ac", "dehumidifier", "dehumidifier-full"]) {
     const name = `pd-${scene.replace("-running", "")}`;
     const s = { scene, theme };
     const { hass, config, now } = setup(s);

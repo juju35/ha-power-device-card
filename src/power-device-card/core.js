@@ -38,6 +38,7 @@ export const PD_KIND_ICONS = {
   outbuilding: "mdi:home-variant-outline",
   tree: "mdi:pine-tree",
   water_heater: "mdi:water-boiler",
+  dehumidifier: "mdi:air-humidifier",
 };
 // An outbuilding's icon by its model.
 export const PD_BUILDING_ICONS = { shed: "mdi:home-variant-outline", workshop: "mdi:garage-variant", studio: "mdi:home-outline", pool_house: "mdi:pool" };
@@ -80,15 +81,23 @@ export const PD_FROST_C = 3;
 export const PD_CUT_MS = 5 * 60000;
 // A Christmas tree is lit at or above this (W) when `threshold` is not set: a string of LEDs draws a few watts.
 export const PD_TREE_W = 3;
+// A dehumidifier dries at or above this (W) when `threshold` is not set: its compressor draws 150 W or more, its fan
+// alone (once the room is dry, or defrosting) a few tens of watts.
+export const PD_DEHUMID_W = 40;
+// A dehumidifier's target humidity (%) when `target_humidity` is not set.
+export const PD_TARGET_RH = 55;
+// Not drying for longer than this (ms) with the room more than PD_TANK_RH points above its target: its tank may be full.
+export const PD_TANK_MS = 10 * 60000;
+export const PD_TANK_RH = 5;
 // The Christmas season of a tree's calendar, "MM-DD/MM-DD" (`season`): from Advent to Epiphany.
 export const PD_SEASON = "12-01/01-06";
 // A tree's season, from the recorder's hourly statistics, is fetched again after this long.
 export const PD_SEASON_MS = 30 * 60000;
 // A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries, a microwave waits while the food
 // is stirred or defrosts, a TV's box restarts, a rice cooker's keep-warm heater pulses now and then, a bread maker
-// draws almost nothing while the dough rises, a fan is switched off and on again between speeds; a kettle's cycle ends
-// at once.
-export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, bread_maker: 20, homelab: 2, pc: 2, water_heater: 2, tv: 2, fan: 2 };
+// draws almost nothing while the dough rises, a fan is switched off and on again between speeds, a dehumidifier
+// defrosts its coil; a kettle's cycle ends at once.
+export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, bread_maker: 20, homelab: 2, pc: 2, water_heater: 2, tv: 2, fan: 2, dehumidifier: 5 };
 // A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak
 // contactor, not by its thermostat.
 export const PD_CONTACTOR_MS = 5 * 60000;

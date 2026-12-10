@@ -12,6 +12,14 @@ const compressor = (on, off, w, last) => {
   for (let t = -1430; t < -90; t += on + off) rows.push([t, w], [t + on, 1.1]);
   return [...rows, ...last];
 };
+// A dehumidifier's compressor on its humidistat since last night: `on` minutes drying at `w` watts, `off` resting on its
+// fan's few watts, ending with `last`.
+const humidistat = (on, off, w, last) => {
+  const rows = [[-1440, 2.4]];
+  for (let t = -1410; t < -150; t += on + off) rows.push([t, w], [t + on, 2.6]);
+  return [...rows, ...last];
+};
+const humid = (id, v) => [`sensor.${id}`, String(v), { device_class: "humidity", unit_of_measurement: "%", friendly_name: id }];
 const temp = (id, v) => [`sensor.${id}`, String(v), { device_class: "temperature", unit_of_measurement: "°C", friendly_name: id }];
 
 // Each scene: the appliance's name, area and model, its power now, today's energy, the card's options, and its history
@@ -478,6 +486,28 @@ const SCENES = {
     today: 1.3,
     config: { price: 0.2516 },
     history: [[-1440, 0], [-95, 860], [-70, 48], [-62, 850], [-30, 50], [-24, 820]],
+  },
+  // A dehumidifier in the laundry drying for 24 minutes, the room at 63 % for a 55 % target.
+  dehumidifier: {
+    name: "Dehumidifier",
+    area: "Laundry",
+    model: "Shelly Plug S",
+    watts: 228,
+    today: 1.94,
+    config: { humidity: "sensor.dehumidifier_humidity", price: 0.2516 },
+    extra: [humid("dehumidifier_humidity", 63)],
+    history: humidistat(35, 25, 224, [[-90, 226], [-58, 2.6], [-24, 228]]),
+  },
+  // The same dehumidifier, stopped 50 minutes ago with the room at 71 %: its tank is full.
+  "dehumidifier-full": {
+    name: "Dehumidifier",
+    area: "Laundry",
+    model: "Shelly Plug S",
+    watts: 2.4,
+    today: 1.62,
+    config: { humidity: "sensor.dehumidifier_humidity", price: 0.2516 },
+    extra: [humid("dehumidifier_humidity", 71)],
+    history: humidistat(35, 25, 224, [[-95, 226], [-50, 2.4]]),
   },
   offline: {
     name: "Garage plug",
