@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WATER_HISTORY_MS, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, pdHms, pdHmsOut, pdPlacePill } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -232,8 +232,8 @@ export class PowerDeviceCard extends RcCard {
     const longer = !!current && current.start <= from && !!prior && !prior.gap && prior.w >= threshold;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
     const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, gaps: hist?.gaps ?? null, cycles: a?.cycles, now, midnight, id: e.power });
-    // A towel rail says so, not "Radiator".
-    const kindName = this._t(kind === "radiator" && model === "towel" ? "m_towel" : `k_${kind}`);
+    // A towel rail says so, not "Radiator"; a multicooker, not "Rice cooker".
+    const kindName = this._t(kind === "radiator" && model === "towel" ? "m_towel" : kind === "rice_cooker" && model === "multicooker" ? "m_multicooker" : `k_${kind}`);
     const todays = a ? a.cycles.filter((x) => x.end > midnight) : [];
     const energy = est && !rcUnavailable(est) && e.dailyEnergy ? pdKwh(est) : a ? a.today : null;
     // An outbuilding's last seven days: the six before today and today.
@@ -303,6 +303,7 @@ export class PowerDeviceCard extends RcCard {
       const warm = now - current.start >= brew;
       return { phase: warm ? "warm" : "brewing", phaseSince: warm ? current.start + brew : current.start, offIn: c.auto_off === false ? null : current.start + off - now };
     }
+    if (kind === "rice_cooker") return this._cook({ state, current, series, cycles, now });
     if (PD_WARM.has(kind)) return this._warm({ state });
     if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, offs, gaps, cycles, now });
     if (PD_BUILDING.has(kind)) return this._building({ state, w, standbyAt, switchedOff, series, now });
@@ -335,6 +336,30 @@ export class PowerDeviceCard extends RcCard {
     else if (cooling) out.state = "cooling";
     else if (state !== "offline") out.state = "standby";
     return out;
+  }
+
+  // What a rice cooker adds: cooking, then keeping warm (from its power: pdCookPhases), how long it took to cook, and
+  // each cycle of the 24 hours split in its two phases, for the curve's bands.
+  _cook({ state, current, series, cycles, now }) {
+    const c = this._config;
+    const opts = { cookW: Number(c.cook_power) > 0 ? Number(c.cook_power) : PD_COOK_W, cookMs: PD_COOK_MIN * 60000, afterMs: PD_WARM_AFTER_MIN * 60000, now };
+    const cookBands = (cycles || []).map((x) => ({ start: x.start, end: x === current ? now : x.end, warmFrom: pdCookPhases(series, x, opts)?.warmFrom ?? null, live: x === current }));
+    const band = current && state === "running" ? cookBands.find((b) => b.live) : null;
+    if (!band) return { cookBands };
+    const warm = band.warmFrom != null;
+    return { cookBands, phase: warm ? "warm" : "cooking", phaseSince: warm ? band.warmFrom : band.start, cookedIn: warm ? band.warmFrom - band.start : null };
+  }
+
+  // A multicooker's display: the time since it started while it cooks (0:18), L and the time kept warm (L0:42), OFF on
+  // standby, dark otherwise.
+  _cookLcd(m, now = Date.now()) {
+    const hm = (ms) => {
+      const min = Math.max(0, Math.floor(ms / 60000));
+      return `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
+    };
+    if (m.phase === "cooking") return hm(now - m.phaseSince);
+    if (m.phase === "warm") return `L${hm(now - m.phaseSince)}`;
+    return m.state === "standby" ? "OFF" : "";
   }
 
   // What a radiator adds: its thermostat heating or holding, the room's temperature and its target (from its own
@@ -529,7 +554,7 @@ export class PowerDeviceCard extends RcCard {
     if (m.state === "heating") return this._t("st_heating");
     if (m.state === "holding") return this._t(m.mode === "off" ? "pw_off" : "st_holding");
     if (m.cold && m.state === "standby") return this._t("st_resting");
-    if (m.phase && !m.warm) return this._t(m.phase === "warm" ? "st_warm" : "st_brewing");
+    if (m.phase && !m.warm) return this._t(m.phase === "warm" ? "st_warm" : m.phase === "cooking" ? "st_cooking" : "st_brewing");
     return this._t(`st_${m.state}`);
   }
 
@@ -604,7 +629,7 @@ export class PowerDeviceCard extends RcCard {
     if (m.water && m.state === "idle" && m.offPeakEnded) return this._t("st_off_peak_ended");
     if (m.state === "holding") return m.lastCycle ? this._t("hold_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_holding");
     if (m.cold && m.state === "standby") return m.lastCycle ? this._t("rest_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_resting");
-    if (m.phase && !m.warm) return this._t(m.phase === "warm" ? "warm_for" : "brewing_for", { d: pdDur(now - m.phaseSince) });
+    if (m.phase && !m.warm) return this._t(m.phase === "warm" ? "warm_for" : m.phase === "cooking" ? "cooking_for" : "brewing_for", { d: pdDur(now - m.phaseSince) });
     if (m.state === "running" && m.since) return this._t("running_for", { d: this._ran(m, now) });
     if (m.state === "done" && m.lastCycle) return this._t("done_ago", { d: pdDur(now - m.lastCycle.end) });
     return this._t(`st_${m.state}`);
@@ -637,6 +662,7 @@ export class PowerDeviceCard extends RcCard {
           temp: m.temp ? `${Math.round(m.temp.v)}°` : "",
           hot: m.alert === "warm",
           clock: m.kind === "microwave" ? pdClock(this._lang()) : "",
+          lcd: m.kind === "rice_cooker" ? this._cookLcd(m) : "",
           alarm: m.alert === "no_heat",
         });
     return `
@@ -812,6 +838,18 @@ export class PowerDeviceCard extends RcCard {
         return `<rect class="${m.missed?.includes(w) ? "miss" : "hc"}" x="${a.toFixed(1)}" y="0" width="${(b - a).toFixed(1)}" height="58"/>`;
       })
       .join("");
+    // A rice cooker's cycles: cooking in orange, keeping warm in green.
+    const cook = (m.cookBands || [])
+      .filter((b) => b.end > from && b.start < now)
+      .map((b) => {
+        const band = (cls, t0, t1) => {
+          const a = Number(x(t0));
+          const w = Number(x(t1)) - a;
+          return w > 0 ? `<rect class="${cls}" x="${a.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="58"/>` : "";
+        };
+        return b.warmFrom != null ? band("ck", b.start, b.warmFrom) + band("kw", b.warmFrom, b.end) : band("ck", b.start, b.end);
+      })
+      .join("");
     const hours = m.offPeak ? pdOffPeakHours(this._config.off_peak) : [];
     const hm = (v) => this._hm(new Date(now).setHours(Math.floor(v / 60), v % 60, 0, 0));
     const legend = hours.length ? this._t("off_peak_at", { h: hours.map((h) => `${hm(h.from)}–${hm(h.to)}`).join(", ") }) : this._t("on_from", { w: rcWatts(m.threshold, this._lang()) });
@@ -819,7 +857,7 @@ export class PowerDeviceCard extends RcCard {
       <div class="gr">
         <div class="gh">${pdIcon(PD_SVG.curve)}<span>${rcEsc(this._t("last_24h"))}</span><span class="gt" title="${rcEsc(legend)}">${rcEsc(legend)}</span></div>
         <svg class="cv" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="${rcEsc(this._t("last_24h"))}">
-          ${bands}<line x1="0" y1="58" x2="300" y2="58" class="base"/>
+          ${bands}${cook}<line x1="0" y1="58" x2="300" y2="58" class="base"/>
           <line x1="0" y1="${ty}" x2="300" y2="${ty}" class="thr"/>
           <path d="${area}" class="ar"/><path d="${d}" class="ln"/>
         </svg>
@@ -924,6 +962,7 @@ export class PowerDeviceCard extends RcCard {
       if (m.cutoff != null) out.push([PD_SVG.thermo, this._t(m.cutoffEst ? "cutoff_est" : "cutoff_at", { t: this._hm(m.cutoff) })]);
       return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
     }
+    if (m.cookedIn != null) out.push([PD_SVG.clock, this._t("cooked_in", { d: pdDur(m.cookedIn), t: this._hm(m.phaseSince) })]);
     if (m.phase && m.offIn > 0) out.push([PD_SVG.clock, this._t("auto_off_in", { d: pdDur(m.offIn) })]);
     if (m.cycles) out.push([PD_SVG.cycle, this._tn("cycles", m.cycles)]);
     if (m.avg) out.push([PD_SVG.clock, this._t("avg_cycle", { d: pdDur(m.avg) })]);
@@ -1074,6 +1113,8 @@ export class PowerDeviceCard extends RcCard {
     .cv .thr { stroke: var(--c); stroke-opacity: .65; stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
     .cv .ln { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
     .cv .ar { fill: var(--c); fill-opacity: .14; stroke: none; }
+    .cv .ck { fill: #f08c00; fill-opacity: .14; }
+    .cv .kw { fill: #2e9d5a; fill-opacity: .13; }
     .cv .hc { fill: #4f7fd6; fill-opacity: .13; }
     .cv .miss { fill: #e03131; fill-opacity: .16; }
     .gx { display: flex; justify-content: space-between; font-size: 10px; color: var(--secondary-text-color); margin-top: 2px; }

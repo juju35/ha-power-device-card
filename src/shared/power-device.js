@@ -18,6 +18,9 @@ export const PD_KIND_NAMES = [
   ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?|immersion.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
   ["airfryer", /air.?fr[iy]|friteuse|fritteuse|freidora|friggitrice|frytkownic|fritadeira|friteuz|frituregryde|fritös|фритюр|olajsüt|fritéz|cvrtnik|frituras|φριτέζα/],
   ["microwave", /micro.?wave|micro.?ondes?|mikrowell|microondas|microonde|magnetron|mikrofal|microunde|mikrob[øo]lge|mikrov[aå]gs|микровълнов|микроволнов|мікрохвил|микроталас|mikrotalas|mikrohull|mikrovln|mikroval|mikroviļņ|μικροκυμ/],
+  // A rice cooker before the kettle (a Greek "βραστήρας ρυζιού" is no kettle), and the multicookers with it: a
+  // Cookeo, an Instant Pot, a slow cooker — never a bare "cooker" (a cooking range) nor "pressure" (a pressure washer).
+  ["rice_cooker", /rice.?cooker|cuiseur.?(?:[aà]|de).?riz|cuit.?riz|reiskocher|arrocera|cuociriso|rijstkoker|panela (?:el[eé]trica )?de arroz|ry[żz]owar|g[aă]tit orez|riskoger|riskokare|оризовар|рисовар|апарат за пиринач|aparat za pirina[čc]|rizsf[őo]z|ry[žz]ovar|r[ýy][žz]ovar|kuhalnik za ri[žz]|r[iī]su v[aā]r[iī]t[aā]j|ρυζ|multi.?cook|multicuiseur|multikocher|multikoger|multikokare|multivarka|мультиварк|мултиварк|мултикукър|multiv[aā]r[aā]m|πολυμάγειρ|olla multifunci[oó]n|pentola multifunzione|panela multifun[cç][õo]es|multifunk[cč]n[ií] hrn|multifunk[cč]n[yý] hrn|multifunkci[oó]s f[őo]z|ve[čc]namenski kuhalnik|cookeo|instant.?pot|crock.?pot|slow.?cook|mijoteuse|schongarer|wolnowar|lass[uú]f[őo]z|pomal[yý] hrn|po[čc]asni kuhalnik|pressure.?cooker|autocuiseur/],
   ["kettle", /kettle|bouilloire|wasserkocher|hervidor|bollitore|waterkoker|czajnik|chaleira|fierb[aă]tor|elkedel|vattenkokare|чайник|vízforral|kanvica|rychlovarn|grelnik|tējkanna|βραστήρ/],
   ["toaster", /toast|grille.?pain|tostad|tostapane|torradeira|pr[aă]jitor|brødrister|brödrost|тостер|kenyérpirít|hriankova|topinkova|opeka|φρυγανιέρ/],
   ["fridge", /fridge|frigo|r[eé]frig[eé]rat|refrigerator|k[uü]hl|nevera|frigor[ií]f|koelkast|lod[oó]wk|frigider|k[oø]leskab|kylsk[aå]p|хладилник|холодильник|хладњак|hladnjak|hűtő|chladni[cč]k|lednic|hladilnik|ledusskap|ψυγε/],
@@ -46,6 +49,7 @@ export const PD_ROOM = {
   radiator: "living",
   airfryer: "kitchen",
   microwave: "kitchen",
+  rice_cooker: "kitchen",
   kettle: "kitchen",
   toaster: "kitchen",
   coffee: "kitchen",
@@ -110,6 +114,10 @@ export const PD_MODELS = {
     ["vertical", null],
     ["horizontal", /horizontal|horizontale?|waagerecht|liegend|orizzontale|horizontaal|liggend|poziom|vodorovn|horizontáln|горизонт|хоризонт|vízszintes|horizontāl|οριζόντ/],
   ],
+  rice_cooker: [
+    ["rice", null],
+    ["multicooker", /multi.?cook|multicuiseur|multikocher|multikoger|multikokare|multivarka|мультиварк|мултиварк|мултикукър|multiv[aā]r[aā]m|πολυμάγειρ|multifunk|multifunc|multifunz|ve[čc]namensk|cookeo|instant.?pot|crock.?pot|slow.?cook|mijoteuse|schongarer|wolnowar|lass[uú]f[őo]z|pomal[yý] hrn|po[čc]asni kuhalnik|pressure|autocuiseur|schnellkoch|presi[oó]n|pressione|snelkook|press[aã]o|szybkowar|скоровар/],
+  ],
   coffee: [
     ["espresso", null],
     ["filter", /filter|filtre|drip|goteo|americana|filtro|przelew|bryggare|шварц|капельн|крапельн|filteres|prekvapk|překap|na filter|filtra|φίλτρου/],
@@ -121,6 +129,30 @@ export const pdModelOf = (kind, model, text) => {
   if (model && list.some(([m]) => m === model)) return model;
   const t = String(text || "").toLowerCase();
   return list.find(([, re]) => re?.test(t))?.[0] || list[0][0];
+};
+// A rice cooker's cycle split in two: cooking from its start (a soak at low power counts as cooking), keeping warm
+// from the first time its power stays below `cookW` for `afterMs` once it has drawn at least that for `cookMs` in all;
+// the short pulses of its keep-warm heater do not cook again. { warmFrom } (null while it still cooks); null without a
+// cycle.
+export const pdCookPhases = (series, cycle, { cookW, cookMs, afterMs, now }) => {
+  if (!series || !cycle) return null;
+  let hot = 0;
+  let below = null;
+  const pts = series.filter((p) => p.t < cycle.end);
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const next = Math.min(pts[i + 1]?.t ?? now, cycle.end);
+    if (next <= cycle.start) continue;
+    const from = Math.max(p.t, cycle.start);
+    if (p.w >= cookW) {
+      hot += next - from;
+      below = null;
+    } else if (hot >= cookMs) {
+      below ??= from;
+      if (next - below >= afterMs) return { warmFrom: below };
+    }
+  }
+  return { warmFrom: null };
 };
 // Kinds that keep things cold: their compressor runs in short cycles all day, so they never show as done.
 export const PD_COLD = new Set(["fridge", "freezer"]);

@@ -421,9 +421,47 @@ export const pdTv = ({ on, standby, moving, night, uid }) => {
     <rect x="100" y="77" width="4" height="3" fill="${wood[2]}"/><rect x="176" y="77" width="4" height="3" fill="${wood[2]}"/>`;
 };
 
+// A rice cooker on the worktop, centred on x = 140: a classic one (`rice`), a white drum under its domed lid with its
+// steam vent and its Cook / Warm lights, or a multicooker (`multicooker`), a steel pot with its pressure valve and its
+// display (`lcd`: the time since it started, L and the time kept warm, OFF on standby). Cooking, steam puffs from the
+// vent and the Cook light glows red; keeping warm, a wisp of steam and the Warm light amber.
+export const pdRiceCooker = (model, { on, standby, moving, phase, night, lcd = "" }) => {
+  const cooking = on && phase !== "warm";
+  const warm = on && phase === "warm";
+  const font = 'text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700"';
+  if (model === "multicooker") {
+    const steel = night ? ["#5b636e", "#454c55", "#7a838e"] : ["#9aa3ad", "#6b737d", "#c9d0d8"];
+    const color = cooking ? "#ffb347" : "#34d399";
+    const text = lcd && (on || standby) ? `<text x="140" y="60.5" ${font} font-size="8" fill="${color}">${rcEsc(lcd)}</text>` : "";
+    return `${pdSteam(155, 22, cooking, moving, 4)}
+      <path d="M110 40q0-6 6-6h48q6 0 6 6v34q0 6-6 6h-48q-6 0-6-6z" fill="${steel[0]}" stroke="${steel[2]}"/>
+      <rect x="113" y="42" width="5" height="34" rx="2.5" fill="#fff" opacity="${night ? 0.1 : 0.3}"/>
+      <path d="M106 36q0-7 7-8h54q7 1 7 8v4h-68z" fill="${steel[1]}" stroke="${steel[2]}"/>
+      <rect x="128" y="22" width="24" height="5" rx="2.5" fill="${steel[1]}" stroke="${steel[2]}"/>
+      <rect x="152" y="25" width="6" height="5" rx="1.5" fill="${night ? "#e03131" : "#c92a2a"}"/>
+      <rect x="125" y="47" width="30" height="20" rx="3" fill="${night ? "#14171c" : "#1f2329"}"/>${text}
+      ${pdLed(130, 71, "#ff6b6b", cooking, false, 0, 1.4)}${pdLed(150, 71, "#ffb347", warm, false, 0, 1.4)}
+      <rect x="104" y="48" width="6" height="10" rx="2" fill="${steel[1]}"/><rect x="170" y="48" width="6" height="10" rx="2" fill="${steel[1]}"/>`;
+  }
+  const body = night ? ["#c3cad2", "#aab3bd", "#8a939d"] : ["#ffffff", "#eef1f4", "#c3cad2"];
+  const label = night ? "#59616b" : "#868e96";
+  const wisp = warm
+    ? `<path d="M150 22c-2-3 2-5 0-8" stroke="#b7c3ca" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55">${moving ? `<animate attributeName="opacity" values=".15;.6;.15" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : ""}</path>`
+    : "";
+  return `${pdSteam(150, 22, cooking, moving, 4)}${wisp}
+    <path d="M106 46q0-6 6-6h56q6 0 6 6v26q0 8-8 8h-52q-8 0-8-8z" fill="${body[0]}" stroke="${body[2]}"/>
+    <path d="M108 42q2-14 32-14t32 14z" fill="${body[1]}" stroke="${body[2]}"/>
+    <rect x="146" y="25" width="8" height="4" rx="2" fill="${night ? "#59616b" : "#868e96"}"/><rect x="132" y="25" width="10" height="4" rx="2" fill="${body[2]}"/>
+    <path d="M106 50h68" stroke="${body[2]}" stroke-width="1"/>
+    <rect x="124" y="56" width="32" height="16" rx="4" fill="${night ? "#e3e7ec" : "#f1f3f5"}" stroke="${body[2]}" stroke-width=".8"/>
+    ${pdLed(131, 61, "#ff6b6b", cooking, cooking && moving, 0, 1.6)}${pdLed(149, 61, "#ffb347", warm, false, 0, 1.6)}
+    <text x="131" y="69" ${font} font-size="3.6" fill="${label}">COOK</text><text x="149" y="69" ${font} font-size="3.6" fill="${label}">WARM</text>
+    <rect x="137" y="73" width="6" height="5" rx="1.5" fill="${night ? "#59616b" : "#495057"}"/>`;
+};
+
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
-export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready, alarm }) => {
+export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready, alarm }) => {
   const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
   const dark = night ? "#1b1f25" : "#2b2f36";
   const glow = `url(#g${uid})`;
@@ -436,6 +474,8 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
         <rect x="132" y="70" width="16" height="5" rx="2.5" fill="#4a505a"/>`;
     case "water_heater":
       return pdWaterHeater(model, { on, ready, alarm, moving, uid, night, accent });
+    case "rice_cooker":
+      return pdRiceCooker(model, { on, standby, moving, phase, night, lcd });
     case "microwave":
       return pdMicrowave({ on, standby, moving, night, clock });
     case "tv":
@@ -555,7 +595,7 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
 
 // The illustration: the room, a halo in the state's colour while it runs, the appliance (or `image`, the user's own
 // picture, fitted in a 64 px box on the ground).
-export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, alarm }) => {
+export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm }) => {
   const accent = (kind === "radiator" && state === "heating" && PD_PILOT_COLORS[phase]) || PD_ACCENTS[state];
   const on = state === "running" || state === "cooling" || state === "heating" || !!cooling;
   const standby = state === "standby";
@@ -569,7 +609,7 @@ export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
   const thing = image
     ? `<image href="${rcEsc(image)}" x="108" y="16" width="64" height="64" preserveAspectRatio="xMidYMax meet"${state === "idle" || state === "offline" ? ' opacity=".75"' : ""}/>`
-    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready: state === "holding", alarm });
+    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm });
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 
