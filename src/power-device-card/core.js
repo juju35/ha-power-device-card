@@ -12,6 +12,7 @@ export const PD_PILOT_COLORS = { comfort: "#e8590c", eco: "#2e9d5a", frost: "#2f
 export const PD_KIND_ICONS = {
   airfryer: "mdi:pot-steam-outline",
   microwave: "mdi:microwave",
+  rice_cooker: "mdi:rice",
   kettle: "mdi:kettle-steam-outline",
   radiator: "mdi:radiator",
   toaster: "mdi:toaster",
@@ -42,6 +43,11 @@ export const PD_LOOP = 2.4;
 // A filter coffee maker brews for this long (min), then keeps the jug warm; it turns itself off after `auto_off` (min).
 export const PD_BREW_MIN = 10;
 export const PD_AUTO_OFF_MIN = 40;
+// A rice cooker cooks at or above `cook_power` (W, this by default), then keeps warm once it has cooked PD_COOK_MIN
+// minutes in all and stayed below it PD_WARM_AFTER_MIN minutes (a keep-warm pulse of its heater does not cook again).
+export const PD_COOK_W = 150;
+export const PD_COOK_MIN = 5;
+export const PD_WARM_AFTER_MIN = 2;
 // A fridge's compressor running longer than this (min) without a pause: its door may be ajar (`long_run`).
 export const PD_LONG_RUN_MIN = 120;
 // No compressor cycle for this long while plugged in: the fridge gets no power (or has failed).
@@ -64,8 +70,8 @@ export const PD_SEASON = "12-01/01-06";
 // A tree's season, from the recorder's hourly statistics, is fetched again after this long.
 export const PD_SEASON_MS = 30 * 60000;
 // A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries, a microwave waits while the food
-// is stirred or defrosts; a kettle's cycle ends at once.
-export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, homelab: 2, pc: 2, water_heater: 2 };
+// is stirred or defrosts, a rice cooker's keep-warm heater pulses now and then; a kettle's cycle ends at once.
+export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, homelab: 2, pc: 2, water_heater: 2 };
 // A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak
 // contactor, not by its thermostat.
 export const PD_CONTACTOR_MS = 5 * 60000;

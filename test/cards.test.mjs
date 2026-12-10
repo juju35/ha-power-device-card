@@ -81,6 +81,32 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Mikrowelle: "microwave",
     Magnetron: "microwave",
     Microondas: "microwave",
+    "Rice cooker": "rice_cooker",
+    "Cuiseur à riz": "rice_cooker",
+    "Cuiseur de riz": "rice_cooker",
+    Reiskocher: "rice_cooker",
+    Arrocera: "rice_cooker",
+    Cuociriso: "rice_cooker",
+    Rijstkoker: "rice_cooker",
+    Ryżowar: "rice_cooker",
+    Рисоварка: "rice_cooker",
+    Rizsfőző: "rice_cooker",
+    "Βραστήρας ρυζιού": "rice_cooker",
+    Multicuiseur: "rice_cooker",
+    "Multi-cooker": "rice_cooker",
+    Cookeo: "rice_cooker",
+    "Instant Pot Duo": "rice_cooker",
+    "Crock-Pot": "rice_cooker",
+    "Slow cooker": "rice_cooker",
+    Mijoteuse: "rice_cooker",
+    Мультиварка: "rice_cooker",
+    "Pressure cooker": "rice_cooker",
+    "Autocuiseur électrique": "rice_cooker",
+    // Not a rice cooker: a kettle, a pressure washer, a cooker hood (a bare "cooker" is a cooking range).
+    Wasserkocher: "kettle",
+    Βραστήρας: "kettle",
+    "Pressure washer": "washer",
+    "Cooker hood": "plug",
     "Lave-vaisselle": "dishwasher",
     Waschmaschine: "washer",
     "Sèche-linge": "dryer",
@@ -1283,4 +1309,114 @@ test("the alert's wording does not say night: a daytime window too", () => {
   for (const [lang, t] of Object.entries(pd.PD_I18N)) assert.ok(t.al_no_heat, lang);
   assert.equal(pd.PD_I18N.en.al_no_heat, "Didn't heat during off-peak hours");
   assert.equal(pd.PD_I18N.fr.al_no_heat, "Pas chauffé en heures creuses");
+});
+
+// A rice cooker's history (#47), [minutes from now, watts]: this morning's rice, then a soak at 95 W and cooking at
+// 640 W for the last 12 minutes.
+const RICE_COOKING = [[-1440, 0], [-330, 620], [-300, 38], [-297, 0], [-22, 95], [-12, 640]];
+// Cooked for 32 minutes, then kept warm for 50 by short 52 W pulses of its heater, one of them now.
+const RICE_WARM = [[-1440, 0], [-330, 620], [-300, 38], [-297, 0], [-82, 640], [-50, 38], [-47, 0], [-42, 52], [-39, 0], [-33, 52], [-30, 0], [-24, 52], [-21, 0], [-15, 52], [-12, 0], [-6, 52]];
+// The clock pinned in the afternoon: this morning's rice stays today's.
+const pinAfternoon = (t) => {
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const realNow = Date.now;
+  const realPdNow = pd.Date.now;
+  Date.now = () => afternoon;
+  pd.Date.now = () => afternoon;
+  t.after(() => {
+    Date.now = realNow;
+    pd.Date.now = realPdNow;
+  });
+  return afternoon;
+};
+const riceCard = async (config, watts, history, tag = "power-device-card") => {
+  const card = make(tag, { ...FRYER, title: "Rice cooker", animations: false, ...config }, makeHass({ watts, history }));
+  await settle();
+  card._sig = null;
+  card._render();
+  return card;
+};
+
+test("rice cooker models: a classic one by default, a multicooker from the option or the name", () => {
+  assert.equal(pd.pdModelOf("rice_cooker", undefined, "Cuiseur à riz"), "rice");
+  assert.equal(pd.pdModelOf("rice_cooker", "multicooker", "Cuiseur à riz"), "multicooker");
+  for (const name of ["Cookeo", "Instant Pot", "Multicuiseur", "Slow cooker", "Мультиварка", "Multifunkční hrnec"]) assert.equal(pd.pdModelOf("rice_cooker", undefined, name), "multicooker", name);
+  assert.equal(pd.PD_I18N.en.m_multicooker, "Multicooker");
+  assert.ok(pd.PD_I18N.en.m_rice);
+});
+
+test("a rice cooker's phases: cooking (a soak too), then keeping warm; its keep-warm pulses do not cook again", () => {
+  const min = 60000;
+  const now = Date.UTC(2026, 11, 10, 13, 0);
+  const at = (m) => now + m * min;
+  const opts = { cookW: 150, cookMs: 5 * min, afterMs: 2 * min, now };
+  const pts = (steps) => steps.map(([m, w]) => ({ t: at(m), w }));
+  // A soak at 95 W, then 640 W for 30 minutes, then 52 W pulses (one of them at 700 W, its heater's full power).
+  const series = pts([[-60, 0], [-50, 95], [-40, 640], [-10, 0], [-7, 52], [-5, 0], [-3, 700], [-2.5, 0]]);
+  const cycle = { start: at(-50), end: now };
+  assert.deepEqual(json(pd.pdCookPhases(series, cycle, opts)), { warmFrom: at(-10) });
+  // Still cooking: the soak alone, and a dip of a minute in the middle of the cooking.
+  assert.deepEqual(json(pd.pdCookPhases(pts([[-60, 0], [-8, 95]]), { start: at(-8), end: now }, opts)), { warmFrom: null });
+  const dip = pts([[-60, 0], [-30, 640], [-20, 0], [-19, 640]]);
+  assert.deepEqual(json(pd.pdCookPhases(dip, { start: at(-30), end: now }, opts)), { warmFrom: null });
+  // Below the cooking power before 5 minutes of cooking: not kept warm yet.
+  assert.deepEqual(json(pd.pdCookPhases(pts([[-60, 0], [-20, 640], [-17, 0]]), { start: at(-20), end: now }, opts)), { warmFrom: null });
+  assert.equal(pd.pdCookPhases(series, null, opts), null);
+});
+
+test("a rice cooker (#47): cooking, then keeping warm; its bands on the curve and how long it took to cook", async (t) => {
+  const now = pinAfternoon(t);
+  const cooking = await riceCard({}, "640", RICE_COOKING);
+  let m = cooking._items;
+  assert.equal(m.kind, "rice_cooker");
+  assert.equal(m.model, "rice");
+  assert.equal(m.phase, "cooking");
+  let html = cooking.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-kitchen"/);
+  assert.match(html, /mdi:rice"/);
+  assert.match(html, /<span class="bpt">Cooking<\/span>/);
+  assert.match(html, /Cooking for 22 min/, "the soak counts as cooking");
+  assert.match(html, /<div class="subt">Kitchen<\/div>/);
+  assert.match(html, />COOK</);
+  assert.match(html, /<circle cx="131" cy="61" r="1.6" fill="#ff6b6b">/, "the Cook light glows");
+  assert.equal((html.match(/class="ck"/g) || []).length, 2, "this cycle and this morning's in orange");
+  assert.equal((html.match(/class="kw"/g) || []).length, 1, "this morning's kept warm in green");
+  assert.doesNotMatch(html, /Cooked in/);
+  const warm = await riceCard({}, "52", RICE_WARM);
+  m = warm._items;
+  assert.equal(m.state, "running");
+  assert.equal(m.phase, "warm");
+  assert.equal(m.phaseSince, now - 50 * 60000);
+  assert.equal(m.cookedIn, 32 * 60000);
+  html = warm.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Keeping warm<\/span>/);
+  assert.match(html, /Keeping warm for 50 min/);
+  assert.match(html, new RegExp(`Cooked in 32 min · ready at ${warm._hm(now - 50 * 60000)}`));
+  assert.match(html, /<circle cx="149" cy="61" r="1.6" fill="#ffb347">/, "the Warm light glows");
+  assert.equal((html.match(/class="kw"/g) || []).length, 2);
+  // Its cooking power: at 700 W, the 640 W never cooked; still cooking.
+  assert.equal((await riceCard({ cook_power: 700 }, "52", RICE_WARM))._items.phase, "cooking");
+  // Done and off: no phase, the bands stay.
+  const off = await riceCard({}, "0", RICE_COOKING.slice(0, -2));
+  assert.equal(off._items.phase, undefined);
+  assert.match(off.shadowRoot.innerHTML, /class="kw"/);
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /fill="#ff6b6b"|fill="#ffb347"/, "no light on");
+});
+
+test("a multicooker (#47): its own label, its display counting since it started, then L and the time kept warm", async (t) => {
+  pinAfternoon(t);
+  const cooking = await riceCard({ title: "Cookeo" }, "640", RICE_COOKING);
+  assert.equal(cooking._items.model, "multicooker");
+  let html = cooking.shadowRoot.innerHTML;
+  assert.match(html, /<div class="subt">Kitchen · Multicooker<\/div>/, "Multicooker, not Rice cooker");
+  assert.match(html, />0:22</);
+  html = (await riceCard({ title: "Rice cooker", model: "multicooker" }, "52", RICE_WARM)).shadowRoot.innerHTML;
+  assert.match(html, />L0:50</);
+  assert.match(html, /<div class="subt">Kitchen · Multicooker<\/div>/);
+  html = (await riceCard({ title: "Instant Pot" }, "2", RICE_COOKING.slice(0, 3).concat([[-200, 2]]))).shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Standby<\/span>/);
+  assert.match(html, />OFF</);
+  // The mini card says the phase too.
+  const mini = await riceCard({}, "52", RICE_WARM, "power-device-mini-card");
+  assert.match(mini.shadowRoot.innerHTML, /Keeping warm for 50 min/);
 });
