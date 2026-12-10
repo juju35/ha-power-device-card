@@ -257,5 +257,8 @@ export default {
     baking_for: "Pečenie už {d}",
     ed_bake_power: "Pečenie nad",
     ed_bake_power_helper: "Domáca pekáreň: watty, nad ktorými výkon vydrží 3 min počas pečenia (predvolene 300); pod nimi miesi a cesto kysne",
+    k_fan: "Ventilátor",
+    m_fan: "Stojanový ventilátor",
+    m_ac: "Mobilná klimatizácia",
   },
 };

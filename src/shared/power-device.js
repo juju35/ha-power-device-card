@@ -15,6 +15,10 @@ import { rcPerRegistry } from "./core.js";
 // computer screens and the desktop PC (a gaming PC), which name none of it.
 // termosifone): those stay with their own kind or a plug. A wine cooler is a fridge (`model: wine`): a wine word with a
 // cabinet's, a cooler's or a cellar's — a bare cellar ("cave", "cantina", "adega", "Keller") stays a plug.
+// termosifone): those stay with their own kind or a plug. A fan or a portable air conditioner comes after the radiator
+// (a fan heater, a Heizlüfter, a heater are radiators) and the rack (a server's fans), before the laptop (a "climatiseur
+// portable" is no laptop); it is not a computer's fan ("Ventilateur PC" stays a PC), nor a heat pump (pompe à chaleur,
+// PAC, Wärmepumpe…).
 export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
   ["radiator", /radiat|convecteur|convector|chauffage|(?<!water.?|pool.?|aquarium.?|immersion.?)heater|heizk[oö]rper|heizl[uü]fter|bain.?d.?huile|[oö]lradiator|s[eè]che.?serviette|towel|handtuch|toallero|scaldasalviette|toalheiro|radiador|calorifer|grzejnik|kaloryfer|радиатор|радіатор|радијатор|рушникосуш|полотенцесуш|fűtőtest|radiátor|καλοριφέρ|θερμαντ/],
@@ -39,6 +43,7 @@ export const PD_KIND_NAMES = [
   ["charger", /phone|t[ée]l[ée]phone|chargeur|charger|ladeger|cargador|caricabatter|oplader|ładowark|carregador|[iî]nc[aă]rc[aă]tor|laddare|зарядн|töltő|nabíja|polnil|lādētāj|φορτιστ|ipad|tablet|iphone|smartphone/],
   ["homelab", /home.?lab|\brack\b|server|serveur|\bnas\b|\bbaie\b|proxmox|servidor|сервер|szerver|serwer|διακομιστ/],
   ["tv", /(?<![a-z])tv(?![a-z])|smart.?tv|tvbox|(?<![а-яё])тв(?![а-яё])|t[eé]l[eé]v[ií][sz]|telewiz|t[eé]l[eé](?![a-zàâéèêëïîôûùç])|(?<![a-z])telly|(?<![a-z])teve(?![a-z])|tévé|fernseh|fjernsyn|телевиз|телевіз|τηλεόρασ|multim[eé]di|(?<![a-z])m[eé]dia|медиа|медіа|медиј|home.?(?:cin[eé]ma|theat(?:er|re))|heimkino|cine en casa|thuisbioscoop|kino domowe|hjemmebio|hemmabio|házimozi|dom[aá]c[ií] kino|кинотеатр|кінотеатр|домашно кино|sound.?bar|barre de son|barra de (?:sonido|som)|barra audio|bar[aă] de sunet|саундбар|zvočn[ae] vrstic|skaņas josl|μπάρα ήχου|(?<![a-z])hi.?fi(?![a-z])|projector|vid[eé]o.?proj|beamer|proyector|proiettore|projetor|proiector|projektor|проектор|пројектор|προβολέα|d[eé]codeur|decoder|set.?top|apple.?tv|chromecast|(?<![a-z])roku|fire.?(?:tv|stick)|player|blu.?ray|(?<![a-z])dvd|playstation|(?<![a-z])ps[2-5](?![a-z0-9])|xbox|nintendo|(?<![a-z])wii(?![a-z])|consol[aeă]|konsol|konzol|консол|конзол|κονσόλ/],
+  ["fan", /^(?!.*(?:\bpc\b|computer|ordinat|desktop|gaming|rechner|komputer|компютър|компьютер|комп'ютер|számítógép|počítač|računalnik|dators|υπολογιστ|laptop|notebook|macbook|\bcpu\b|\bgpu\b|pompe [aà] chaleur|\bpac\b|heat.?pump|w[aä]rmepumpe|bomba de calor|pompa di calore|warmtepomp|pompa ciep|pomp[aă] de c[aă]ldur|varmepumpe|v[aä]rmepump|термопомп|теплов(ой|ий) насос|топлотн[аи] пумп|toplotn[ae] pump|hőszivatty|tepeln[eé] čerpadl|toplotna črpalk|siltumsūkn|αντλία θερμότητας)).*(?:\bfans?\b|ventil(?:ateur|ator|átor|ador|atore|ators|o\b)|ventoinha|wentylator|fl[aä]kt|bl[æa]ser|вентил[яа]тор|ανεμιστήρ|\bclim\b|climatiseur|climatizz|climatizador|air.?con|airco|portable.?a\.?c\b|mobile.?a\.?c\b|klimager[aä]t|klimaanl|aire acondicionado|condizionatore|ar condicionado|aer condi[tț]ionat|klimatyz|klima.?ure[dđ]aj|klimatizac|klimatiz[aá]ci|klímaberendez|kl[ií]ma\b|légkondi|klimatska|kondicionier|luftkonditioner|климатик|кондиционер|кондиціонер|клима уређ|κλιματιστικ)/],
   ["laptop", /laptop|\bportable\b|notebook|macbook|port[aá]til|portatile|ноутбук|лаптоп|laptopa/],
   ["monitor", /monitor|[ée]cran|screen|display|bildschirm|pantalla|schermo|beeldscherm|ekran|ecr[aã]|sk[aæ]rm|монитор|képernyő|obrazovk|zaslon|ekrān|οθόν/],
   ["pc", /\bpc\b|computer|ordinat|desktop|gaming|tower|workstation|rechner|computador|calculator|komputer|компютър|компьютер|комп'ютер|számítógép|počítač|računalnik|dators|υπολογιστ/],
@@ -72,6 +77,7 @@ export const PD_ROOM = {
   pc: "desk",
   piano: "living",
   tv: "living",
+  fan: "living",
   multiplug: "living",
   outbuilding: "garden",
   tree: "living",
@@ -125,6 +131,10 @@ export const PD_MODELS = {
     ["rice", null],
     ["multicooker", /multi.?cook|multicuiseur|multikocher|multikoger|multikokare|multivarka|мультиварк|мултиварк|мултикукър|multiv[aā]r[aā]m|πολυμάγειρ|multifunk|multifunc|multifunz|ve[čc]namensk|cookeo|instant.?pot|crock.?pot|slow.?cook|mijoteuse|schongarer|wolnowar|lass[uú]f[őo]z|pomal[yý] hrn|po[čc]asni kuhalnik|pressure|autocuiseur|schnellkoch|presi[oó]n|pressione|snelkook|press[aã]o|szybkowar|скоровар/],
   ],
+  fan: [
+    ["fan", null],
+    ["ac", /\bclim\b|climatiseur|climatizz|climatizador|air.?con|airco|portable.?a\.?c\b|mobile.?a\.?c\b|klimager[aä]t|klimaanl|aire acondicionado|condizionatore|ar condicionado|aer condi[tț]ionat|klimatyz|klima.?ure[dđ]aj|klimatizac|klimatiz[aá]ci|klímaberendez|kl[ií]ma\b|légkondi|klimatska|kondicionier|luftkonditioner|климатик|кондиционер|кондиціонер|клима уређ|κλιματιστικ/],
+  ],
   coffee: [
     ["espresso", null],
     ["filter", /filter|filtre|drip|goteo|americana|filtro|przelew|bryggare|шварц|капельн|крапельн|filteres|prekvapk|překap|na filter|filtra|φίλτρου/],
@@ -174,6 +184,23 @@ export const PD_FESTIVE = new Set(["tree"]);
 // Screens: a TV (and what plays on it) is on or not — no cycles, never done: turned off, it goes back to standby —,
 // with how long it stayed on today.
 export const PD_SCREEN = new Set(["tv"]);
+// Switched on and off rather than run in cycles (a fan): on or off, never done, with how long it stayed on today.
+export const PD_ON_OFF = new Set(["fan"]);
+// How long `series` stayed at or above `threshold` since `midnight` (ms): a tree lit today, a fan on today.
+export const pdOnMs = (series, threshold, midnight, now) => {
+  let ms = 0;
+  for (const [i, p] of (series || []).entries()) {
+    const from = Math.max(p.t, midnight);
+    const end = Math.min(series[i + 1]?.t ?? now, now);
+    if (!p.gap && p.w >= threshold && end > from) ms += end - from;
+  }
+  return ms;
+};
+// A fan's speed, 1 to 3, from its power against the 24 hours' peak (what its top speed draws): the blades turn faster.
+export const pdSpeed = (w, peak) => {
+  const r = peak > 0 ? (w ?? 0) / peak : 1;
+  return r >= 0.85 ? 3 : r >= 0.6 ? 2 : 1;
+};
 
 // The season around `now` from `spec`, "MM-DD/MM-DD" (across the new year when the end comes first): its first day and
 // each of its days (local midnights); null outside it or with a spec that does not parse.

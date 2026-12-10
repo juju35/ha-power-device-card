@@ -257,5 +257,8 @@ export default {
     baking_for: "Coace de {d}",
     ed_bake_power: "Coacere peste",
     ed_bake_power_helper: "Mașină de pâine: wați peste care puterea rămâne 3 min la coacere (implicit 300); sub, frământă și aluatul dospește",
+    k_fan: "Ventilator",
+    m_fan: "Ventilator cu picior",
+    m_ac: "Aer condiționat portabil",
   },
 };

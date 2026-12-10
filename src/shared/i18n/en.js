@@ -255,5 +255,8 @@ export default {
     baking_for: "Baking for {d}",
     ed_bake_power: "Baking above",
     ed_bake_power_helper: "Bread maker: watts its power holds above for 3 min while it bakes (300 by default); below, it kneads and the dough rises",
+    k_fan: "Fan",
+    m_fan: "Pedestal fan",
+    m_ac: "Portable AC",
   },
 };

@@ -255,5 +255,8 @@ export default {
     baking_for: "Horneando desde hace {d}",
     ed_bake_power: "Horneado a partir de",
     ed_bake_power_helper: "Panificadora: vatios por encima de los que su potencia se mantiene 3 min al hornear (300 por defecto); por debajo, amasa y la masa leva",
+    k_fan: "Ventilador",
+    m_fan: "Ventilador de pie",
+    m_ac: "Aire acondicionado portátil",
   },
 };

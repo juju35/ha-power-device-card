@@ -456,6 +456,29 @@ const SCENES = {
     config: { model: "horizontal", price: 0.2068, off_peak: "22:30-06:30" },
     history: [[-2880, 0], [-2860, 2100], [-2740, 0]],
   },
+  // A pedestal fan on a summer afternoon: an hour on its lowest speed this morning, on since 13:10, turned down from its
+  // top speed an hour ago (its middle speed now).
+  fan: {
+    name: "Living room fan",
+    area: "Living room",
+    model: "Tapo P110",
+    now: "2026-07-18T15:40:00+02:00",
+    watts: 30,
+    today: 0.12,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-410, 22], [-350, 0.3], [-150, 41], [-60, 30]],
+  },
+  // A portable air conditioner cooling a bedroom, its compressor resting now and then (its fan alone draws 50 W).
+  "fan-ac": {
+    name: "Portable AC",
+    area: "Bedroom",
+    model: "Shelly Plus Plug S",
+    now: "2026-07-18T16:20:00+02:00",
+    watts: 820,
+    today: 1.3,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-95, 860], [-70, 48], [-62, 850], [-30, 50], [-24, 820]],
+  },
   offline: {
     name: "Garage plug",
     area: "Garage",

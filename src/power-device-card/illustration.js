@@ -531,9 +531,72 @@ export const pdBreadMaker = ({ on, moving, phase, done, night, uid }) => {
     <rect x="110" y="78" width="10" height="2" rx="1" fill="#5b6470"/><rect x="160" y="78" width="10" height="2" rx="1" fill="#5b6470"/>`;
 };
 
+// A fan in the living room, centred on x = 140, its feet on y = 80: a pedestal fan (`fan`) whose blades turn while it
+// runs — faster at a higher `speed` (1 to 3, lit on its base) — with lines of breeze; or a portable air conditioner
+// (`ac`), its exhaust hose out through a window, cold air and snowflakes blowing from its louvre while it runs. Off:
+// still. Each turn and each breeze divides the loop, so a GIF of one loop loops cleanly.
+export const pdFan = (model, { on, moving, night, speed = 1 }) => {
+  const sp = on ? Math.min(3, Math.max(1, speed || 1)) : 0;
+  const body = night ? ["#5a626d", "#3c434c", "#78818c"] : ["#fbfcfe", "#e3e8ee", "#b9c1cb"];
+  const breeze = night ? "#9cc6ee" : "#7fb3e0";
+  // A line of breeze from (x, y), drifting `dx` away and fading, `k` of `n` in phase.
+  const wind = (x, y, dx, k, n, color, dur) => {
+    const d = `M${x} ${y}q${dx / 4} -2.5 ${dx / 2} 0t${dx / 2} 0`;
+    if (!moving) return `<path d="${d}" stroke="${color}" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>`;
+    const begin = ((k * dur) / n).toFixed(2);
+    return `<path d="${d}" stroke="${color}" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0"><animate attributeName="opacity" values="0;.9;0" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;${dx / 2} 0" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></path>`;
+  };
+  // Each breeze lasts a loop, half a loop or a third of it at speeds 1, 2, 3.
+  const gust = sp ? +(PD_LOOP / sp).toFixed(2) : PD_LOOP;
+  if (model === "ac") {
+    const cold = on
+      ? [0, 1, 2].map((k) => wind(116 - k * 2, 30 + k * 5, -18, k, 3, breeze, gust)).join("") +
+        [[104, 28], [100, 40], [108, 46]]
+          .map(([x, y], k) => {
+            const flake = `<path d="M${x - 2.4} ${y}h4.8M${x - 1.2} ${y - 2.1}l2.4 4.2M${x - 1.2} ${y + 2.1}l2.4 -4.2" stroke="#4dabf7" stroke-width="1" stroke-linecap="round"/>`;
+            if (!moving) return `<g opacity=".85">${flake}</g>`;
+            const begin = ((k * gust) / 3).toFixed(2);
+            return `<g opacity="0">${flake}<animate attributeName="opacity" values="0;1;0" dur="${gust}s" begin="${begin}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="4 -2;-4 3" dur="${gust}s" begin="${begin}s" repeatCount="indefinite"/></g>`;
+          })
+          .join("")
+      : "";
+    const glass = night ? "#0d1a30" : "#cfe3f5";
+    const slats = [0, 1, 2, 3].map((k) => `<rect x="124" y="${27 + k * 3.4}" width="24" height="1.6" rx=".8" fill="${on ? "#4dabf7" : body[2]}"${on ? ' opacity=".8"' : ""}/>`).join("");
+    return `<rect x="166" y="24" width="26" height="40" rx="1.5" fill="${glass}" stroke="${night ? "#323a42" : "#ffffff"}" stroke-width="2.5"/><path d="M179 24v40" stroke="${night ? "#323a42" : "#ffffff"}" stroke-width="1.5"/>
+      <rect x="165" y="51" width="15" height="11" rx="1.5" fill="${body[1]}" stroke="${body[2]}" stroke-width=".8"/>
+      <path d="M154 46c8 0 10 10 16 10" stroke="${body[2]}" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M154 46c8 0 10 10 16 10" stroke="${body[1]}" stroke-width="5" fill="none" stroke-dasharray="1.3 1.3"/>
+      <rect x="120" y="20" width="36" height="58" rx="6" fill="${body[0]}" stroke="${body[2]}"/>
+      <rect x="122" y="24" width="28" height="16" rx="2.5" fill="${night ? "#2a3038" : "#d7dee6"}"/>${slats}
+      <rect x="128" y="45" width="16" height="7" rx="1.5" fill="#12151b"/>${on ? '<text x="136" y="50.6" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700" font-size="5" fill="#4dabf7">18°</text>' : ""}
+      <circle cx="131" cy="57" r="1.4" fill="${on ? "#4dabf7" : body[2]}"/><circle cx="136" cy="57" r="1.4" fill="${body[2]}"/><circle cx="141" cy="57" r="1.4" fill="${body[2]}"/>
+      <g stroke="${body[2]}" stroke-width=".8">${[0, 1, 2, 3].map((k) => `<path d="M126 ${62 + k * 3}h20"/>`).join("")}</g>
+      <circle cx="126" cy="78.5" r="2" fill="#4a505a"/><circle cx="150" cy="78.5" r="2" fill="#4a505a"/>${cold}`;
+  }
+  // A blade, from the hub up; three of them a third of a turn apart.
+  const blades = [0, 120, 240]
+    .map((a) => `<path d="M140 31q-6.5 -6 -2.2 -14.5q6 0.5 4.4 14.5z" fill="${night ? "#8fb4d8" : "#a5c8ea"}" stroke="${night ? "#6f93b8" : "#7fa8d0"}" stroke-width=".6" transform="rotate(${a} 140 31)"/>`)
+    .join("");
+  const turn = moving && sp ? `<animateTransform attributeName="transform" type="rotate" from="0 140 31" to="360 140 31" dur="${[0, PD_LOOP / 2, PD_LOOP / 3, PD_LOOP / 4][sp].toFixed(2)}s" repeatCount="indefinite"/>` : "";
+  const rotor = `<g${sp && !moving ? ' transform="rotate(25 140 31)"' : ""}>${blades}${turn}</g>`;
+  const spokes = Array.from({ length: 12 }, (_, k) => {
+    const a = (k * Math.PI) / 6;
+    return `M${(140 + 4 * Math.cos(a)).toFixed(2)} ${(31 + 4 * Math.sin(a)).toFixed(2)}L${(140 + 17 * Math.cos(a)).toFixed(2)} ${(31 + 17 * Math.sin(a)).toFixed(2)}`;
+  }).join("");
+  const air = on ? [0, 1, 2].map((k) => wind(120 - k, 24 + k * 7, -16, k, 3, breeze, gust) + wind(160 + k, 24 + k * 7, 16, k, 3, breeze, gust)).join("") : "";
+  const buttons = [1, 2, 3].map((k) => `<circle cx="${135 + (k - 1) * 5}" cy="76.6" r="1.3" fill="${k === sp ? "#4dabf7" : night ? "#2a3038" : "#9aa3ae"}"/>`).join("");
+  return `<rect x="138.4" y="44" width="3.2" height="32" rx="1.6" fill="${body[2]}"/><rect x="137.2" y="54" width="5.6" height="3" rx="1" fill="${body[1]}"/>
+    <path d="M124 80q0-6 16-6t16 6z" fill="${body[0]}" stroke="${body[2]}"/>${buttons}
+    <rect x="136" y="44" width="8" height="8" rx="2.5" fill="${body[1]}" stroke="${body[2]}" stroke-width=".8"/>
+    <circle cx="140" cy="31" r="18" fill="${night ? "rgba(20,26,34,.35)" : "rgba(255,255,255,.4)"}"/>${rotor}
+    <circle cx="140" cy="31" r="18" fill="none" stroke="${body[2]}" stroke-width="1.8"/><circle cx="140" cy="31" r="11.5" fill="none" stroke="${body[2]}" stroke-width=".6"/>
+    <path d="${spokes}" stroke="${body[2]}" stroke-width=".5"/>
+    <circle cx="140" cy="31" r="4" fill="${body[0]}" stroke="${body[2]}"/><circle cx="140" cy="31" r="1.4" fill="${on ? "#4dabf7" : body[2]}"/>${air}`;
+};
+
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
-export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready, alarm, done }) => {
+export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready, alarm, done, speed }) => {
   const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
   const dark = night ? "#1b1f25" : "#2b2f36";
   const glow = `url(#g${uid})`;
@@ -548,6 +611,8 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
       return pdWaterHeater(model, { on, ready, alarm, moving, uid, night, accent });
     case "rice_cooker":
       return pdRiceCooker(model, { on, standby, moving, phase, night, lcd });
+    case "fan":
+      return pdFan(model, { on, moving, night, speed });
     case "microwave":
       return pdMicrowave({ on, standby, moving, night, clock });
     case "tv":
@@ -670,7 +735,7 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
 
 // The illustration: the room, a halo in the state's colour while it runs, the appliance (or `image`, the user's own
 // picture, fitted in a 64 px box on the ground).
-export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm }) => {
+export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm, speed }) => {
   const accent = (kind === "radiator" && state === "heating" && PD_PILOT_COLORS[phase]) || PD_ACCENTS[state];
   const on = state === "running" || state === "cooling" || state === "heating" || !!cooling;
   const standby = state === "standby";
@@ -684,7 +749,7 @@ export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
   const thing = image
     ? `<image href="${rcEsc(image)}" x="108" y="16" width="64" height="64" preserveAspectRatio="xMidYMax meet"${state === "idle" || state === "offline" ? ' opacity=".75"' : ""}/>`
-    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm, done: state === "done" });
+    : pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm, done: state === "done", speed });
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 

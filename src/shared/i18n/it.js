@@ -255,5 +255,8 @@ export default {
     baking_for: "In cottura da {d}",
     ed_bake_power: "Cottura sopra",
     ed_bake_power_helper: "Macchina del pane: watt sopra i quali la potenza resta per 3 min durante la cottura (300 di default); sotto, impasta e la pasta lievita",
+    k_fan: "Ventilatore",
+    m_fan: "Ventilatore a piantana",
+    m_ac: "Condizionatore portatile",
   },
 };

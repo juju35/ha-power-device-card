@@ -32,6 +32,7 @@ export const PD_KIND_ICONS = {
   pc: "mdi:desktop-tower-monitor",
   piano: "mdi:piano",
   tv: "mdi:television",
+  fan: "mdi:fan",
   multiplug: "mdi:power-socket-eu",
   plug: "mdi:power-plug-outline",
   outbuilding: "mdi:home-variant-outline",
@@ -41,7 +42,9 @@ export const PD_KIND_ICONS = {
 // An outbuilding's icon by its model.
 export const PD_BUILDING_ICONS = { shed: "mdi:home-variant-outline", workshop: "mdi:garage-variant", studio: "mdi:home-outline", pool_house: "mdi:pool" };
 // A model with its own icon: a wine cooler is not drawn as a fridge in the header.
-export const PD_MODEL_ICONS = { wine: "mdi:glass-wine" };
+export const PD_MODEL_ICONS = { wine: "mdi:glass-wine", ac: "mdi:air-conditioner" };
+// Models whose own name says what the appliance is better than its kind's (`m_<model>`, "Towel rail", "Wine cooler").
+export const PD_MODEL_LABELS = new Set(["towel", "multicooker", "wine", "ac"]);
 // A wine cooler keeps its bottles at 10 to 18 °C: too warm above this (°C) by default, a fridge above 8.
 export const PD_WINE_MAX_C = 18;
 // One loop of the illustrations' animations (s): steam rises, a drum turns, LEDs blink. The GIFs record one loop.
@@ -83,8 +86,9 @@ export const PD_SEASON = "12-01/01-06";
 export const PD_SEASON_MS = 30 * 60000;
 // A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries, a microwave waits while the food
 // is stirred or defrosts, a TV's box restarts, a rice cooker's keep-warm heater pulses now and then, a bread maker
-// draws almost nothing while the dough rises; a kettle's cycle ends at once.
-export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, bread_maker: 20, homelab: 2, pc: 2, water_heater: 2, tv: 2 };
+// draws almost nothing while the dough rises, a fan is switched off and on again between speeds; a kettle's cycle ends
+// at once.
+export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, bread_maker: 20, homelab: 2, pc: 2, water_heater: 2, tv: 2, fan: 2 };
 // A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak
 // contactor, not by its thermostat.
 export const PD_CONTACTOR_MS = 5 * 60000;

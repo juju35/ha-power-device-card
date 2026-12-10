@@ -255,5 +255,8 @@ export default {
     baking_for: "A cozer há {d}",
     ed_bake_power: "Cozedura acima de",
     ed_bake_power_helper: "Máquina de pão: watts acima dos quais a potência se mantém 3 min ao cozer (300 por omissão); abaixo, amassa e a massa leveda",
+    k_fan: "Ventoinha",
+    m_fan: "Ventoinha de pé",
+    m_ac: "Ar condicionado portátil",
   },
 };

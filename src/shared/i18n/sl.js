@@ -257,5 +257,8 @@ export default {
     baking_for: "Peka že {d}",
     ed_bake_power: "Peka nad",
     ed_bake_power_helper: "Kruhomat: vati, nad katerimi moč med peko zdrži 3 min (privzeto 300); pod tem gnete in testo vzhaja",
+    k_fan: "Ventilator",
+    m_fan: "Stoječi ventilator",
+    m_ac: "Prenosna klimatska naprava",
   },
 };

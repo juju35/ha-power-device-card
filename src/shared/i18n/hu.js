@@ -255,5 +255,8 @@ export default {
     baking_for: "Sütés {d} óta",
     ed_bake_power: "Sütés e fölött",
     ed_bake_power_helper: "Kenyérsütő: watt, amely fölött a teljesítmény 3 percig kitart sütéskor (alapból 300); alatta dagaszt és kel a tészta",
+    k_fan: "Ventilátor",
+    m_fan: "Állóventilátor",
+    m_ac: "Mobil klíma",
   },
 };

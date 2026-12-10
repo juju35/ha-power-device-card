@@ -255,5 +255,8 @@ export default {
     baking_for: "Cuisson depuis {d}",
     ed_bake_power: "Cuisson au-dessus de",
     ed_bake_power_helper: "Machine à pain : watts au-dessus desquels sa puissance tient 3 min pendant la cuisson (300 par défaut) ; en dessous, elle pétrit et la pâte lève",
+    k_fan: "Ventilateur",
+    m_fan: "Ventilateur sur pied",
+    m_ac: "Climatiseur mobile",
   },
 };

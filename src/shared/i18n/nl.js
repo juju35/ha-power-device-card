@@ -255,5 +255,8 @@ export default {
     baking_for: "Bakken sinds {d}",
     ed_bake_power: "Bakken boven",
     ed_bake_power_helper: "Broodbakmachine: watt waarboven het vermogen tijdens het bakken 3 min blijft (standaard 300); daaronder kneedt hij en rijst het deeg",
+    k_fan: "Ventilator",
+    m_fan: "Staande ventilator",
+    m_ac: "Mobiele airco",
   },
 };

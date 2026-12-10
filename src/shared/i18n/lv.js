@@ -255,5 +255,8 @@ export default {
     baking_for: "Cepšana jau {d}",
     ed_bake_power: "Cepšana virs",
     ed_bake_power_helper: "Maizes krāsns: vati, virs kuriem jauda cepšanas laikā noturas 3 min (pēc noklusējuma 300); zem tiem tā mīca un mīkla rūgst",
+    k_fan: "Ventilators",
+    m_fan: "Grīdas ventilators",
+    m_ac: "Mobilais gaisa kondicionieris",
   },
 };

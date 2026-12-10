@@ -257,5 +257,8 @@ export default {
     baking_for: "Pieczenie od {d}",
     ed_bake_power: "Pieczenie powyżej",
     ed_bake_power_helper: "Wypiekacz do chleba: waty, powyżej których moc utrzymuje się 3 min podczas pieczenia (domyślnie 300); poniżej wyrabia, a ciasto wyrasta",
+    k_fan: "Wentylator",
+    m_fan: "Wentylator stojący",
+    m_ac: "Klimatyzator przenośny",
   },
 };

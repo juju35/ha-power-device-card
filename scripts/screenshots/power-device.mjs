@@ -55,6 +55,10 @@ const scenes = [
   // pd-water-heater-alert; their GIFs in animations.mjs, pd-mini-water-heater-alert below).
   "water-heater",
   "water-heater-alert",
+  // The pedestal fan on its middle speed, then the portable air conditioner cooling (pd-fan, pd-fan-ac; their GIFs in
+  // animations.mjs).
+  "fan",
+  "fan-ac",
 ].flatMap((scene) => still(scene, { scene }));
 // The auto-off timer (pd-timer) and its popup open (pd-timer-popup) close the list.
 await shoot({

@@ -255,5 +255,8 @@ export default {
     baking_for: "Bager i {d}",
     ed_bake_power: "Bagning over",
     ed_bake_power_helper: "Bagemaskine: watt, som effekten holder sig over i 3 min under bagningen (standard 300); under det ælter den, og dejen hæver",
+    k_fan: "Ventilator",
+    m_fan: "Standerventilator",
+    m_ac: "Mobilt aircondition-anlæg",
   },
 };

@@ -258,5 +258,8 @@ export default {
     baking_for: "Pečenje već {d}",
     ed_bake_power: "Pečenje iznad",
     ed_bake_power_helper: "Pekač hleba: vati iznad kojih snaga ostaje 3 min tokom pečenja (podrazumevano 300); ispod toga mesi i testo narasta",
+    k_fan: "Ventilator",
+    m_fan: "Stojeći ventilator",
+    m_ac: "Prenosni klima uređaj",
   },
 };

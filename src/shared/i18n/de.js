@@ -255,5 +255,8 @@ export default {
     baking_for: "Backen seit {d}",
     ed_bake_power: "Backen ab",
     ed_bake_power_helper: "Brotbackautomat: Watt, über denen die Leistung beim Backen 3 Min. lang bleibt (Standard 300); darunter knetet er und der Teig geht",
+    k_fan: "Ventilator",
+    m_fan: "Standventilator",
+    m_ac: "Mobiles Klimagerät",
   },
 };

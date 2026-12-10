@@ -255,5 +255,8 @@ export default {
     baking_for: "Gräddar sedan {d}",
     ed_bake_power: "Gräddning över",
     ed_bake_power_helper: "Bakmaskin: watt som effekten håller sig över i 3 min under gräddningen (300 som standard); under det knådar den och degen jäser",
+    k_fan: "Fläkt",
+    m_fan: "Golvfläkt",
+    m_ac: "Portabel luftkonditionering",
   },
 };
