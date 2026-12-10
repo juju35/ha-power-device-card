@@ -2056,3 +2056,51 @@ test("an e-bike's charging bars fill one after the other when animated, and stay
   assert.equal(((await html(true)).match(/calcMode="discrete"/g) || []).length, 3, "three bars after the first fill in turn");
   assert.doesNotMatch(await html(false), /<animate/);
 });
+
+// A box measured as a browser would: whole-pixel scroll and client widths, a fractional box, and the text's whole width
+// as a range measures it.
+const measured = ({ text = 0, box = text, scroll = Math.ceil(text), client = Math.ceil(box) }) => {
+  const el = {
+    scrollWidth: scroll,
+    clientWidth: client,
+    getBoundingClientRect: () => ({ width: box, top: 0, bottom: 20 }),
+    ownerDocument: { createRange: () => ({ selectNodeContents() {}, getBoundingClientRect: () => ({ width: text }) }) },
+  };
+  return el;
+};
+const headWith = ({ title, pillText, pill, row }) => {
+  const attrs = new Set();
+  const name = measured(title);
+  const label = measured(pillText);
+  const badge = { querySelector: () => label, getBoundingClientRect: () => ({ width: pill }) };
+  const rowEl = {
+    querySelector: (sel) => (sel.includes("pill") ? badge : name),
+    getBoundingClientRect: () => ({ width: row }),
+    parentElement: { getBoundingClientRect: () => ({ top: 10, bottom: 60 }) },
+  };
+  const head = {
+    setAttribute: (a) => attrs.add(a),
+    removeAttribute: (a) => attrs.delete(a),
+    getBoundingClientRect: () => ({ top: 0, bottom: 90 }),
+  };
+  return { head, row: rowEl, attrs };
+};
+
+test("the status pill's place: a title cut by less than a pixel sends the pill under the subtitle", () => {
+  // The whole title (100.4 px) and the pill (112 px) do not fit 220 px with the gap: the title would show cut by 0.4 px,
+  // while its whole-pixel scroll and client widths (100 / 100) say nothing is cut.
+  const cut = headWith({ title: { text: 100.4, box: 100, scroll: 100, client: 100 }, pillText: { text: 90 }, pill: 112, row: 220 });
+  pd.pdPlacePill(cut.head, cut.row, null);
+  assert.deepEqual([...cut.attrs], ["data-wrap"]);
+  // Room to spare: the pill stays on the title row.
+  const fits = headWith({ title: { text: 99.6 }, pillText: { text: 90 }, pill: 112, row: 220 });
+  pd.pdPlacePill(fits.head, fits.row, null);
+  assert.deepEqual([...fits.attrs], []);
+  // Its label cut by less than a pixel under the subtitle too: the dot alone.
+  const dot = headWith({ title: { text: 150 }, pillText: { text: 90.4, box: 90, scroll: 90, client: 90 }, pill: 112, row: 220 });
+  pd.pdPlacePill(dot.head, dot.row, null);
+  assert.deepEqual([...dot.attrs], ["data-dot"]);
+  // The text's whole width: the range's, or the box's when it has none.
+  assert.equal(pd.pdTextWidth(measured({ text: 100.4, box: 100, scroll: 100, client: 100 })), 100.4);
+  assert.equal(pd.pdTextWidth({ scrollWidth: 120, clientWidth: 100, getBoundingClientRect: () => ({ width: 100 }) }), 120);
+});
