@@ -41,6 +41,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "no_heat_alert", selector: { boolean: {} } },
   // A rice cooker cooks above it, keeps warm below.
   { name: "cook_power", selector: { number: { min: 1, max: 5000, step: 1, mode: "box", unit_of_measurement: "W" } } },
+  { name: "bake_power", selector: { number: { min: 1, max: 3000, step: 10, mode: "box", unit_of_measurement: "W" } } },
   ...rcBooleans(...booleans),
   {
     name: "illustration_theme",
@@ -49,7 +50,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   ...rcAdvanced(PD_I18N, lang, "language"),
 ];
 
-export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "off_peak", "no_heat_alert", "cook_power", "zoom", "language"];
+export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "off_peak", "no_heat_alert", "cook_power", "bake_power", "zoom", "language"];
 
 export const PowerDeviceCardEditor = rcEditor({
   card: PowerDeviceCard,

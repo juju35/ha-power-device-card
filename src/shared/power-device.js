@@ -21,6 +21,8 @@ export const PD_KIND_NAMES = [
   // A rice cooker before the kettle (a Greek "βραστήρας ρυζιού" is no kettle), and the multicookers with it: a
   // Cookeo, an Instant Pot, a slow cooker — never a bare "cooker" (a cooking range) nor "pressure" (a pressure washer).
   ["rice_cooker", /rice.?cooker|cuiseur.?(?:[aà]|de).?riz|cuit.?riz|reiskocher|arrocera|cuociriso|rijstkoker|panela (?:el[eé]trica )?de arroz|ry[żz]owar|g[aă]tit orez|riskoger|riskokare|оризовар|рисовар|апарат за пиринач|aparat za pirina[čc]|rizsf[őo]z|ry[žz]ovar|r[ýy][žz]ovar|kuhalnik za ri[žz]|r[iī]su v[aā]r[iī]t[aā]j|ρυζ|multi.?cook|multicuiseur|multikocher|multikoger|multikokare|multivarka|мультиварк|мултиварк|мултикукър|multiv[aā]r[aā]m|πολυμάγειρ|olla multifunci[oó]n|pentola multifunzione|panela multifun[cç][õo]es|multifunk[cč]n[ií] hrn|multifunk[cč]n[yý] hrn|multifunkci[oó]s f[őo]z|ve[čc]namenski kuhalnik|cookeo|instant.?pot|crock.?pot|slow.?cook|mijoteuse|schongarer|wolnowar|lass[uú]f[őo]z|pomal[yý] hrn|po[čc]asni kuhalnik|pressure.?cooker|autocuiseur/],
+  // A bread maker before the toaster: "machine à pain" is not a "grille-pain", a "Brotbackautomat" no "Toaster".
+  ["bread_maker", /bread.?(?:maker|machine)|machine [àa] pain|brot.?back|panificador|macchina (?:del|per il|da) pane|brood.?(?:bak)?machine|wypiekacz|automat do chleba|m[aá]quina de p[aã]o|ma[sșş]in[aă] de p[aâ]ine|br[øo]d.?bage|bagemaskin|bakmaskin|хлебопек|хлебопеч|хлібопіч|машина за хляб|пекач хлеба|peka[čc] (?:hleba|kruha)|keny[eé]rs[uü]t|pek[aá]re[nň]|pek[aá]rn|kruhomat|maizes (?:kr[aā]sn|cep)|αρτοπαρασκευαστ|ψωμιέρ/],
   ["kettle", /kettle|bouilloire|wasserkocher|hervidor|bollitore|waterkoker|czajnik|chaleira|fierb[aă]tor|elkedel|vattenkokare|чайник|vízforral|kanvica|rychlovarn|grelnik|tējkanna|βραστήρ/],
   ["toaster", /toast|grille.?pain|tostad|tostapane|torradeira|pr[aă]jitor|brødrister|brödrost|тостер|kenyérpirít|hriankova|topinkova|opeka|φρυγανιέρ/],
   ["fridge", /fridge|frigo|r[eé]frig[eé]rat|refrigerator|k[uü]hl|nevera|frigor[ií]f|koelkast|lod[oó]wk|frigider|k[oø]leskab|kylsk[aå]p|хладилник|холодильник|хладњак|hladnjak|hűtő|chladni[cč]k|lednic|hladilnik|ledusskap|ψυγε/],
@@ -50,6 +52,7 @@ export const PD_ROOM = {
   airfryer: "kitchen",
   microwave: "kitchen",
   rice_cooker: "kitchen",
+  bread_maker: "kitchen",
   kettle: "kitchen",
   toaster: "kitchen",
   coffee: "kitchen",
@@ -325,6 +328,32 @@ export const pdAnalyse = (points, { now, threshold, gap, midnight }) => {
   // The share of the time at or above the threshold, over what the history covers.
   const duty = now > first ? onMs / (now - first) : null;
   return { cycles, today, peak, duty };
+};
+
+// A bread maker's phase in its running cycle `current`: baking from the first stretch the power held at or above
+// `bake` (W) for `hold` ms or more — its element bakes the loaf in one long stretch; the short pulses of the element
+// that warms the dough as it rises do not last — and from then on (the oven's thermostat may pause it); before that,
+// kneading and rising. Once baked, the power under `bake` for `cool` ms (off, or keeping the loaf warm in short
+// pulses): done since it dropped. { phase, phaseSince } or { done: true, doneSince }.
+export const pdBakePhase = (points, current, bake, now, hold = 3 * 60000, cool = 5 * 60000) => {
+  let from = null;
+  let baked = null;
+  let high = null;
+  for (let i = 0; i < (points || []).length; i++) {
+    const p = points[i];
+    const end = Math.min(points[i + 1]?.t ?? now, now);
+    if (end <= current.start || p.t >= now) continue;
+    if (p.gap || p.w < bake) {
+      from = null;
+      continue;
+    }
+    from ??= Math.max(p.t, current.start);
+    if (baked == null && end - from >= hold) baked = from;
+    high = end;
+  }
+  if (baked == null) return { phase: "kneading", phaseSince: current.start };
+  if (now - high >= cool) return { done: true, doneSince: high };
+  return { phase: "baking", phaseSince: baked };
 };
 
 // Hours "HH:MM-HH:MM" as minutes since midnight { from, to } — "22h30-6h30", "22.30-06.30" and "22-6" too, "24:00" as

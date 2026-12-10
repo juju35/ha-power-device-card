@@ -87,6 +87,9 @@ const browser = await launch();
 // dish turns in its lit inside while its display counts down, the TV's picture changes and its glow lights the wall,
 // steam puffs from the rice cooker's vent and its Cook light blinks, a wisp rises while it keeps warm, steam puffs
 // from the multicooker's valve, the washing machine's drum turns, the PC's fans spin, the rack's LEDs blink, the fridge's frost twinkles while its compressor
+// dish turns in its lit inside while its display counts down, the bread maker's dough rises in its window, then its loaf
+// bakes in a warm glow, the washing
+// machine's drum turns, the PC's fans spin, the rack's LEDs blink, the fridge's frost twinkles while its compressor
 // runs, the open fridge door's light and alert blink, the chest freezer frosts, the filter coffee drips into its jug,
 // then its plate glows, the shed's lamp flickers, the workshop's vent turns, smoke rises from the studio's chimney,
 // the pool's water ripples, the Christmas tree's bulbs twinkle, the water heater's element glows and heat rises from it,
@@ -94,7 +97,7 @@ const browser = await launch();
 for (const theme of ["light", "dark"]) {
   const dark = theme === "dark";
   const suffix = dark ? "-dark" : "";
-  for (const scene of ["airfryer", "microwave", "tv", "rice-cooker", "rice-cooker-warm", "multicooker", "washer-running", "pc", "homelab", "fridge", "fridge-door", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool", "tree", "water-heater", "water-heater-alert"]) {
+  for (const scene of ["airfryer", "microwave", "tv", "rice-cooker", "rice-cooker-warm", "multicooker", "bread-maker", "bread-maker-rising", "washer-running", "pc", "homelab", "fridge", "fridge-door", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool", "tree", "water-heater", "water-heater-alert"]) {
     const name = `pd-${scene.replace("-running", "")}`;
     const s = { scene, theme };
     const { hass, config, now } = setup(s);

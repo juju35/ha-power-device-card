@@ -107,6 +107,35 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Βραστήρας: "kettle",
     "Pressure washer": "washer",
     "Cooker hood": "plug",
+    "Bread maker": "bread_maker",
+    "Bread machine": "bread_maker",
+    "Breadmaker": "bread_maker",
+    "Machine à pain": "bread_maker",
+    "Brotbackautomat": "bread_maker",
+    "Brotbackmaschine": "bread_maker",
+    "Panificadora": "bread_maker",
+    "Macchina del pane": "bread_maker",
+    "Broodbakmachine": "bread_maker",
+    "Wypiekacz do chleba": "bread_maker",
+    "Máquina de pão": "bread_maker",
+    "Mașină de pâine": "bread_maker",
+    "Bagemaskine": "bread_maker",
+    "Bakmaskin": "bread_maker",
+    "Хлебопекарна": "bread_maker",
+    "Хлебопечка": "bread_maker",
+    "Хлібопічка": "bread_maker",
+    "Пекач хлеба": "bread_maker",
+    "Pekač hleba": "bread_maker",
+    "Domáca pekáreň": "bread_maker",
+    "Domácí pekárna": "bread_maker",
+    "Kenyérsütő": "bread_maker",
+    "Kruhomat": "bread_maker",
+    "Maizes krāsns": "bread_maker",
+    "Αρτοπαρασκευαστής": "bread_maker",
+    "Toaster": "toaster",
+    "Grille-pain": "toaster",
+    "Brødrister": "toaster",
+    "Kenyérpirító": "toaster",
     "Lave-vaisselle": "dishwasher",
     Waschmaschine: "washer",
     "Sèche-linge": "dryer",
@@ -1516,4 +1545,61 @@ test("a multicooker (#47): its own label, its display counting since it started,
   // The mini card says the phase too.
   const mini = await riceCard({}, "52", RICE_WARM, "power-device-mini-card");
   assert.match(mini.shadowRoot.innerHTML, /Keeping warm for 50 min/);
+});
+
+test("a bread maker: kneading and rising, then baking once its power holds above bake_power for 3 min, then done", async () => {
+  const shown = async (watts, history, config = {}) => {
+    const card = make("power-device-card", { ...FRYER, title: "Machine à pain", animations: false, ...config }, makeHass({ watts, history }));
+    await settle();
+    card._render();
+    return card;
+  };
+  // Kneading, the dough rising with the machine almost silent for 15 minutes (within its 20-minute pauses), short
+  // pulses of the rising element above 300 W.
+  const rising = await shown("40", [[-1440, 0.4], [-48, 110], [-35, 3], [-33, 95], [-25, 420], [-24, 3], [-9, 40]]);
+  assert.equal(rising._items.kind, "bread_maker");
+  assert.equal(rising._items.phase, "kneading");
+  let html = rising.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-kitchen"/);
+  assert.match(html, /<span class="bpt">Kneading &amp; rising<\/span>/);
+  assert.match(html, /Kneading &amp; rising for 48 min/);
+  assert.match(html, /mdi:bread-slice-outline/);
+  assert.match(html, /fill="#f4e6c8"/, "pale dough in the window");
+  // Baking: 580 W held for 12 minutes.
+  const baking = await shown("580", [[-1440, 0.4], [-95, 110], [-60, 3], [-35, 95], [-30, 3], [-12, 560], [-3, 580]]);
+  assert.equal(baking._items.phase, "baking");
+  html = baking.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Baking<\/span>/);
+  assert.match(html, /Baking for 12 min/);
+  assert.match(html, /fill="#b8661f"/, "a golden loaf");
+  assert.doesNotMatch(html, /fill="#f4e6c8"/);
+  // A higher bake_power: 580 W is still kneading.
+  assert.equal((await shown("580", [[-1440, 0.4], [-20, 110], [-12, 560], [-3, 580]], { bake_power: 800 }))._items.phase, "kneading");
+  // Only 2 minutes above 300 W so far: not baking yet.
+  assert.equal((await shown("580", [[-1440, 0.4], [-20, 110], [-2, 580]]))._items.phase, "kneading");
+  // Baked, its power under 300 W for 8 minutes (keeping warm in pulses): done, from when it dropped.
+  const done = await shown("40", [[-1440, 0.4], [-120, 110], [-60, 580], [-8, 0.4], [-4, 40], [-3, 0.4], [-1, 40]]);
+  assert.equal(done._items.state, "done");
+  html = done.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Done<\/span>/);
+  assert.match(html, /Done 8 min ago/);
+  assert.match(html, /fill="#b8661f"/, "the golden loaf");
+  assert.doesNotMatch(html, /url\(#bk/, "no glow once done");
+  // Off for 25 minutes after its 20-minute pauses: still done (15 minutes after the pause allowed).
+  const later = await shown("0", [[-1440, 0.4], [-120, 110], [-60, 580], [-25, 0]]);
+  assert.equal(later._items.state, "done");
+  assert.match(later.shadowRoot.innerHTML, /Done 25 min ago/);
+});
+
+test("the bread maker's phase from its power: a stretch held above bake for 3 min, then baked once under it for 5 min", () => {
+  const m = 60000;
+  const now = 1e9;
+  const pts = (steps) => steps.map(([t, w]) => ({ t: now + t * m, w }));
+  const cur = { start: now - 60 * m };
+  assert.equal(pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-19, 3]]), cur, 300, now).phase, "kneading");
+  const b = pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-10, 250], [-9, 500]]), cur, 300, now);
+  assert.deepEqual([b.phase, (now - b.phaseSince) / m], ["baking", 20], "a thermostat pause keeps it baking");
+  const d = pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-6, 0]]), cur, 300, now);
+  assert.deepEqual([d.done, (now - d.doneSince) / m], [true, 6]);
+  assert.equal(pd.pdBakePhase(pts([[-60, 100], [-20, 500], [-4, 0]]), cur, 300, now).phase, "baking", "under it for 4 min only");
 });

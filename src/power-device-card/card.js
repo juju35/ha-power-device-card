@@ -224,7 +224,8 @@ export class PowerDeviceCard extends RcCard {
     let state;
     if (!pst || (rcUnavailable(pst) && !switchedOff)) state = "offline";
     else if (w >= threshold || (last && w != null && now - last.end < gap)) state = "running";
-    else if (last && now - last.end < PD_DONE_MS && last.end - last.start >= 60000) state = "done";
+    // Done for 15 minutes once the cycle is over — after its pauses when they are that long (a bread maker's).
+    else if (last && now - last.end < (gap >= PD_DONE_MS ? gap + PD_DONE_MS : PD_DONE_MS) && last.end - last.start >= 60000) state = "done";
     else if (w >= standbyAt) state = "standby";
     else state = "idle";
     const current = state === "running" && last && now - last.end < gap ? last : null;
@@ -293,7 +294,8 @@ export class PowerDeviceCard extends RcCard {
   }
 
   // What a fridge, a freezer or a filter coffee maker adds: its compressor cooling or resting, its temperatures and
-  // alerts (door open, too warm, no power, running non-stop); a filter coffee maker brewing, then keeping warm.
+  // alerts (door open, too warm, no power, running non-stop); a filter coffee maker brewing, then keeping warm; a bread
+  // maker kneading and rising, then baking.
   _extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs, gaps, cycles, now, midnight, id }) {
     const h = this._hass;
     const c = this._config;
@@ -304,6 +306,10 @@ export class PowerDeviceCard extends RcCard {
       return { phase: warm ? "warm" : "brewing", phaseSince: warm ? current.start + brew : current.start, offIn: c.auto_off === false ? null : current.start + off - now };
     }
     if (kind === "rice_cooker") return this._cook({ state, current, series, cycles, now });
+    if (kind === "bread_maker" && state === "running" && current) {
+      const bake = pdBakePhase(series, current, Number(c.bake_power) > 0 ? Number(c.bake_power) : PD_BAKE_W, now, PD_BAKE_MIN * 60000, PD_BAKED_MS);
+      return bake.done ? { state: "done", doneSince: bake.doneSince } : bake;
+    }
     if (PD_WARM.has(kind)) return this._warm({ state });
     if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, offs, gaps, cycles, now });
     if (PD_BUILDING.has(kind)) return this._building({ state, w, standbyAt, switchedOff, series, now });
@@ -554,7 +560,7 @@ export class PowerDeviceCard extends RcCard {
     if (m.state === "heating") return this._t("st_heating");
     if (m.state === "holding") return this._t(m.mode === "off" ? "pw_off" : "st_holding");
     if (m.cold && m.state === "standby") return this._t("st_resting");
-    if (m.phase && !m.warm) return this._t(m.phase === "warm" ? "st_warm" : m.phase === "cooking" ? "st_cooking" : "st_brewing");
+    if (m.phase && !m.warm) return this._t(`st_${m.phase}`);
     return this._t(`st_${m.state}`);
   }
 
@@ -629,9 +635,9 @@ export class PowerDeviceCard extends RcCard {
     if (m.water && m.state === "idle" && m.offPeakEnded) return this._t("st_off_peak_ended");
     if (m.state === "holding") return m.lastCycle ? this._t("hold_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_holding");
     if (m.cold && m.state === "standby") return m.lastCycle ? this._t("rest_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_resting");
-    if (m.phase && !m.warm) return this._t(m.phase === "warm" ? "warm_for" : m.phase === "cooking" ? "cooking_for" : "brewing_for", { d: pdDur(now - m.phaseSince) });
+    if (m.phase && !m.warm) return this._t(`${m.phase}_for`, { d: pdDur(now - m.phaseSince) });
     if (m.state === "running" && m.since) return this._t("running_for", { d: this._ran(m, now) });
-    if (m.state === "done" && m.lastCycle) return this._t("done_ago", { d: pdDur(now - m.lastCycle.end) });
+    if (m.state === "done" && (m.doneSince || m.lastCycle)) return this._t("done_ago", { d: pdDur(now - (m.doneSince ?? m.lastCycle.end)) });
     return this._t(`st_${m.state}`);
   }
 

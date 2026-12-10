@@ -18,6 +18,10 @@ const scenes = [
   "rice-cooker",
   "rice-cooker-warm",
   "multicooker-warm",
+  // The bread maker baking, then kneading and rising (pd-bread-maker, pd-bread-maker-rising; their GIFs in
+  // animations.mjs).
+  "bread-maker",
+  "bread-maker-rising",
   "monitor",
   // The TV on in the evening, then on standby (pd-tv, pd-tv-standby; pd-tv.gif in animations.mjs).
   "tv",
