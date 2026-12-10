@@ -384,6 +384,57 @@ export const pdMicrowave = ({ on, standby, moving, night, clock = "12:00" }) => 
     <rect x="106" y="78" width="10" height="2" rx="1" fill="#5b6470"/><rect x="164" y="78" width="10" height="2" rx="1" fill="#5b6470"/>`;
 };
 
+// A dehumidifier on the laundry floor, centred on x = 140: its outlet grille at the top, a display with the room's
+// humidity (`temp`), its water tank below with a window on the level. Drying, air rises from the grille, drops fall into
+// the tank and its level creeps up; at target (`ready`) its lamp is green; with its tank full (`full`) the water reaches
+// the top, the display reads red and the tank's lamp blinks red; otherwise still.
+export const pdDehumidifier = ({ on, standby, ready, full, moving, night, uid, temp }) => {
+  const body = night ? "#c3cad2" : "#f8f9fb";
+  const edge = night ? "#8a939d" : "#c3cad2";
+  const tank = night ? "#a9b2bc" : "#e6ebf0";
+  const water = night ? "#3d7fb8" : "#5aa9e6";
+  const level = full ? 56.5 : 63;
+  const clip = `dh${uid}`;
+  const loop = `dur="${PD_LOOP}s" repeatCount="indefinite"`;
+  // The air: three wisps rising from the grille, one after the other.
+  const air = on
+    ? [128, 140, 152]
+        .map((x, k) => {
+          const path = `<path d="M${x} 19q-3-3 0-6t0-6" fill="none" stroke="${night ? "#7fb2dc" : "#8cc2ea"}" stroke-width="1.8" stroke-linecap="round"`;
+          if (!moving) return `${path} opacity=".75"/>`;
+          const at = ((k * PD_LOOP) / 3).toFixed(2);
+          return `${path} opacity="0"><animate attributeName="opacity" values="0;.9;0" begin="${at}s" ${loop}/><animateTransform attributeName="transform" type="translate" values="0 2;0 -4" begin="${at}s" ${loop}/></path>`;
+        })
+        .join("")
+    : "";
+  // Drops falling from the coil into the tank, onto the water.
+  const drops = on
+    ? [135, 145]
+        .map((x, k) => {
+          const drop = `<path d="M${x} 55.4q1.5 2.2 0 3.2q-1.5-1 0-3.2z" fill="${water}"`;
+          if (!moving) return `${drop} transform="translate(0 ${k ? 2 : 4})"/>`;
+          const at = ((k * PD_LOOP) / 2).toFixed(2);
+          return `${drop} opacity="0"><animate attributeName="opacity" values="1;1;0" keyTimes="0;.8;1" begin="${at}s" dur="${(PD_LOOP / 2).toFixed(2)}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 ${Math.max(0, level - 59).toFixed(1)}" begin="${at}s" dur="${(PD_LOOP / 2).toFixed(2)}s" repeatCount="indefinite"/></path>`;
+        })
+        .join("")
+    : "";
+  const creep = on && moving ? `<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 -1.4;0 0" keyTimes="0;.86;.94;1" ${loop}/>` : "";
+  const slats = [27, 30.5, 34].map((y) => `<rect x="121" y="${y}" width="38" height="1.6" rx=".8" fill="${edge}"/>`).join("");
+  const lamp = full ? "#e03131" : "#59616b";
+  return `<defs><clipPath id="${clip}"><rect x="126" y="55" width="28" height="14" rx="2"/></clipPath></defs>${air}
+    <rect x="115" y="22" width="50" height="55" rx="7" fill="${body}" stroke="${edge}"/>
+    <rect x="117" y="25" width="4" height="48" rx="2" fill="#fff" opacity="${night ? 0.12 : 0.55}"/>
+    <rect x="119" y="25" width="42" height="12" rx="3" fill="${night ? "#d3d9df" : "#eef1f4"}"/>${slats}
+    ${pdLcd(132.5, 40, on || standby || ready || full ? temp : "", full)}${pdLed(124, 43.8, ready && !on ? "#2e9d5a" : "#34d399", on || standby || ready || full, false, 0, 1.4)}
+    <path d="M152.2 41.2q1.8 2.5 0 3.7q-1.8-1.2 0-3.7z" fill="${night ? "#6b7480" : "#9aa3ae"}"/>
+    <circle cx="157" cy="43.8" r="1.6" fill="${lamp}">${full && moving ? `<animate attributeName="opacity" values="1;.25;1" dur="${(PD_LOOP / 2).toFixed(2)}s" repeatCount="indefinite"/>` : ""}</circle>
+    <rect x="119" y="50" width="42" height="23" rx="3" fill="${tank}" stroke="${edge}"/><rect x="133" y="51.6" width="14" height="2.2" rx="1.1" fill="${edge}"/>
+    <rect x="126" y="55" width="28" height="14" rx="2" fill="${night ? "#1b1f25" : "#2b3038"}"/>
+    <g clip-path="url(#${clip})"><g>${creep}<rect x="126" y="${level}" width="28" height="16" fill="${water}" opacity=".9"/><path d="M126 ${level + 0.6}h28" stroke="#fff" stroke-opacity=".45" stroke-width="1"/></g>${drops}</g>
+    <path d="M128 57.2h24" stroke="#fff" stroke-opacity=".35" stroke-width=".6" stroke-dasharray="1.5 1.5"/>
+    <rect x="120" y="77" width="8" height="3" rx="1.2" fill="#5b6470"/><rect x="152" y="77" width="8" height="3" rx="1.2" fill="#5b6470"/>`;
+};
+
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
 export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, ready, alarm }) => {
@@ -399,6 +450,8 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
         <rect x="132" y="70" width="16" height="5" rx="2.5" fill="#4a505a"/>`;
     case "water_heater":
       return pdWaterHeater(model, { on, ready, alarm, moving, uid, night, accent });
+    case "dehumidifier":
+      return pdDehumidifier({ on, standby, ready, full: alarm, moving, night, uid, temp });
     case "microwave":
       return pdMicrowave({ on, standby, moving, night, clock });
     case "kettle":

@@ -140,6 +140,40 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Warmwasserpumpe: "plug",
     Termostato: "plug",
     "Four à convection": "plug",
+    // A dehumidifier, in the card's languages — before the dryer and the radiator; a humidifier is none.
+    Dehumidifier: "dehumidifier",
+    "Déshumidificateur buanderie": "dehumidifier",
+    Luftentfeuchter: "dehumidifier",
+    Deshumidificador: "dehumidifier",
+    Deumidificatore: "dehumidifier",
+    Luchtontvochtiger: "dehumidifier",
+    "Osuszacz powietrza": "dehumidifier",
+    Desumidificador: "dehumidifier",
+    Dezumidificator: "dehumidifier",
+    Affugter: "dehumidifier",
+    Avfuktare: "dehumidifier",
+    Обезвлажнител: "dehumidifier",
+    Осушитель: "dehumidifier",
+    Осушувач: "dehumidifier",
+    Одвлаживач: "dehumidifier",
+    Odvlaživač: "dehumidifier",
+    Odvlhčovač: "dehumidifier",
+    Páramentesítő: "dehumidifier",
+    Razvlažilnik: "dehumidifier",
+    "Gaisa sausinātājs": "dehumidifier",
+    Αφυγραντήρας: "dehumidifier",
+    "Dehumidifier laundry dryer": "dehumidifier",
+    Humidifier: "plug",
+    Humidificateur: "plug",
+    Luftbefeuchter: "plug",
+    Humidificador: "plug",
+    Umidificatore: "plug",
+    Luchtbevochtiger: "plug",
+    Nawilżacz: "plug",
+    Luftfuktare: "plug",
+    Увлажнитель: "plug",
+    Zvlhčovač: "plug",
+    Υγραντήρας: "plug",
   };
   for (const [name, kind] of Object.entries(cases)) assert.equal(pd.pdKindOf(name), kind, name);
   for (const k of pd.PD_KINDS) assert.ok(pd.PD_I18N.en[`k_${k}`], `k_${k}`);
@@ -1283,4 +1317,103 @@ test("the alert's wording does not say night: a daytime window too", () => {
   for (const [lang, t] of Object.entries(pd.PD_I18N)) assert.ok(t.al_no_heat, lang);
   assert.equal(pd.PD_I18N.en.al_no_heat, "Didn't heat during off-peak hours");
   assert.equal(pd.PD_I18N.fr.al_no_heat, "Pas chauffé en heures creuses");
+});
+
+// A dehumidifier's compressor all day on its humidistat: 30 min drying at 210 W, 30 min resting on its fan's few watts.
+const DEHUMID = (last) => {
+  const rows = [[-1440, 2]];
+  for (let t = -1430; t < -120; t += 60) rows.push([t, 210], [t + 30, 3]);
+  return [...rows, ...last];
+};
+const dehumidHass = (watts, last, rh = "68", extra = {}) => {
+  const h = makeHass({ watts, history: DEHUMID(last), ...extra });
+  h.states = { ...h.states, "sensor.laundry_humidity": st("sensor.laundry_humidity", rh, { device_class: "humidity", unit_of_measurement: "%" }) };
+  return h;
+};
+const DRY = { ...FRYER, title: "Déshumidificateur", humidity: "sensor.laundry_humidity", animations: false };
+const dry = async (config, hass) => {
+  const card = make("power-device-card", config, hass);
+  await settle();
+  card._sig = null;
+  card._render();
+  return card;
+};
+
+test("a dehumidifier: drying in the laundry, its humidity big with its target, never done, 40 W by default", async () => {
+  const card = await dry(DRY, dehumidHass("212", [[-12, 212]]));
+  const m = card._items;
+  assert.equal(m.kind, "dehumidifier");
+  assert.equal(m.threshold, 40, "its fan alone does not dry");
+  assert.equal(m.state, "running");
+  let html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-laundry"/);
+  assert.match(html, /mdi:air-humidifier"/);
+  assert.match(html, /<span class="bpt">Drying<\/span>/);
+  assert.match(html, /Drying for 12 min/);
+  assert.match(html, /<span class="big">68<\/span><span class="u">% → 55 %<\/span>/);
+  assert.match(html, /Duty cycle/);
+  assert.match(html, />68%</, "the humidity on its display");
+  assert.doesNotMatch(html, /Done/);
+  // Its own threshold wins; the fan's 30 W then counts as drying.
+  assert.equal((await dry({ ...DRY, threshold: 20 }, dehumidHass("30", [[-12, 30]])))._items.state, "running");
+  // Without a humidity sensor: the power big, no alert.
+  html = (await dry({ ...FRYER, title: "Dehumidifier", animations: false }, dehumidHass("212", [[-12, 212]]))).shadowRoot.innerHTML;
+  assert.match(html, /<span class="big">212<\/span><span class="u">W<\/span>/);
+});
+
+test("a dehumidifier's compressor off: at target, compressor off above it, off; never done", async () => {
+  // Stopped 6 minutes ago (within its 5-minute pause it would still be drying), the room at 54 %: at target.
+  let card = await dry(DRY, dehumidHass("3", [[-40, 210], [-6, 3]], "54"));
+  assert.equal(card._items.state, "holding");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Target reached<\/span>/);
+  assert.match(html, /Target reached for 6 min/);
+  assert.match(html, /fill="#2e9d5a"/, "a green lamp");
+  // At 59 %, within 5 points of its target: still at target (its humidistat's hysteresis).
+  assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-30, 3]], "59")))._items.state, "holding");
+  // Above it, but for less than 10 minutes (a defrost): compressor off, no alert yet.
+  card = await dry(DRY, dehumidHass("3", [[-40, 210], [-8, 3]], "68"));
+  assert.equal(card._items.state, "standby");
+  assert.match(card.shadowRoot.innerHTML, /Compressor off for 8 min/);
+  // Within its pause: still drying, not done.
+  assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-3, 3]], "54")))._items.state, "running");
+  // Without a humidity sensor: compressor off, never at target.
+  card = await dry({ ...DRY, humidity: undefined }, dehumidHass("3", [[-40, 210], [-20, 3]]));
+  assert.equal(card._items.state, "standby");
+  assert.match(card.shadowRoot.innerHTML, /<span class="bpt">Compressor off<\/span>/);
+  // Nothing drawn at target: off.
+  assert.equal((await dry(DRY, dehumidHass("0", [[-40, 210], [-20, 0]], "50")))._items.state, "idle");
+});
+
+test("a dehumidifier's tank full: not drying for over 10 minutes, 5 points above its target", async () => {
+  const card = await dry(DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "68"));
+  const m = card._items;
+  assert.equal(m.state, "alert");
+  assert.equal(m.alert, "tank");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<span class="bpt">Tank full\?<\/span>/);
+  assert.match(html, /Not drying at 68 % — tank full\?/);
+  assert.match(html, /<circle cx="157" cy="43.8" r="1.6" fill="#e03131">/, "the tank's lamp red");
+  assert.match(html, /y="56.5" width="28"/, "the water at the top of its window");
+  // Drawing nothing at all (its tank switch cuts everything) is not drying either.
+  assert.equal((await dry(DRY, dehumidHass("0", [[-40, 210], [-25, 0]], "68")))._items.alert, "tank");
+  // Its own target: 65 % leaves 68 % within 5 points.
+  assert.equal((await dry({ ...DRY, target_humidity: 65 }, dehumidHass("3", [[-40, 210], [-25, 3]], "68")))._items.state, "holding");
+  assert.equal((await dry({ ...DRY, target_humidity: 45 }, dehumidHass("3", [[-40, 210], [-25, 3]], "52")))._items.alert, "tank");
+  // Switched off at the plug, or no humidity sensor: no alert.
+  assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "68", { sw: "off" })))._items.state, "idle");
+  assert.equal((await dry({ ...DRY, humidity: undefined }, dehumidHass("3", [[-40, 210], [-25, 3]], "68")))._items.alert, undefined);
+  // The humidity sensor unavailable: no alert.
+  assert.equal((await dry(DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "unavailable")))._items.alert, undefined);
+});
+
+test("a dehumidifier's mini card: its humidity and target as a chip, the alert line", async () => {
+  const card = make("power-device-mini-card", DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "68"));
+  await settle();
+  card._sig = null;
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="lvl-alert bn"/);
+  assert.match(html, /<span>68 % → 55 %<\/span>/);
+  assert.match(html, /Not drying at 68 % — tank full\?/);
 });

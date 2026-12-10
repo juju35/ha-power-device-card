@@ -40,6 +40,10 @@ const scenes = [
   // pd-water-heater-alert; their GIFs in animations.mjs, pd-mini-water-heater-alert below).
   "water-heater",
   "water-heater-alert",
+  // The dehumidifier drying, then the one whose tank is full (pd-dehumidifier, pd-dehumidifier-full; their GIFs in
+  // animations.mjs, pd-mini-dehumidifier-full below).
+  "dehumidifier",
+  "dehumidifier-full",
 ].flatMap((scene) => still(scene, { scene }));
 // The auto-off timer (pd-timer) and its popup open (pd-timer-popup) close the list.
 await shoot({
@@ -62,6 +66,7 @@ await shoot({
     ...still("outbuilding", { scene: "outbuilding" }),
     ...still("tree", { scene: "tree" }),
     ...still("water-heater-alert", { scene: "water-heater-alert" }),
+    ...still("dehumidifier-full", { scene: "dehumidifier-full" }),
     ...still("zoom", { scene: "airfryer", open: ".zoom" }),
   ],
   setup,
