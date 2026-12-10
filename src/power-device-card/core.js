@@ -39,7 +39,10 @@ export const PD_KIND_ICONS = {
   tree: "mdi:pine-tree",
   water_heater: "mdi:water-boiler",
   dehumidifier: "mdi:air-humidifier",
+  ebike: "mdi:bicycle-electric",
 };
+// An e-bike's icon by its model.
+export const PD_EBIKE_ICONS = { bike: "mdi:bicycle-electric", scooter: "mdi:scooter-electric" };
 // An outbuilding's icon by its model.
 export const PD_BUILDING_ICONS = { shed: "mdi:home-variant-outline", workshop: "mdi:garage-variant", studio: "mdi:home-outline", pool_house: "mdi:pool" };
 // A model with its own icon: a wine cooler is not drawn as a fridge in the header.
@@ -96,8 +99,9 @@ export const PD_SEASON_MS = 30 * 60000;
 // A cycle's pauses (minutes) by kind: a washing machine soaks, a dishwasher dries, a microwave waits while the food
 // is stirred or defrosts, a TV's box restarts, a rice cooker's keep-warm heater pulses now and then, a bread maker
 // draws almost nothing while the dough rises, a fan is switched off and on again between speeds, a dehumidifier
-// defrosts its coil; a kettle's cycle ends at once.
-export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, bread_maker: 20, homelab: 2, pc: 2, water_heater: 2, tv: 2, fan: 2, dehumidifier: 5 };
+// defrosts its coil, an e-bike's charge ends in a long trickle that dips under the threshold; a kettle's cycle ends at
+// once.
+export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, bread_maker: 20, homelab: 2, pc: 2, water_heater: 2, tv: 2, fan: 2, dehumidifier: 5, ebike: 5 };
 // A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak
 // contactor, not by its thermostat.
 export const PD_CONTACTOR_MS = 5 * 60000;

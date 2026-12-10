@@ -509,6 +509,26 @@ const SCENES = {
     extra: [humid("dehumidifier_humidity", 71)],
     history: humidistat(35, 25, 224, [[-95, 226], [-50, 2.4]]),
   },
+  // An e-bike charging in the garage since the afternoon ride: its charger at about 180 W, tapering off.
+  ebike: {
+    name: "E-bike",
+    area: "Garage",
+    model: "Shelly Plug S",
+    watts: 164,
+    today: 0.42,
+    config: { price: 0.2516 },
+    history: [[-1440, 0.4], [-130, 184], [-90, 181], [-50, 176], [-20, 170], [-4, 164]],
+  },
+  // An e-scooter charged 12 minutes ago, its charge trickling off at the end; its charger draws 1.8 W since.
+  "ebike-scooter": {
+    name: "Scooter",
+    area: "Garage",
+    model: "Tapo P110",
+    watts: 1.8,
+    today: 0.38,
+    config: { price: 0.2516 },
+    history: [[-1440, 0.3], [-265, 96], [-120, 92], [-55, 48], [-30, 14], [-21, 9], [-17, 11], [-12, 1.8]],
+  },
   offline: {
     name: "Garage plug",
     area: "Garage",

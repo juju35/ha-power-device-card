@@ -63,6 +63,9 @@ const scenes = [
   // animations.mjs, pd-mini-dehumidifier-full below).
   "dehumidifier",
   "dehumidifier-full",
+  // The e-bike charging, then the e-scooter just charged (pd-ebike, pd-ebike-scooter; pd-ebike.gif in animations.mjs).
+  "ebike",
+  "ebike-scooter",
 ].flatMap((scene) => still(scene, { scene }));
 // The auto-off timer (pd-timer) and its popup open (pd-timer-popup) close the list.
 await shoot({

@@ -336,6 +336,44 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     Увлажнитель: "plug",
     Zvlhčovač: "plug",
     Υγραντήρας: "plug",
+    // An e-bike or an e-scooter, its charger too — before the phone charger and the tools' battery charger.
+    "E-bike": "ebike",
+    "Vélo électrique": "ebike",
+    VAE: "ebike",
+    Pedelec: "ebike",
+    "Chargeur vélo": "ebike",
+    "E-bike charger": "ebike",
+    "E-Bike Akku-Ladegerät": "ebike",
+    "Kerékpár töltő": "ebike",
+    "Garage e-bike": "ebike",
+    Trottinette: "ebike",
+    "E-Scooter": "ebike",
+    "E-Roller": "ebike",
+    "Patinete eléctrico": "ebike",
+    "Bici elettrica": "ebike",
+    Monopattino: "ebike",
+    "Elektrische fiets": "ebike",
+    "E-step": "ebike",
+    "Rower elektryczny": "ebike",
+    Hulajnoga: "ebike",
+    Elcykel: "ebike",
+    Elsparkcykel: "ebike",
+    Электросамокат: "ebike",
+    Електровелосипед: "ebike",
+    Тротинетка: "ebike",
+    Elektrokolo: "ebike",
+    Koloběžka: "ebike",
+    Kolobežka: "ebike",
+    Skiro: "ebike",
+    Elektrovelosipēds: "ebike",
+    "Ηλεκτρικό ποδήλατο": "ebike",
+    // …and not what only sounds like one.
+    "Akku-Ladegerät": "tools",
+    "Phone charger": "charger",
+    "Roller shutter": "plug",
+    Rollladen: "plug",
+    "Linksys Velop": "plug",
+    Garage: "outbuilding",
   };
   for (const [name, kind] of Object.entries(cases)) assert.equal(pd.pdKindOf(name), kind, name);
   for (const k of pd.PD_KINDS) assert.ok(pd.PD_I18N.en[`k_${k}`], `k_${k}`);
@@ -1914,4 +1952,61 @@ test("a dehumidifier's mini card: its humidity and target as a chip, the alert l
   assert.match(html, /class="lvl-alert bn"/);
   assert.match(html, /<span>68 % → 55 %<\/span>/);
   assert.match(html, /Not drying at 68 % — tank full\?/);
+});
+
+test("an e-bike: charging in the garage, charged after its trickle, then standby; its own words", async () => {
+  const card = async (watts, history, config = {}) => {
+    const c = make("power-device-card", { ...FRYER, title: "E-bike", animations: false, ...config }, makeHass({ watts, history }));
+    await settle();
+    return c;
+  };
+  const charging = await card("150", [[-1440, 0.5], [-50, 160]]);
+  let m = charging._items;
+  assert.deepEqual([m.kind, m.model, m.state], ["ebike", "bike", "running"]);
+  assert.equal(charging._label(m), "Charging");
+  assert.equal(charging._line(m), "Charging for 50 min");
+  assert.equal(charging._icon(m), "mdi:bicycle-electric");
+  assert.equal(charging._tileList(m)[0][1], "t_charge");
+  assert.equal(charging._chips(m), "", "no cycle count nor average");
+  let html = charging.shadowRoot.innerHTML;
+  assert.match(html, /class="banner r-garage"/);
+  assert.match(html, /fill="#ffa94d"/, "bars lit while it charges");
+  assert.doesNotMatch(html, /fill="#40c057"/);
+  // The trickle at the end dips under 10 W: within its 5-minute gap, still charging.
+  const trickle = await card("6", [[-1440, 0.5], [-90, 170], [-10, 8], [-7, 12], [-3, 6]]);
+  assert.equal(trickle._items.state, "running");
+  // Under the threshold for longer than the gap: charged, then the charger's few watts on standby.
+  const charged = await card("3", [[-1440, 0.5], [-200, 180], [-40, 25], [-12, 3]]);
+  m = charged._items;
+  assert.equal(m.state, "done");
+  assert.equal(charged._label(m), "Charged");
+  assert.equal(charged._line(m), "Charged 12 min ago");
+  assert.equal(charged._tileList(m)[0][1], "t_last_charge");
+  html = charged.shadowRoot.innerHTML;
+  assert.match(html, /fill="#40c057"/, "a full green battery");
+  assert.doesNotMatch(html, /fill="#ffa94d"/);
+  const standby = await card("3", [[-1440, 0.5], [-200, 180], [-30, 3]]);
+  m = standby._items;
+  assert.equal(m.state, "standby");
+  assert.equal(standby._label(m), "Standby");
+  assert.match(standby._chips(m), /Last charge 30 min ago/);
+  html = standby.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /fill="#40c057"|fill="#ffa94d"/, "the battery's bars dark");
+  // An e-scooter, from the name: its icon, its model as the subtitle, its battery on the stem.
+  const scooter = await card("90", [[-1440, 0.5], [-20, 95]], { title: "Trottinette" });
+  m = scooter._items;
+  assert.deepEqual([m.kind, m.model], ["ebike", "scooter"]);
+  assert.equal(scooter._icon(m), "mdi:scooter-electric");
+  assert.match(m.sub, /E-scooter/);
+  assert.equal((await card("90", [], { title: "Trottinette", model: "bike" }))._items.model, "bike");
+});
+
+test("an e-bike's charging bars fill one after the other when animated, and stay still otherwise", async () => {
+  const html = async (animations) => {
+    const c = make("power-device-card", { ...FRYER, title: "E-bike", animations }, makeHass({ watts: "150", history: [[-1440, 0.5], [-50, 160]] }));
+    await settle();
+    return c.shadowRoot.innerHTML;
+  };
+  assert.equal(((await html(true)).match(/calcMode="discrete"/g) || []).length, 3, "three bars after the first fill in turn");
+  assert.doesNotMatch(await html(false), /<animate/);
 });
