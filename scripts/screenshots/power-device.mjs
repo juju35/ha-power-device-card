@@ -99,8 +99,8 @@ await shoot({
     ...still("rice-cooker-warm", { scene: "rice-cooker-warm" }),
     ...still("water-heater-alert", { scene: "water-heater-alert" }),
     ...still("dehumidifier-full", { scene: "dehumidifier-full" }),
-    // The microwave with its plug's power button on the folded card (show_power, pd-mini-microwave-power).
-    ...still("microwave-power", { scene: "microwave", config: { show_power: true } }),
+    // The microwave with its plug: the power button under the banner, beside the readings (pd-mini-microwave-power).
+    ...still("microwave-power", { scene: "microwave" }),
     ...still("zoom", { scene: "airfryer", open: ".zoom" }),
   ],
   setup,
