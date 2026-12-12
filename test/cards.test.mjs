@@ -599,8 +599,8 @@ test("no power sensor: says so", () => {
   assert.match(card.shadowRoot.innerHTML, /No power sensor found/);
 });
 
-test("mini card: the banner with the state, the power and today's energy as chips", async () => {
-  const card = make("power-device-mini-card", FRYER, makeHass({ history: HISTORY }));
+test("mini card: without a power button, the banner with the state, the power and today's energy as chips", async () => {
+  const card = make("power-device-mini-card", { ...FRYER, show_controls: false }, makeHass({ history: HISTORY }));
   await settle();
   card._render();
   const html = card.shadowRoot.innerHTML;
@@ -610,28 +610,30 @@ test("mini card: the banner with the state, the power and today's energy as chip
   assert.match(html, /Today 0\.42 kWh/);
 });
 
-test("mini card: show_power puts the plug's switch on the folded card, without navigating", async () => {
+test("mini card: with a switch, the readings on two lines under the banner beside the power button", async () => {
   const hass = makeHass({ history: HISTORY });
-  const plain = make("power-device-mini-card", FRYER, hass);
-  await settle();
-  plain._render();
-  assert.doesNotMatch(plain.shadowRoot.innerHTML, /class="pw/, "off by default");
-  const card = make("power-device-mini-card", { ...FRYER, show_power: true, navigation_path: "/kitchen" }, hass);
+  const card = make("power-device-mini-card", { ...FRYER, navigation_path: "/kitchen" }, hass);
   await settle();
   card._render();
-  assert.match(card.shadowRoot.innerHTML, /<button class="pw sm on" data-k="power" aria-pressed="true"/);
-  assert.match(card.shadowRoot.innerHTML, /<div class="tt">.*?<\/div><\/div><button class="pw sm on"/s, "on the banner, after the title");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="lvl-running bn wb"/);
+  assert.doesNotMatch(html, /class="rs"/, "no chips on the banner's wall");
+  assert.match(html, /<div class="mbody"><div class="mlines">.*?<\/div><\/div><button class="pw sm on" data-k="power" aria-pressed="true"/s);
+  assert.equal(html.match(/class="ml"/g)?.length, 2);
+  assert.match(html, /<span>1\.2 kW · Running for/);
+  assert.match(html, /<span>Today 0\.42 kWh<\/span>/);
   click(card, ".pw.sm");
   assert.deepEqual(json(hass.calls.at(-1)), ["switch", "turn_off", { entity_id: "switch.fryer" }]);
-  // The classic two-line layout has it too; show_controls: false removes it.
-  const flat = make("power-device-mini-card", { ...FRYER, show_power: true, illustration: false }, hass);
+  // The classic two-line layout has it too; show_controls: false removes it (and the banner keeps its chips).
+  const flat = make("power-device-mini-card", { ...FRYER, illustration: false }, hass);
   await settle();
   flat._render();
   assert.match(flat.shadowRoot.innerHTML, /<\/div><button class="pw sm on"/);
-  const none = make("power-device-mini-card", { ...FRYER, show_power: true, show_controls: false }, hass);
+  const none = make("power-device-mini-card", { ...FRYER, show_controls: false }, hass);
   await settle();
   none._render();
-  assert.doesNotMatch(none.shadowRoot.innerHTML, /class="pw/);
+  assert.doesNotMatch(none.shadowRoot.innerHTML, /class="pw|class="mbody/);
+  assert.match(none.shadowRoot.innerHTML, /class="rs"/);
 });
 
 test("translations: every language has every key of English, with the same placeholders", () => {
@@ -869,7 +871,7 @@ test("wine cooler alerts: too warm above 18 °C by default, `max_temp` wins; the
   assert.equal(door._items.alert, "door");
   assert.match(door.shadowRoot.innerHTML, /<span class="bpt">Door open<\/span>/);
   assert.match(door.shadowRoot.innerHTML, /M162 5l16-3v76l-16-3z/, "the glass door swung open");
-  const mini = make("power-device-mini-card", { ...FRIDGE, model: "wine" }, fridgeHass({ temp: "12" }));
+  const mini = make("power-device-mini-card", { ...FRIDGE, model: "wine", show_controls: false }, fridgeHass({ temp: "12" }));
   await settle();
   mini._render();
   assert.match(mini.shadowRoot.innerHTML, /icon="mdi:glass-wine"/);
@@ -877,7 +879,7 @@ test("wine cooler alerts: too warm above 18 °C by default, `max_temp` wins; the
 });
 
 test("mini card of a fridge: its temperature and how long the compressor rests", async () => {
-  const card = make("power-device-mini-card", FRIDGE, fridgeHass({ watts: "1.1", on: false }));
+  const card = make("power-device-mini-card", { ...FRIDGE, show_controls: false }, fridgeHass({ watts: "1.1", on: false }));
   await settle();
   card._render();
   const html = card.shadowRoot.innerHTML;
@@ -2065,7 +2067,7 @@ test("a dehumidifier's tank full: not drying for over 10 minutes, 5 points above
 });
 
 test("a dehumidifier's mini card: its humidity and target as a chip, the alert line", async () => {
-  const card = make("power-device-mini-card", DRY, dehumidHass("3", [[-40, 210], [-25, 3]], "68"));
+  const card = make("power-device-mini-card", { ...DRY, show_controls: false }, dehumidHass("3", [[-40, 210], [-25, 3]], "68"));
   await settle();
   card._sig = null;
   card._render();

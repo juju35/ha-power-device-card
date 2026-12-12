@@ -1305,21 +1305,19 @@ export class PowerDeviceCard extends RcCard {
     .banner .rs { display: flex; flex-wrap: wrap; gap: 4px; height: 20px; margin: 3px 0 0 -2px; min-width: 0; overflow: hidden; }
     .banner .r { flex: none; line-height: 20px; padding: 0 7px; color: var(--bt); background: rgba(255,255,255,.62); }
     .banner .r.pill { color: color-mix(in srgb, var(--c) 60%, #10283f); background: rgba(255,255,255,.78); }
-    /* The mini card's power button (show_power): 36 px, on the wall after the title (frosted like the zoom button). */
-    .pw.sm { width: 36px; height: 36px; align-self: center; }
-    .pw.sm svg { width: 20px; height: 20px; }
+    /* The mini card's power button: 40 px, as on the other mini cards. */
+    .pw.sm { width: 40px; height: 40px; align-self: center; }
+    .pw.sm svg { width: 22px; height: 22px; }
     /* Without the banner: the zoom button keeps the top right corner, the power button sits under it. */
     ha-card:has(.mini > .pw.sm) .head > .zoom { position: absolute; top: 0; right: 0; margin: 0; }
     .mini:has(> .pw.sm) { min-height: 64px; }
     .mini > .pw.sm { align-self: flex-end; }
-    /* On the banner: the same outline (at 18 % of the banner's text colour), on the frosted face of the zoom button beside
-       it so it stays readable over the drawing; on, the outline and the icon in the state's colour, never a tinted fill. */
-    .banner .pw.sm { color: var(--bs); background: rgba(255,255,255,.55); border-color: color-mix(in srgb, var(--bt) 18%, transparent); }
-    .banner .pw.sm.on { color: var(--ic); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
-    .banner.night .pw.sm { background: rgba(255,255,255,.12); }
-    .banner .pw.sm:hover { background: color-mix(in srgb, var(--c) 8%, rgba(255,255,255,.62)); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
-    .banner.night .pw.sm:hover { background: color-mix(in srgb, var(--c) 8%, rgba(255,255,255,.12)); }
-    .banner .pw.sm.on:hover { border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+    /* On the banner: the readings as lines under it, the power button at their right (like the other mini cards). */
+    .mbody { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; min-height: 60px; box-sizing: border-box; }
+    .mlines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .ml { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--secondary-text-color); }
+    .ml ha-icon { --mdc-icon-size: 16px; flex: none; color: var(--secondary-text-color); }
+    .ml span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .banner.night .r { background: rgba(10,20,40,.4); }
     .banner.night .r.pill { color: color-mix(in srgb, var(--c) 45%, #fff); background: rgba(10,20,40,.55); }
   `;

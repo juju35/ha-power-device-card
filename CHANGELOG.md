@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.0 - 2026-12-12
+
+### Features
+- **Mini card, same layout as the other mini cards**: with a plug (`switch`), the banner keeps the badge, the name and the status pill, and a body under it shows the readings on two lines — the figure (power, temperature or humidity) with the state's line, then today's energy — with the plug's on / off button (40 px) at their right, like the climate-air and smart-appliance mini cards. The button no longer sits in the middle of the banner. Without a switch, or with `show_controls: false`, the banner stays alone with its chips.
+- **Option `show_power` removed**: the power button is always on the mini card when it has a switch (`show_controls: false` removes it). An old `show_power` in a configuration is ignored; the visual editor no longer offers it.
+
 ## 1.10.3 - 2026-12-12
 
 ### Fixes
