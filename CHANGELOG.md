@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.2 - 2026-12-12
+
+### Fixes
+- A plug switched on with nothing drawn no longer looks like a switched-off one. It said *Off* in grey, and the power button, tinted in the state's grey, hardly differed from its off look: you could not tell whether the plug was on. It now says **Plug on** (pill and big reading, in every language of the card), in green, with the power button lit green and the generic plug's ring green on the banner; a switched-off plug still says *Off* in grey. Full card and mini card.
+
 ## 1.10.1 - 2026-12-10
 
 ### Fixes

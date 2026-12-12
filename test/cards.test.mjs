@@ -499,9 +499,17 @@ test("states: done after a cycle, standby, idle, offline; a switched-off plug dr
   assert.equal(standby._items.state, "standby");
   const idle = make("power-device-card", FRYER, makeHass({ watts: "0.2" }));
   assert.equal(idle._items.state, "idle");
+  // Its plug on, drawing nothing: "Plug on" in green, the power button lit — not "Off" like a switched-off plug.
+  assert.equal(idle._label(idle._items), "Plug on");
+  assert.equal(idle._line(idle._items), "Plug on");
+  assert.match(idle.shadowRoot.innerHTML, /<ha-card class="lvl-on/);
+  assert.match(idle.shadowRoot.innerHTML, /class="pw on"[^>]*aria-pressed="true"/);
   const off = make("power-device-card", FRYER, makeHass({ watts: "1240", sw: "off" }));
   assert.equal(off._items.state, "idle");
   assert.equal(off._items.watts, 0);
+  assert.equal(off._label(off._items), "Off");
+  assert.match(off.shadowRoot.innerHTML, /<ha-card class="lvl-idle/);
+  assert.match(off.shadowRoot.innerHTML, /class="pw"[^>]*aria-pressed="false"/);
   const gone = make("power-device-card", FRYER, makeHass({ watts: "unavailable" }));
   assert.equal(gone._items.state, "offline");
   assert.doesNotMatch(gone.shadowRoot.innerHTML, /class="xt"/, "no tiles when the plug cannot report");
@@ -1110,7 +1118,7 @@ test("Christmas tree: lit or off (no cycles), lit today, 3 W by default, its sea
   const off = make("power-device-card", { ...FRYER, kind: "tree", threshold: 10, season: `${md(midnight + 10 * 86400000)}/${md(midnight + 12 * 86400000)}` }, makeHass({ watts: "4.5", history: [[-1440, 0], [-30, 4.5]] }));
   await settle();
   assert.equal(off._items.state, "idle");
-  assert.equal(off._label(off._items), "Off");
+  assert.equal(off._label(off._items), "Plug on");
   assert.doesNotMatch(off.shadowRoot.innerHTML, /class="cal"/);
 });
 
@@ -1151,7 +1159,7 @@ test("a fan: on or off, never done, how long it stayed on today, its speed from 
   const off = await shown("0", [[-1440, 0], [-60, 40], [-5, 0]]);
   m = off._items;
   assert.equal(m.state, "idle");
-  assert.equal(off._label(m), "Off");
+  assert.equal(off._label(m), "Plug on");
   assert.equal(m.speed, 0);
   // A portable air conditioner, by its name or its model: its icon and its window.
   const ac = await shown("850", [[-1440, 0], [-20, 850]], { title: "Clim mobile" });
@@ -1718,7 +1726,7 @@ test("a TV: on or not (no cycles), on today as a chip, 2-minute pauses, never do
   const off = make("power-device-card", { ...FRYER, title: "TV salon" }, makeHass({ watts: "0", history: [[-1440, 0], [-90, 95], [-5, 0]] }));
   await settle();
   assert.equal(off._items.state, "idle");
-  assert.equal(off._label(off._items), "Off");
+  assert.equal(off._label(off._items), "Plug on");
   assert.doesNotMatch(off.shadowRoot.innerHTML, /fill="#ff4d4f"|fill="#ffe08a"/, "nothing lit");
   // A French TV says so.
   const fr = make("power-device-card", { ...FRYER, title: "Télé", language: "fr" }, makeHass({ watts: "95", history: [[-1440, 0], [-90, 95]] }));

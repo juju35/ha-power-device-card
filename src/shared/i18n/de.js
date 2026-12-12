@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Heute an",
     k_tv: "TV & Multimedia",
     st_on: "An",
+    st_plug_on: "Steckdose an",
     on_for: "An seit {d}",
     on_today: "Heute {d} an",
     t_season: "Saison",

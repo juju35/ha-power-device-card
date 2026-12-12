@@ -587,6 +587,7 @@ export class PowerDeviceCard extends RcCard {
   // The status pill's words.
   _label(m) {
     if (m.state === "alert") return this._t(`al_${m.alert}`);
+    if (this._lvl(m) === "on" && !m.building && !(m.water && m.offPeakEnded)) return this._t("st_plug_on");
     if (m.festive) return this._t(m.state === "running" ? "st_lit" : `st_${m.state}`);
     if (m.onOff && m.state === "running") return this._t("st_on");
     if (m.dry) return this._t({ running: "st_drying", holding: "st_target", standby: "st_resting" }[m.state] || `st_${m.state}`);
@@ -599,6 +600,11 @@ export class PowerDeviceCard extends RcCard {
     if (m.cold && m.state === "standby") return this._t("st_resting");
     if (m.phase && !m.warm) return this._t(`st_${m.phase}`);
     return this._t(`st_${m.state}`);
+  }
+
+  // The card's colour level: a plug switched on with nothing drawn is "on" (green), not "idle" like a switched-off one.
+  _lvl(m) {
+    return m.state === "idle" && m.switchOn ? "on" : m.state;
   }
 
   _dark() {
@@ -650,14 +656,14 @@ export class PowerDeviceCard extends RcCard {
       if (m.alert === "cut") return m.quietSince ? this._t("no_power_for", { d: pdDur(now - m.quietSince) }) : this._t("cut_line");
       return this._t("night_line");
     }
-    if (m.festive) return this._t(m.state === "running" ? "lit_for" : `st_${m.state}`, { d: this._ran(m, now) });
+    if (m.festive) return this._t(m.state === "running" ? "lit_for" : this._lvl(m) === "on" ? "st_plug_on" : `st_${m.state}`, { d: this._ran(m, now) });
     if (m.onOff) return m.state === "running" && m.since ? this._t("on_for", { d: this._ran(m, now) }) : this._label(m);
     if (m.dry) {
       if (m.state === "alert") return this._t("tank_line", { h: this._rh(m.humid.v, m.humid.unit) });
       if (m.state === "running") return m.since ? this._t("drying_for", { d: this._ran(m, now) }) : this._t("st_drying");
       if (m.state === "holding") return m.lastCycle ? this._t("target_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_target");
       if (m.state === "standby") return m.lastCycle ? this._t("rest_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_resting");
-      return this._t(`st_${m.state}`);
+      return this._t(this._lvl(m) === "on" ? "st_plug_on" : `st_${m.state}`);
     }
     if (m.building) {
       if (m.state === "running" && m.since) return this._t("in_use_for", { d: this._ran(m, now) });
@@ -684,7 +690,7 @@ export class PowerDeviceCard extends RcCard {
     if (m.charge && m.state === "done" && m.lastCycle) return this._t("charged_ago", { d: pdDur(now - m.lastCycle.end) });
     if (m.state === "running" && m.since) return this._t("running_for", { d: this._ran(m, now) });
     if (m.state === "done" && (m.doneSince || m.lastCycle)) return this._t("done_ago", { d: pdDur(now - (m.doneSince ?? m.lastCycle.end)) });
-    return this._t(`st_${m.state}`);
+    return this._t(this._lvl(m) === "on" ? "st_plug_on" : `st_${m.state}`);
   }
 
   // The illustrated header: the badge (the appliance's icon, in the state's colour), the title and `sub` on the room's
@@ -700,7 +706,7 @@ export class PowerDeviceCard extends RcCard {
       : pdScene({
           kind: m.kind,
           image: c.image,
-          state: m.state,
+          state: this._lvl(m),
           night,
           uid: this._id(),
           animate: this._animate(),
@@ -1074,7 +1080,7 @@ export class PowerDeviceCard extends RcCard {
         <button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(this._line(m))}</span></button>
         ${control}
       </div>${m.offPeakBad ? `<div class="warn" role="note">${rcEsc(this._t("off_peak_bad", { v: m.offPeakBad }))}</div>` : ""}`;
-    this._paint(m.state, head + readout + graph + season + this._tmPopup(m), tiles.map((t) => this._tile(t)).join(""));
+    this._paint(this._lvl(m), head + readout + graph + season + this._tmPopup(m), tiles.map((t) => this._tile(t)).join(""));
     this._fitPill();
   }
 
@@ -1114,6 +1120,7 @@ export class PowerDeviceCard extends RcCard {
     ha-card.lvl-alert   { --c: #e03131; }
     ha-card.lvl-done    { --c: var(--rc-ok); }
     ha-card.lvl-standby { --c: #4f7fd6; }
+    ha-card.lvl-on      { --c: var(--rc-ok); }
     ha-card.lvl-idle, ha-card.lvl-offline { --c: var(--rc-idle); }
     .tt { flex: 1 1 0; min-width: 5ch; display: flex; flex-direction: column; }
     .tt .title { flex: none; }

@@ -76,7 +76,7 @@ const SCENES = {
     extra: [["timer.pc_off", "active", { friendly_name: "PC auto-off", duration: "1:00:00", remaining: "1:00:00", finishes_at: new Date(FIXED_NOW + 23 * 60000).toISOString() }, 37]],
     history: [[-1440, 3.2], [-900, 3.1], [-560, 120], [-470, 3.2], [-200, 150], [-150, 240], [-90, 172], [-30, 205], [-2, 186]],
   },
-  // A kettle, boiled twice today, off now.
+  // A kettle, boiled twice today, its plug on and drawing nothing now.
   kettle: {
     name: "Kettle",
     area: "Kitchen",
