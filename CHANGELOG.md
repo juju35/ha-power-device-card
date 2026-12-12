@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.3 - 2026-12-12
+
+### Fixes
+- **Translations loaded on demand**: once its language file is in, every card and editor configured so far is redrawn, attached to the page or not. Cards built before being shown (masonry view, a cached view, a cold start of the iOS app) used to stay in English. A language file that fails to load is fetched again after 1, 2, 4, 8 then 16 s, and the language picked in Home Assistant is fetched at start alongside the page's. The visual editor builds its form again with the translated labels.
+- **Your own picture** (`image`): no longer drawn in the illustrated header. The 90 px banner always keeps its drawn appliance; the picture now shows beside the big reading, whole and standing on its bottom edge (dimmed when the appliance is off), and only without the banner (`illustration: false`) — never on the compact mini card (its expanded view without the banner shows it). Existing configurations keep working: the option is still accepted, it is simply not shown while the banner is on. The visual editor's help says so in every language.
+- Design consistency with the other cards: no filled button any more. The plug's power button (also the mini card's `show_power` button) and the timer popup's buttons (presets, −/+, pause, resume, cancel) have a see-through face with a 1 px outline at 18 % of the text colour and a light accent tint on hover, at the same size; on, the power button's outline and icon take the state's colour (on the banner, the small power button keeps the frosted face of the zoom button beside it, with the same outline). The three tiles under the curve have the 10 px corner radius of the other tiles (12 px before).
+
 ## 1.10.2 - 2026-12-12
 
 ### Fixes

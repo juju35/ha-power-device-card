@@ -175,7 +175,7 @@ export default {
     ed_energy_helper: "kWh de azi; gol: calculați din putere",
     ed_kind: "Aparat",
     ed_image: "Imagine",
-    ed_image_helper: "Propria imagine a aparatului (/local/…), desenată în locul ilustrației",
+    ed_image_helper: "Propria imagine a aparatului (/local/…), lângă valoarea mare; folosită doar fără antetul ilustrat (ilustrație dezactivată), care își păstrează desenul",
     ed_threshold: "Funcționează peste",
     ed_threshold_helper: "Wați: peste această valoare, aparatul funcționează",
     ed_standby: "În așteptare peste",

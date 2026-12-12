@@ -843,9 +843,9 @@ export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accen
   }
 };
 
-// The illustration: the room, a halo in the state's colour while it runs, the appliance (or `image`, the user's own
-// picture, fitted in a 64 px box on the ground).
-export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm, speed }) => {
+// The illustration: the room, a halo in the state's colour while it runs, the appliance — always drawn (the user's
+// own `image` never shows in the banner, only beside the big reading without it).
+export const pdScene = ({ kind, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm, speed }) => {
   const accent = (kind === "radiator" && state === "heating" && PD_PILOT_COLORS[phase]) || PD_ACCENTS[state];
   const on = state === "running" || state === "cooling" || state === "heating" || !!cooling;
   const standby = state === "standby";
@@ -857,9 +857,7 @@ export const pdScene = ({ kind, image, state, night, uid, animate, dx = 0, model
     </defs>`;
   const blink = moving && state === "alert" ? `<animate attributeName="opacity" values="1;.35;1" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : "";
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
-  const thing = image
-    ? `<image href="${rcEsc(image)}" x="108" y="16" width="64" height="64" preserveAspectRatio="xMidYMax meet"${state === "idle" || state === "offline" ? ' opacity=".75"' : ""}/>`
-    : pdDevice(kind, { on, powered: state === "on", standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm, done: state === "done", speed });
+  const thing = pdDevice(kind, { on, powered: state === "on", standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm, done: state === "done", speed });
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 

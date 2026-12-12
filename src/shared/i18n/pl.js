@@ -175,7 +175,7 @@ export default {
     ed_energy_helper: "Dzisiejsze kWh; puste: obliczone z mocy",
     ed_kind: "Urządzenie",
     ed_image: "Obraz",
-    ed_image_helper: "Własny obraz urządzenia (/local/…), rysowany zamiast ilustracji",
+    ed_image_helper: "Własny obraz urządzenia (/local/…) obok dużej wartości; używany tylko bez ilustrowanego nagłówka (ilustracja wyłączona), który zachowuje swój rysunek",
     ed_threshold: "Pracuje powyżej",
     ed_threshold_helper: "Waty: powyżej urządzenie pracuje",
     ed_standby: "Czuwanie powyżej",

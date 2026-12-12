@@ -174,7 +174,7 @@ export default {
     ed_energy_helper: "Les kWh du jour ; calculés depuis la puissance si vide",
     ed_kind: "Appareil",
     ed_image: "Image",
-    ed_image_helper: "Votre propre image de l'appareil (/local/…), dessinée à la place de l'illustration",
+    ed_image_helper: "Votre propre image de l'appareil (/local/…), à côté de la grande valeur ; utilisée seulement sans l'en-tête illustré (illustration désactivée), qui garde son dessin",
     ed_threshold: "En marche au-dessus de",
     ed_threshold_helper: "Watts : au-dessus, l'appareil est en marche",
     ed_standby: "En veille au-dessus de",

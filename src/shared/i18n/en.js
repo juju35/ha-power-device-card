@@ -174,7 +174,7 @@ export default {
     ed_energy_helper: "Today's kWh; worked out from the power when empty",
     ed_kind: "Appliance",
     ed_image: "Picture",
-    ed_image_helper: "Your own picture of the appliance (/local/…), drawn in place of the illustration",
+    ed_image_helper: "Your own picture of the appliance (/local/…), beside the big reading; used only without the illustrated header (illustration off), which keeps its drawing",
     ed_threshold: "Running above",
     ed_threshold_helper: "Watts: above this, the appliance is running",
     ed_standby: "Standby above",

@@ -174,7 +174,7 @@ export default {
     ed_energy_helper: "Dagens kWh; tomt: beräknat från effekten",
     ed_kind: "Apparat",
     ed_image: "Bild",
-    ed_image_helper: "Din egen bild av apparaten (/local/…), ritad i stället för illustrationen",
+    ed_image_helper: "Din egen bild av apparaten (/local/…) bredvid det stora värdet; används bara utan den illustrerade rubriken (illustration av), som behåller sin teckning",
     ed_threshold: "Igång över",
     ed_threshold_helper: "Watt: över detta är apparaten igång",
     ed_standby: "Viloläge över",

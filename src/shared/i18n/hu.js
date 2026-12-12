@@ -174,7 +174,7 @@ export default {
     ed_energy_helper: "A mai kWh; üres: a teljesítményből számolva",
     ed_kind: "Készülék",
     ed_image: "Kép",
-    ed_image_helper: "Saját kép a készülékről (/local/…), az illusztráció helyett",
+    ed_image_helper: "Saját kép a készülékről (/local/…) a nagy érték mellett; csak illusztrált fejléc nélkül használatos (illusztráció kikapcsolva), amely megtartja a rajzát",
     ed_threshold: "Működik e felett",
     ed_threshold_helper: "Watt: e felett a készülék működik",
     ed_standby: "Készenlét e felett",

@@ -516,15 +516,53 @@ test("states: done after a cycle, standby, idle, offline; a switched-off plug dr
 });
 
 test("options: threshold, kind, a picture, the price as a sensor, no graph", async () => {
-  const card = make("power-device-card", { ...FRYER, threshold: 2000, kind: "toaster", image: "/local/fryer.png", price: "sensor.price", show_graph: false }, makeHass({ history: HISTORY }));
+  const card = make("power-device-card", { ...FRYER, threshold: 2000, kind: "toaster", illustration: false, image: "/local/fryer.png", price: "sensor.price", show_graph: false }, makeHass({ history: HISTORY }));
   await settle();
   const m = card._items;
   assert.equal(m.state, "standby", "1240 W under a 2000 W threshold");
   assert.equal(m.kind, "toaster");
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /<image href="\/local\/fryer\.png"/);
+  assert.match(html, /<div class="pic" aria-hidden="true"><img src="\/local\/fryer\.png" alt=""><\/div><button class="rv"/);
   assert.doesNotMatch(html, /class="cv"/);
   assert.match(html, /€0\.11/, "0.42 kWh at the sensor's 0.25");
+});
+
+test("image: beside the big reading only without the banner, never in the banner nor on the compact mini card", async () => {
+  const hass = makeHass({ history: HISTORY });
+  const cfg = { ...FRYER, image: "/local/fryer.png" };
+  // With the illustrated header (the default), the banner keeps its drawn appliance and no picture shows at all.
+  const banner = make("power-device-card", cfg, hass);
+  await settle();
+  banner._render();
+  let html = banner.shadowRoot.innerHTML;
+  assert.match(html, /<div class="banner/);
+  assert.doesNotMatch(html, /fryer\.png/);
+  assert.doesNotMatch(html, /<image /);
+  // Without the banner: the picture beside the big reading, dimmed when the appliance is off.
+  const flat = make("power-device-card", { ...cfg, illustration: false }, hass);
+  await settle();
+  flat._render();
+  html = flat.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /<div class="banner/);
+  assert.match(html, /<div class="rd">\s*<div class="pic" aria-hidden="true"><img src="\/local\/fryer\.png" alt=""><\/div><button class="rv"/);
+  const off = make("power-device-card", { ...cfg, illustration: false }, makeHass({ watts: "0.2" }));
+  assert.match(off.shadowRoot.innerHTML, /<div class="pic dim"/);
+  // A quote in the path cannot break out of the attribute; a blank image is none.
+  assert.match(make("power-device-card", { ...FRYER, illustration: false, image: '/local/a"b.png' }, hass).shadowRoot.innerHTML, /src="\/local\/a&quot;b\.png"/);
+  assert.doesNotMatch(make("power-device-card", { ...FRYER, illustration: false, image: "  " }, hass).shadowRoot.innerHTML, /class="pic/);
+  // The compact mini card shows none, banner or not; its expanded view without the banner does.
+  for (const illustration of [true, false]) {
+    const mini = make("power-device-mini-card", { ...cfg, illustration }, hass);
+    await settle();
+    mini._render();
+    assert.doesNotMatch(mini.shadowRoot.innerHTML, /fryer\.png/, `compact mini, illustration ${illustration}`);
+  }
+  const zoomed = make("power-device-mini-card", { ...cfg, illustration: false }, hass);
+  await settle();
+  zoomed._zoomed = true;
+  zoomed._sig = null;
+  zoomed._render();
+  assert.match(zoomed.shadowRoot.innerHTML, /<div class="pic" aria-hidden="true"><img src="\/local\/fryer\.png"/);
 });
 
 test("price: a decimal comma, a currency, a price sensor (price_entity), an unavailable sensor", async () => {
@@ -630,6 +668,35 @@ test("editors: defaults stay out of the YAML, every field has a label", () => {
     ed.dispatchEvent = (e) => (out = e.detail.config);
     ed._form.listeners["value-changed"]({ detail: { value: { type: `custom:${tag}`, ...FRYER, threshold: 10, kind: "auto", show_graph: true } } });
     assert.deepEqual(json(out), { type: `custom:${tag}`, ...FRYER });
+  }
+});
+
+test("editor: once its language's translations are in, the same config redraws a translated form", () => {
+  // As the split bundle does: the table's language is empty until its file is in, then filled in place and the
+  // editor given the same config again.
+  const tables = [pd.RC_I18N.fr, pd.PD_I18N.fr];
+  const saved = tables.map((t) => ({ ...t }));
+  for (const t of tables) for (const k of Object.keys(t)) delete t[k];
+  try {
+    const ed = new (pd.customElements.get("power-device-card-editor"))();
+    ed.appendChild = () => {};
+    const config = { type: "custom:power-device-card", ...FRYER, language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const before = ed._form.schema;
+    const field = { name: "image" };
+    assert.equal(ed._form.computeLabel(field), "Picture");
+    for (const [i, t] of tables.entries()) Object.assign(t, saved[i]);
+    ed.setConfig(config);
+    assert.notEqual(ed._form.schema, before, "the schema is set again");
+    assert.equal(ed._form.computeLabel(field), "Image");
+    assert.match(ed._form.computeHelper(field), /grande valeur/);
+    const kept = ed._form.schema;
+    ed.hass = ed._hass;
+    ed.setConfig(config);
+    assert.equal(ed._form.schema, kept, "and kept while nothing changes");
+  } finally {
+    for (const [i, t] of tables.entries()) Object.assign(t, saved[i]);
   }
 });
 

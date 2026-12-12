@@ -174,7 +174,7 @@ export default {
     ed_energy_helper: "De kWh van vandaag; leeg: berekend uit het vermogen",
     ed_kind: "Apparaat",
     ed_image: "Afbeelding",
-    ed_image_helper: "Je eigen afbeelding van het apparaat (/local/…), getekend in plaats van de illustratie",
+    ed_image_helper: "Je eigen afbeelding van het apparaat (/local/…), naast de grote waarde; alleen gebruikt zonder de geïllustreerde koptekst (illustratie uit), die zijn tekening houdt",
     ed_threshold: "Bezig boven",
     ed_threshold_helper: "Watt: daarboven is het apparaat bezig",
     ed_standby: "Stand-by boven",
