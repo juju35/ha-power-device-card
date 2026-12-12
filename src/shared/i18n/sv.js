@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Tänd i dag",
     k_tv: "TV och media",
     st_on: "På",
+    st_plug_on: "Uttag på",
     on_for: "På i {d}",
     on_today: "På {d} i dag",
     t_season: "Säsong",

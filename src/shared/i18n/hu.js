@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Ma világított",
     k_tv: "TV és multimédia",
     st_on: "Bekapcsolva",
+    st_plug_on: "Aljzat bekapcsolva",
     on_for: "{d} óta bekapcsolva",
     on_today: "Ma {d} bekapcsolva",
     t_season: "Szezon",

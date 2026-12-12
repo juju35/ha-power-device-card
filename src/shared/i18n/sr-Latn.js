@@ -231,6 +231,7 @@ export default {
     t_lit_today: "Upaljena danas",
     k_tv: "TV i multimedija",
     st_on: "Uključen",
+    st_plug_on: "Utičnica uključena",
     on_for: "Uključen već {d}",
     on_today: "Danas uključen {d}",
     t_season: "Sezona",

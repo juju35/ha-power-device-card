@@ -6,7 +6,7 @@
  */
 
 // Colour of each state: on the badge, the pill, the halo and the curve.
-export const PD_ACCENTS = { running: "#f08c00", heating: "#e8590c", holding: "#2e9d5a", cooling: "#1c7ed6", alert: "#e03131", done: "#2e9d5a", standby: "#4f7fd6", idle: "#9aa3ae", offline: "#9aa3ae" };
+export const PD_ACCENTS = { running: "#f08c00", heating: "#e8590c", holding: "#2e9d5a", cooling: "#1c7ed6", alert: "#e03131", done: "#2e9d5a", standby: "#4f7fd6", on: "#2e9d5a", idle: "#9aa3ae", offline: "#9aa3ae" };
 // A radiator's glow and heat by its pilot wire order (or its thermostat's preset): heating orange, eco green, frost blue.
 export const PD_PILOT_COLORS = { comfort: "#e8590c", eco: "#2e9d5a", frost: "#2f80ed", off: "#8a94a0" };
 export const PD_KIND_ICONS = {

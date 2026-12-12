@@ -230,6 +230,7 @@ export default {
     t_lit_today: "Danes svetila",
     k_tv: "TV in multimedija",
     st_on: "Vklopljeno",
+    st_plug_on: "Vtičnica vklopljena",
     on_for: "Vklopljeno že {d}",
     on_today: "Danes vklopljeno {d}",
     t_season: "Sezona",

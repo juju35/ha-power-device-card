@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Šodien dega",
     k_tv: "TV un multivide",
     st_on: "Ieslēgts",
+    st_plug_on: "Kontaktligzda ieslēgta",
     on_for: "Ieslēgts jau {d}",
     on_today: "Šodien ieslēgts {d}",
     t_season: "Sezona",
