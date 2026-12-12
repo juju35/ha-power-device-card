@@ -42,7 +42,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     if (banner) {
       const c = this._config;
       rcMorph(this.shadowRoot, `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-        <ha-card class="lvl-${m.state} bn">${this._banner(m, rest.length ? `<div class="rs">${rest.map((t) => chip(t, true)).join("")}</div>` : "", night, m.none ? "" : this._label(m), act)}</ha-card>`);
+        <ha-card class="lvl-${this._lvl(m)} bn">${this._banner(m, rest.length ? `<div class="rs">${rest.map((t) => chip(t, true)).join("")}</div>` : "", night, m.none ? "" : this._label(m), act)}</ha-card>`);
       this._rewire();
       const root = this.shadowRoot;
       if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path, this._on);
@@ -52,7 +52,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
       return;
     }
     const chips = [this._label(m), ...rest].map((t, i) => chip(t, i > 0)).join("");
-    this._paintMini({ level: m.state, icon: this._icon(m), status: "", chips, action: act });
+    this._paintMini({ level: this._lvl(m), icon: this._icon(m), status: "", chips, action: act });
     this._bindMiniPower(m);
     const title = this.shadowRoot.querySelector(".mini .title");
     if (title) title.textContent = m.name;

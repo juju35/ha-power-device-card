@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Aceso hoje",
     k_tv: "TV e multimédia",
     st_on: "Ligado",
+    st_plug_on: "Tomada ligada",
     on_for: "Ligado há {d}",
     on_today: "{d} ligado hoje",
     t_season: "Época",

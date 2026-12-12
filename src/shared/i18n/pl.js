@@ -230,6 +230,7 @@ export default {
     t_lit_today: "Świeciła dziś",
     k_tv: "TV i multimedia",
     st_on: "Włączone",
+    st_plug_on: "Gniazdko włączone",
     on_for: "Włączone od {d}",
     on_today: "Dziś włączone {d}",
     t_season: "Sezon",

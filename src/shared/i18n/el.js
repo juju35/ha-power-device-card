@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Αναμμένο σήμερα",
     k_tv: "TV και πολυμέσα",
     st_on: "Ανοιχτή",
+    st_plug_on: "Πρίζα ανοιχτή",
     on_for: "Ανοιχτή εδώ και {d}",
     on_today: "Ανοιχτή {d} σήμερα",
     t_season: "Περίοδος",

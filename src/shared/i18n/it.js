@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Acceso oggi",
     k_tv: "TV e multimedia",
     st_on: "Acceso",
+    st_plug_on: "Presa accesa",
     on_for: "Acceso da {d}",
     on_today: "Acceso {d} oggi",
     t_season: "Stagione",

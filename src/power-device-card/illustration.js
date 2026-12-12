@@ -702,7 +702,7 @@ export const pdEbike = (model, { on, full, standby, moving, night }) => {
 
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
-export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready, alarm, done, speed }) => {
+export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready, alarm, done, speed }) => {
   const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
   const dark = night ? "#1b1f25" : "#2b2f36";
   const glow = `url(#g${uid})`;
@@ -838,7 +838,7 @@ export const pdDevice = (kind, { on, standby, moving, uid, night, accent, model,
     default:
       return `<rect x="124" y="18" width="34" height="34" rx="4" fill="${night ? "#d5dbe1" : "#ffffff"}" stroke="${steel[2]}"/><circle cx="135" cy="35" r="2.6" fill="#59616b"/><circle cx="147" cy="35" r="2.6" fill="#59616b"/>
         <rect x="120" y="26" width="42" height="42" rx="10" fill="${night ? "#e6eaee" : "#fbfcfe"}" stroke="${steel[2]}"/>
-        <circle cx="141" cy="47" r="9" fill="none" stroke="${on ? accent : standby ? "#4f7fd6" : "#c9d1d8"}" stroke-width="3">${on && moving ? `<animate attributeName="stroke-opacity" values="1;.35;1" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : ""}</circle>
+        <circle cx="141" cy="47" r="9" fill="none" stroke="${on || powered ? accent : standby ? "#4f7fd6" : "#c9d1d8"}" stroke-width="3">${on && moving ? `<animate attributeName="stroke-opacity" values="1;.35;1" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : ""}</circle>
         <path d="M141 68c0 8-4 12 16 12" stroke="${steel[2]}" stroke-width="2.5" fill="none"/>`;
   }
 };
@@ -857,7 +857,7 @@ export const pdScene = ({ kind, state, night, uid, animate, dx = 0, model, door,
     </defs>`;
   const blink = moving && state === "alert" ? `<animate attributeName="opacity" values="1;.35;1" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : "";
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
-  const thing = pdDevice(kind, { on, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm, done: state === "done", speed });
+  const thing = pdDevice(kind, { on, powered: state === "on", standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm, done: state === "done", speed });
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 

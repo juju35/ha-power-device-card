@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Tændt i dag",
     k_tv: "TV og medier",
     st_on: "Tændt",
+    st_plug_on: "Stik tændt",
     on_for: "Tændt i {d}",
     on_today: "Tændt {d} i dag",
     t_season: "Sæson",

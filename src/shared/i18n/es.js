@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Encendido hoy",
     k_tv: "TV y multimedia",
     st_on: "Encendido",
+    st_plug_on: "Enchufe encendido",
     on_for: "Encendido desde hace {d}",
     on_today: "{d} encendido hoy",
     t_season: "Temporada",

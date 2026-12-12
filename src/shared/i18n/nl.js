@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Vandaag aan",
     k_tv: "Tv & multimedia",
     st_on: "Aan",
+    st_plug_on: "Stekker aan",
     on_for: "Aan sinds {d}",
     on_today: "Vandaag {d} aan",
     t_season: "Seizoen",

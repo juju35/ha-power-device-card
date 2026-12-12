@@ -229,6 +229,7 @@ export default {
     t_lit_today: "Allumé aujourd’hui",
     k_tv: "TV / multimédia",
     st_on: "Allumé",
+    st_plug_on: "Prise allumée",
     on_for: "Allumé depuis {d}",
     on_today: "Allumé {d} aujourd’hui",
     t_season: "Saison",

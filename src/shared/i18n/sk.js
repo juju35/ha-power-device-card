@@ -230,6 +230,7 @@ export default {
     t_lit_today: "Dnes svietil",
     k_tv: "TV a multimédiá",
     st_on: "Zapnutý",
+    st_plug_on: "Zásuvka zapnutá",
     on_for: "Zapnutý {d}",
     on_today: "Dnes zapnutý {d}",
     t_season: "Sezóna",

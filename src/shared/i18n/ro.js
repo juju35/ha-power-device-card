@@ -230,6 +230,7 @@ export default {
     t_lit_today: "Aprins azi",
     k_tv: "TV și multimedia",
     st_on: "Pornit",
+    st_plug_on: "Priză pornită",
     on_for: "Pornit de {d}",
     on_today: "Pornit {d} azi",
     t_season: "Sezon",
