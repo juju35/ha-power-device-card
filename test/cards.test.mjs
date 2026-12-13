@@ -2186,3 +2186,28 @@ test("the status pill's place: a title cut by less than a pixel sends the pill u
   assert.equal(pd.pdTextWidth(measured({ text: 100.4, box: 100, scroll: 100, client: 100 })), 100.4);
   assert.equal(pd.pdTextWidth({ scrollWidth: 120, clientWidth: 100, getBoundingClientRect: () => ({ width: 100 }) }), 120);
 });
+
+test("a redraw holds the card's exact height, not a rounded one: the cards under it do not move (issue #57)", () => {
+  const card = make("power-device-card", FRYER);
+  const frames = [];
+  const { getComputedStyle, requestAnimationFrame, cancelAnimationFrame } = pd.window;
+  pd.window.getComputedStyle = () => ({ columnGap: "8px", height: "248.6875px" });
+  pd.window.requestAnimationFrame = (fn) => frames.push(fn);
+  pd.window.cancelAnimationFrame = () => {};
+  try {
+    // offsetHeight is rounded up (249): holding that grew the card by 0.3 px for two frames.
+    Object.defineProperty(card, "offsetHeight", { value: 249, configurable: true });
+    card._holdHeight();
+    assert.equal(card.style.minHeight, "248.6875px");
+    frames.shift()();
+    assert.equal(card.style.minHeight, "248.6875px", "still held after the first frame");
+    while (frames.length) frames.shift()();
+    assert.equal(card.style.minHeight, "", "released after two frames");
+    // Not drawn (no height): nothing held.
+    Object.defineProperty(card, "offsetHeight", { value: 0, configurable: true });
+    card._holdHeight();
+    assert.equal(card.style.minHeight, "");
+  } finally {
+    Object.assign(pd.window, { getComputedStyle, requestAnimationFrame, cancelAnimationFrame });
+  }
+});

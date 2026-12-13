@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.2 - 2026-12-13
+
+### Fixes
+- The power button's icon of a card placed under another one no longer jumps down by a pixel and back at random (#57). On each redraw a card keeps its height for two frames, and it kept it rounded to the whole pixel: a card 248.7 px high was held at 249 px, pushing the cards under it down by a fraction of a pixel, enough for their icons to snap a pixel lower until it was released. It now keeps its exact height. No visible change otherwise.
+
 ## 1.11.1 - 2026-12-13
 
 ### Fixes

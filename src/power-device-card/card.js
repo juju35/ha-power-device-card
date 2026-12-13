@@ -736,11 +736,16 @@ export class PowerDeviceCard extends RcCard {
       </div>`;
   }
 
-  // A redraw replaces the whole shadow root: the card keeps its height until the new content has settled (two
-  // frames), so a browser does not shift the page when the card is above the viewport (Firefox, issue #8).
+  // A redraw can still change the card's height while its nodes are morphed in place: the card keeps its height until
+  // the new content has settled (two frames), so a browser does not shift the page when the card is above the
+  // viewport (Firefox, issue #8).
+  // Its exact height, fractional: offsetHeight is rounded, and a card of 248.7 px held at 249 px pushed the cards
+  // under it down by a fraction of a pixel for those two frames, their power button's icon snapping 1 px down and
+  // back at each redraw (issue #57). The computed height is measured on the same box min-height applies to.
   _holdHeight() {
-    const h = this.offsetHeight;
-    if (!h || typeof requestAnimationFrame !== "function") return;
+    if (!this.offsetHeight || typeof requestAnimationFrame !== "function") return;
+    const h = Number.parseFloat(getComputedStyle(this).height);
+    if (!(h > 0)) return;
     cancelAnimationFrame(this._holdFrame);
     this.style.minHeight = `${h}px`;
     this._holdFrame = requestAnimationFrame(() => {
