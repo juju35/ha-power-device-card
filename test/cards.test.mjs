@@ -788,6 +788,11 @@ test("fridge alerts: the door, too warm, no power, running non-stop", async () =
   const silent = make("power-device-card", FRIDGE, fridgeHass({ watts: "0", hass: { history: [[-600, 0]] } }));
   await settle();
   assert.equal(silent._items.alert, "cut", "no compressor cycle for hours");
+  // Drawing its standby power (1.1 W, over the 1 W `standby`): powered, only idle in a cool cellar (#54).
+  const idle = make("power-device-card", { ...FRIDGE, model: "wine" }, fridgeHass({ watts: "1.1", hass: { history: [[-600, 1.1]] } }));
+  await settle();
+  assert.equal(idle._items.alert, null, "standby power drawn: no power cut");
+  assert.equal(idle._items.state, "standby");
   const long = make("power-device-card", FRIDGE, fridgeHass({ hass: { history: [[-600, 1], [-150, 95]] } }));
   await settle();
   assert.equal(long._items.alert, "long");

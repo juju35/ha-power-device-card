@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.1 - 2026-12-13
+
+### Fixes
+- A fridge, freezer or wine cooler drawing its standby power (its electronics, e.g. 1.1 W) is no longer shown as a power cut when it has not cooled for hours, as a wine cooler in a cool cellar; only nothing drawn at all is (#54).
+
 ## 1.11.0 - 2026-12-12
 
 ### Features

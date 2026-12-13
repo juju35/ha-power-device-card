@@ -335,7 +335,9 @@ export class PowerDeviceCard extends RcCard {
     const cooling = state === "running";
     const longMs = (Number(c.long_run) > 0 ? Number(c.long_run) : PD_LONG_RUN_MIN) * 60000;
     const covered = series?.length ? now - series[0].t : 0;
-    const silent = !cooling && covered > PD_SILENT_MS && (!last || now - last.end > PD_SILENT_MS) && (w ?? 0) < threshold;
+    // Drawing its standby power (a wine cooler's electronics, ~1 W) it is powered: it just has not needed to cool for
+    // hours (a cool cellar, #54). Only nothing drawn at all is a power cut.
+    const silent = !cooling && covered > PD_SILENT_MS && (!last || now - last.end > PD_SILENT_MS) && (w ?? 0) < Math.min(threshold, standbyAt);
     let alert = null;
     if (doorSt?.state === "on") alert = "door";
     else if ((t1 && t1.v > max) || (t2 && t2.v > -12)) alert = "warm";
