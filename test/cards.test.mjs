@@ -599,14 +599,14 @@ test("no power sensor: says so", () => {
   assert.match(card.shadowRoot.innerHTML, /No power sensor found/);
 });
 
-test("mini card: without a power button, the banner with the state, the power and today's energy as chips", async () => {
+test("mini card: without a power button, the banner with the state and the power, today's energy as a chip", async () => {
   const card = make("power-device-mini-card", { ...FRYER, show_controls: false }, makeHass({ history: HISTORY }));
   await settle();
   card._render();
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /class="lvl-running bn"/);
-  assert.match(html, /<span class="bpt">Running<\/span>/);
-  assert.match(html, /<span>1\.2 kW<\/span>/);
+  assert.match(html, /<span class="bpt">Running<\/span><span class="bps" aria-hidden="true">·<\/span><span class="bpw">1\.2 kW<\/span>/, "the live power rides in the header's pill (#59)");
+  assert.doesNotMatch(html, /<span>1\.2 kW<\/span>/, "not a second time as a chip");
   assert.match(html, /Today 0\.42 kWh/);
 });
 
@@ -620,7 +620,8 @@ test("mini card: with a switch, the readings on two lines under the banner besid
   assert.doesNotMatch(html, /class="rs"/, "no chips on the banner's wall");
   assert.match(html, /<div class="mbody"><div class="mlines">.*?<\/div><\/div><button class="pw sm on" data-k="power" aria-pressed="true"/s);
   assert.equal(html.match(/class="ml"/g)?.length, 2);
-  assert.match(html, /<span>1\.2 kW · Running for/);
+  assert.match(html, /<span class="bpw">1\.2 kW<\/span>/);
+  assert.match(html, /<span>Running for/, "the power is in the pill, not again on the line (#59)");
   assert.match(html, /<span>Today 0\.42 kWh<\/span>/);
   click(card, ".pw.sm");
   assert.deepEqual(json(hass.calls.at(-1)), ["switch", "turn_off", { entity_id: "switch.fryer" }]);
@@ -2210,4 +2211,24 @@ test("a redraw holds the card's exact height, not a rounded one: the cards under
   } finally {
     Object.assign(pd.window, { getComputedStyle, requestAnimationFrame, cancelAnimationFrame });
   }
+});
+
+test("the live power in the header's pill (#59): beside the state when the temperature is the big figure, once only on the mini", async () => {
+  for (const type of ["power-device-card", "power-device-mini-card"]) {
+    const card = make(type, { ...FRIDGE, show_controls: false }, fridgeHass());
+    await settle();
+    card._render();
+    const html = card.shadowRoot.innerHTML;
+    const w = card._items.watts;
+    assert.ok(w != null, "the fridge draws something");
+    // The state's words and the power in spans of their own: folded to its dot, the pill hides only the words.
+    assert.match(html, /<span class="bpt">Cooling<\/span><span class="bps" aria-hidden="true">·<\/span><span class="bpw">[\d.,]+\s?k?W<\/span>/, type);
+    assert.match(html, /<span class="bpill" title="[^"]*" aria-label="Cooling · [\d.,]+\s?k?W">/, `${type}: the whole label for screen readers`);
+    if (type.includes("mini")) assert.equal((html.match(/[\d.,]+\s?k?W</g) || []).length, 1, "the mini does not repeat the power under its header");
+  }
+  // No power sensor reading: the pill keeps the state alone.
+  const off = make("power-device-mini-card", { ...FRYER, show_controls: false }, makeHass({ watts: "unavailable" }));
+  await settle();
+  off._render();
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /class="bpw"/);
 });
