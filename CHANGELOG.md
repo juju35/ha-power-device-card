@@ -3,7 +3,7 @@
 ## 1.12.0 - 2026-12-13
 
 ### Features
-- The illustrated header's status pill carries the live power (*Heating · 980 W*), on the full and the mini card, whatever the main reading — a fridge's or a radiator's temperature, a dehumidifier's humidity, an alert (#59). The mini no longer repeats the power under its header.
+- The illustrated header's status pill carries the live power (*Heating · 980 W*), on the full and the mini card, whatever the main reading — a fridge's or a radiator's temperature, a dehumidifier's humidity, an alert (#59). When the pill folds to its dot (a long title, a narrow card), the power stays beside the dot. The mini no longer repeats the power under its header.
 
 ## 1.11.2 - 2026-12-13
 
