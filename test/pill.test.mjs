@@ -1,7 +1,7 @@
 // The status pill in Chromium (needs `npm run build`; skipped without Chromium), in en, fr, de, hu, el and ru, from
 // 190 to 500 px, on the full card (banner and classic header) and the mini card (compact and expanded): on the title
 // row only with the whole title beside it; else on its own line under the subtitle, its label whole; or its dot
-// alone (always at 190 px). Nothing below the top of the banner's ground strip or out of the banner. The mini card's
+// alone (always at 190 px). The live power stays beside the label or the dot, never cut. Nothing below the top of the banner's ground strip or out of the banner. The mini card's
 // expand / collapse button is a 24 px round button 5 px from the banner's top right corner.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -70,6 +70,11 @@ test("status pill: whole title beside it, whole label or dot alone, inside the b
                   const dotOnly = txt.getBoundingClientRect().width <= 1;
                   if (width <= 200 && !dotOnly) res.push("label shown");
                   if (!dotOnly && (cut(txt) || !txt.clientWidth)) res.push("label cut");
+                  // The live power (#59): always shown whole, beside the label or the dot alone; no separator by the dot.
+                  const pw = pill.querySelector(".bpw");
+                  if (pw && (pw.getBoundingClientRect().width <= 1 || cut(pw))) res.push("power hidden or cut");
+                  const sep = pill.querySelector(".bps");
+                  if (sep && dotOnly && sep.getBoundingClientRect().width > 1) res.push("separator beside the dot");
                   const name = head.querySelector(".title");
                   const nb = name.getBoundingClientRect();
                   const pb = pill.getBoundingClientRect();

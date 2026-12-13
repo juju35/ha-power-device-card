@@ -442,7 +442,7 @@ test("full card: running, its duration, the curve, three tiles and the plug's sw
   assert.equal(m.today, 0.42, "today's energy from the daily sensor");
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /class="banner r-kitchen"/);
-  assert.match(html, /<span class="bpt">Running(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Running<\/span>/);
   assert.match(html, /<div class="subt">Kitchen<\/div>/, "the subtitle does not repeat the kind already in the name");
   assert.match(html, /<span class="big">1\.2<\/span><span class="u">kW<\/span>/);
   assert.match(html, /Running for 18 min/);
@@ -605,7 +605,7 @@ test("mini card: without a power button, the banner with the state and the power
   card._render();
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /class="lvl-running bn"/);
-  assert.match(html, /<span class="bpt">Running · 1\.2 kW<\/span>/, "the live power rides in the header's pill (#59)");
+  assert.match(html, /<span class="bpt">Running<\/span><span class="bps" aria-hidden="true">·<\/span><span class="bpw">1\.2 kW<\/span>/, "the live power rides in the header's pill (#59)");
   assert.doesNotMatch(html, /<span>1\.2 kW<\/span>/, "not a second time as a chip");
   assert.match(html, /Today 0\.42 kWh/);
 });
@@ -620,7 +620,7 @@ test("mini card: with a switch, the readings on two lines under the banner besid
   assert.doesNotMatch(html, /class="rs"/, "no chips on the banner's wall");
   assert.match(html, /<div class="mbody"><div class="mlines">.*?<\/div><\/div><button class="pw sm on" data-k="power" aria-pressed="true"/s);
   assert.equal(html.match(/class="ml"/g)?.length, 2);
-  assert.match(html, /<span class="bpt">Running · 1\.2 kW<\/span>/);
+  assert.match(html, /<span class="bpw">1\.2 kW<\/span>/);
   assert.match(html, /<span>Running for/, "the power is in the pill, not again on the line (#59)");
   assert.match(html, /<span>Today 0\.42 kWh<\/span>/);
   click(card, ".pw.sm");
@@ -753,7 +753,7 @@ test("fridge: cooling or resting, never done; its temperature big; the duty cycl
   assert.equal(m.state, "cooling");
   assert.equal(m.model, "combi");
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Cooling(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Cooling<\/span>/);
   assert.match(html, /<span class="big">4<\/span><span class="u">°C · −18 °C<\/span>|<span class="big">4<\/span><span class="u">°C · -18 °C<\/span>/);
   assert.match(html, /Duty cycle/);
   assert.ok(m.duty > 0.3 && m.duty < 0.45, String(m.duty));
@@ -766,7 +766,7 @@ test("fridge: cooling or resting, never done; its temperature big; the duty cycl
   await settle();
   rest._render();
   assert.equal(rest._items.state, "standby");
-  assert.match(rest.shadowRoot.innerHTML, /<span class="bpt">Compressor off(?: · [^<]*W)?<\/span>/);
+  assert.match(rest.shadowRoot.innerHTML, /<span class="bpt">Compressor off<\/span>/);
   assert.match(rest.shadowRoot.innerHTML, /Compressor off for 30 min/);
 });
 
@@ -776,7 +776,7 @@ test("fridge alerts: the door, too warm, no power, running non-stop", async () =
   door._render();
   assert.equal(door._items.state, "alert");
   assert.equal(door._items.alert, "door");
-  assert.match(door.shadowRoot.innerHTML, /<span class="bpt">Door open(?: · [^<]*W)?<\/span>/);
+  assert.match(door.shadowRoot.innerHTML, /<span class="bpt">Door open<\/span>/);
   assert.match(door.shadowRoot.innerHTML, /Door open for 45 s/);
   assert.match(door.shadowRoot.innerHTML, /#fff6d6/, "the door is drawn open, the inside lit");
   const warm = make("power-device-card", FRIDGE, fridgeHass({ temp: "11" }));
@@ -806,7 +806,7 @@ test("a spare fridge switched off on purpose (`alert_when_off: false`): plainly 
   off._render();
   assert.equal(off._items.alert, null);
   assert.equal(off._items.state, "idle");
-  assert.match(off.shadowRoot.innerHTML, /<span class="bpt">Off(?: · [^<]*W)?<\/span>/);
+  assert.match(off.shadowRoot.innerHTML, /<span class="bpt">Off<\/span>/);
   // Switched on again, it is a fridge as usual: no compressor cycle for hours is a power cut.
   const silent = make("power-device-card", { ...FRIDGE, alert_when_off: false }, fridgeHass({ watts: "0", hass: { history: [[-600, 0]] } }));
   await settle();
@@ -820,7 +820,7 @@ test("filter coffee maker: brewing, then keeping warm, and when it turns itself 
   await settle();
   brewing._render();
   assert.equal(brewing._items.phase, "brewing");
-  assert.match(brewing.shadowRoot.innerHTML, /<span class="bpt">Brewing(?: · [^<]*W)?<\/span>/);
+  assert.match(brewing.shadowRoot.innerHTML, /<span class="bpt">Brewing<\/span>/);
   assert.match(brewing.shadowRoot.innerHTML, /Brewing for 6 min/);
   assert.match(brewing.shadowRoot.innerHTML, /Turns itself off in 34 min/);
   const warm = make("power-device-card", { ...FRYER, kind: "coffee", model: "filter" }, makeHass({ watts: "70", history: [[-600, 0], [-25, 950], [-15, 70]] }));
@@ -875,7 +875,7 @@ test("wine cooler alerts: too warm above 18 °C by default, `max_temp` wins; the
   await settle();
   door._render();
   assert.equal(door._items.alert, "door");
-  assert.match(door.shadowRoot.innerHTML, /<span class="bpt">Door open(?: · [^<]*W)?<\/span>/);
+  assert.match(door.shadowRoot.innerHTML, /<span class="bpt">Door open<\/span>/);
   assert.match(door.shadowRoot.innerHTML, /M162 5l16-3v76l-16-3z/, "the glass door swung open");
   const mini = make("power-device-mini-card", { ...FRIDGE, model: "wine", show_controls: false }, fridgeHass({ temp: "12" }));
   await settle();
@@ -923,7 +923,7 @@ test("radiator: heating or at temperature, never done; the room's temperature bi
   assert.equal(m.state, "heating");
   assert.equal(m.model, "column");
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Heating(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Heating<\/span>/);
   assert.match(html, /<span class="big">19\.6<\/span><span class="u">°C<\/span>/);
   assert.match(html, /Heating for 9 min/);
   assert.match(html, /Duty cycle/);
@@ -933,7 +933,7 @@ test("radiator: heating or at temperature, never done; the room's temperature bi
   await settle();
   hold._render();
   assert.equal(hold._items.state, "holding");
-  assert.match(hold.shadowRoot.innerHTML, /<span class="bpt">At temperature(?: · [^<]*W)?<\/span>/);
+  assert.match(hold.shadowRoot.innerHTML, /<span class="bpt">At temperature<\/span>/);
   assert.match(hold.shadowRoot.innerHTML, /At temperature for 30 min/);
   assert.match(hold.shadowRoot.innerHTML, /lvl-holding/);
 });
@@ -957,7 +957,7 @@ test("radiator with its thermostat or pilot wire: target, order and its colour; 
   await settle();
   win._render();
   assert.equal(win._items.alert, "window");
-  assert.match(win.shadowRoot.innerHTML, /<span class="bpt">Window open(?: · [^<]*W)?<\/span>/);
+  assert.match(win.shadowRoot.innerHTML, /<span class="bpt">Window open<\/span>/);
   assert.match(win.shadowRoot.innerHTML, /Heating with the window open/);
   const shut = make("power-device-card", { ...RADIATOR, window: "binary_sensor.window" }, radiatorHass({ window: "on", watts: "0.4", on: false }));
   assert.equal(shut._items.alert, null, "an open window only matters while it heats");
@@ -1024,7 +1024,7 @@ test("outbuilding: in use, its tiles (today, cost, the last 7 days), its tempera
   assert.equal(stat.period, "day");
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /class="banner r-garden"/);
-  assert.match(html, /<span class="bpt">In use(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">In use<\/span>/);
   assert.match(html, /In use for 18 min/);
   assert.match(html, /<span class="big">1\.2<\/span><span class="u">kW<\/span>/, "the power stays the big reading");
   assert.match(html, /Last 7 days/);
@@ -1052,7 +1052,7 @@ test("outbuilding alerts: the door, the window, frost, a power cut, on during th
   };
   let card = await alert({ door: "binary_sensor.shed_door" }, { "binary_sensor.shed_door": open("binary_sensor.shed_door") });
   assert.equal(card._items.alert, "door");
-  assert.match(card.shadowRoot.innerHTML, /<span class="bpt">Door open(?: · [^<]*W)?<\/span>/);
+  assert.match(card.shadowRoot.innerHTML, /<span class="bpt">Door open<\/span>/);
   card = await alert({ window: "binary_sensor.shed_window" }, { "binary_sensor.shed_window": open("binary_sensor.shed_window") });
   assert.equal(card._items.alert, "window");
   assert.match(card._line(card._items), /^Window open for /);
@@ -1264,7 +1264,7 @@ test("a microwave (#42): in the kitchen, its countdown while it runs, its clock 
   assert.match(html, />0:45</);
   assert.doesNotMatch(html, /fill="#34d399"/, "no clock while it runs");
   html = (await shown("2")).shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Standby(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Standby<\/span>/);
   assert.match(html, new RegExp(`>${pd.pdClock("en")}<`), "the display shows the time now");
   assert.doesNotMatch(html, />0:45</);
   html = (await shown("0")).shadowRoot.innerHTML;
@@ -1408,7 +1408,7 @@ test("a water heater (#44): heating in the laundry, at temperature after, never 
   let html = card.shadowRoot.innerHTML;
   assert.match(html, /class="banner r-laundry"/);
   assert.match(html, /mdi:water-boiler"/);
-  assert.match(html, /<span class="bpt">Heating(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Heating<\/span>/);
   assert.match(html, /Heating for 1 h 2\d/);
   assert.match(html, /heat-ups today/);
   assert.match(html, /Avg heat-up/);
@@ -1421,7 +1421,7 @@ test("a water heater (#44): heating in the laundry, at temperature after, never 
   hold._render();
   assert.equal(hold._items.state, "holding");
   html = hold.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">At temperature(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">At temperature<\/span>/);
   assert.match(html, /At temperature for 10 min/);
   assert.match(html, /Thermostat cut off at /);
   assert.match(html, /fill="#2e9d5a"/, "a green indicator");
@@ -1441,7 +1441,7 @@ test("a water heater's off-peak bands, and its alert when it did not heat during
   assert.equal(card._items.state, "alert");
   assert.equal(card._items.alert, "no_heat");
   let html = card.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Didn(&#39;|')t heat during off-peak hours(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Didn(&#39;|')t heat during off-peak hours<\/span>/);
   assert.match(html, /No heat-up between .+ and /);
   assert.match(html, /mdi:water-boiler-alert/);
   assert.match(html, /class="miss"/, "the missed window in red on the curve");
@@ -1535,7 +1535,7 @@ test("a water heater's heat-up cut by the end of the off-peak hours: neutral, no
   card._render();
   assert.equal(card._items.state, "idle");
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Off-peak ended(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Off-peak ended<\/span>/);
   assert.doesNotMatch(html, /At temperature/);
   assert.doesNotMatch(html, /Thermostat cut off at/);
 });
@@ -1787,7 +1787,7 @@ test("a TV: on or not (no cycles), on today as a chip, 2-minute pauses, never do
   assert.deepEqual(json(card._tileList(m).map((x) => x[1])), ["t_today", "t_cost", "t_peak"]);
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /class="banner r-living"/);
-  assert.match(html, /<span class="bpt">On(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">On<\/span>/);
   assert.match(html, /fill="#ffe08a"/, "a picture on the screen");
   // Just turned off: not done — on standby (its LED red), or off.
   const standby = make("power-device-card", { ...FRYER, title: "TV salon" }, makeHass({ watts: "1.2", history: [...morning, [-90, 95], [-5, 1.2]] }));
@@ -1873,7 +1873,7 @@ test("a rice cooker (#47): cooking, then keeping warm; its bands on the curve an
   let html = cooking.shadowRoot.innerHTML;
   assert.match(html, /class="banner r-kitchen"/);
   assert.match(html, /mdi:rice"/);
-  assert.match(html, /<span class="bpt">Cooking(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Cooking<\/span>/);
   assert.match(html, /Cooking for 22 min/, "the soak counts as cooking");
   assert.match(html, /<div class="subt">Kitchen<\/div>/);
   assert.match(html, />COOK</);
@@ -1888,7 +1888,7 @@ test("a rice cooker (#47): cooking, then keeping warm; its bands on the curve an
   assert.equal(m.phaseSince, now - 50 * 60000);
   assert.equal(m.cookedIn, 32 * 60000);
   html = warm.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Keeping warm(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Keeping warm<\/span>/);
   assert.match(html, /Keeping warm for 50 min/);
   assert.match(html, new RegExp(`Cooked in 32 min · ready at ${warm._hm(now - 50 * 60000)}`));
   assert.match(html, /<circle cx="149" cy="61" r="1.6" fill="#ffb347">/, "the Warm light glows");
@@ -1913,7 +1913,7 @@ test("a multicooker (#47): its own label, its display counting since it started,
   assert.match(html, />L0:50</);
   assert.match(html, /<div class="subt">Kitchen · Multicooker<\/div>/);
   html = (await riceCard({ title: "Instant Pot" }, "2", RICE_COOKING.slice(0, 3).concat([[-200, 2]]))).shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Standby(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Standby<\/span>/);
   assert.match(html, />OFF</);
   // The mini card says the phase too.
   const mini = await riceCard({}, "52", RICE_WARM, "power-device-mini-card");
@@ -1934,7 +1934,7 @@ test("a bread maker: kneading and rising, then baking once its power holds above
   assert.equal(rising._items.phase, "kneading");
   let html = rising.shadowRoot.innerHTML;
   assert.match(html, /class="banner r-kitchen"/);
-  assert.match(html, /<span class="bpt">Kneading &amp; rising(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Kneading &amp; rising<\/span>/);
   assert.match(html, /Kneading &amp; rising for 48 min/);
   assert.match(html, /mdi:bread-slice-outline/);
   assert.match(html, /fill="#f4e6c8"/, "pale dough in the window");
@@ -1942,7 +1942,7 @@ test("a bread maker: kneading and rising, then baking once its power holds above
   const baking = await shown("580", [[-1440, 0.4], [-95, 110], [-60, 3], [-35, 95], [-30, 3], [-12, 560], [-3, 580]]);
   assert.equal(baking._items.phase, "baking");
   html = baking.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Baking(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Baking<\/span>/);
   assert.match(html, /Baking for 12 min/);
   assert.match(html, /fill="#b8661f"/, "a golden loaf");
   assert.doesNotMatch(html, /fill="#f4e6c8"/);
@@ -1954,7 +1954,7 @@ test("a bread maker: kneading and rising, then baking once its power holds above
   const done = await shown("40", [[-1440, 0.4], [-120, 110], [-60, 580], [-8, 0.4], [-4, 40], [-3, 0.4], [-1, 40]]);
   assert.equal(done._items.state, "done");
   html = done.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Done(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Done<\/span>/);
   assert.match(html, /Done 8 min ago/);
   assert.match(html, /fill="#b8661f"/, "the golden loaf");
   assert.doesNotMatch(html, /url\(#bk/, "no glow once done");
@@ -2009,7 +2009,7 @@ test("a dehumidifier: drying in the laundry, its humidity big with its target, n
   let html = card.shadowRoot.innerHTML;
   assert.match(html, /class="banner r-laundry"/);
   assert.match(html, /mdi:air-humidifier"/);
-  assert.match(html, /<span class="bpt">Drying(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Drying<\/span>/);
   assert.match(html, /Drying for 12 min/);
   assert.match(html, /<span class="big">68<\/span><span class="u">% → 55 %<\/span>/);
   assert.match(html, /Duty cycle/);
@@ -2027,7 +2027,7 @@ test("a dehumidifier's compressor off: at target, compressor off above it, off; 
   let card = await dry(DRY, dehumidHass("3", [[-40, 210], [-6, 3]], "54"));
   assert.equal(card._items.state, "holding");
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Target reached(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Target reached<\/span>/);
   assert.match(html, /Target reached for 6 min/);
   assert.match(html, /fill="#2e9d5a"/, "a green lamp");
   // At 59 %, within 5 points of its target: still at target (its humidistat's hysteresis).
@@ -2041,7 +2041,7 @@ test("a dehumidifier's compressor off: at target, compressor off above it, off; 
   // Without a humidity sensor: compressor off, never at target.
   card = await dry({ ...DRY, humidity: undefined }, dehumidHass("3", [[-40, 210], [-20, 3]]));
   assert.equal(card._items.state, "standby");
-  assert.match(card.shadowRoot.innerHTML, /<span class="bpt">Compressor off(?: · [^<]*W)?<\/span>/);
+  assert.match(card.shadowRoot.innerHTML, /<span class="bpt">Compressor off<\/span>/);
   // Nothing drawn at target: off.
   assert.equal((await dry(DRY, dehumidHass("0", [[-40, 210], [-20, 0]], "50")))._items.state, "idle");
 });
@@ -2052,7 +2052,7 @@ test("a dehumidifier's tank full: not drying for over 10 minutes, 5 points above
   assert.equal(m.state, "alert");
   assert.equal(m.alert, "tank");
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /<span class="bpt">Tank full\?(?: · [^<]*W)?<\/span>/);
+  assert.match(html, /<span class="bpt">Tank full\?<\/span>/);
   assert.match(html, /Not drying at 68 % — tank full\?/);
   assert.match(html, /<circle cx="157" cy="43.8" r="1.6" fill="#e03131">/, "the tank's lamp red");
   assert.match(html, /y="56.5" width="28"/, "the water at the top of its window");
@@ -2221,13 +2221,14 @@ test("the live power in the header's pill (#59): beside the state when the tempe
     const html = card.shadowRoot.innerHTML;
     const w = card._items.watts;
     assert.ok(w != null, "the fridge draws something");
-    const pill = html.match(/<span class="bpt">([^<]*)<\/span>/)?.[1];
-    assert.match(pill, /^Cooling · [\d.,]+\s?k?W$/, `${type}: ${pill}`);
+    // The state's words and the power in spans of their own: folded to its dot, the pill hides only the words.
+    assert.match(html, /<span class="bpt">Cooling<\/span><span class="bps" aria-hidden="true">·<\/span><span class="bpw">[\d.,]+\s?k?W<\/span>/, type);
+    assert.match(html, /<span class="bpill" title="[^"]*" aria-label="Cooling · [\d.,]+\s?k?W">/, `${type}: the whole label for screen readers`);
     if (type.includes("mini")) assert.equal((html.match(/[\d.,]+\s?k?W</g) || []).length, 1, "the mini does not repeat the power under its header");
   }
   // No power sensor reading: the pill keeps the state alone.
   const off = make("power-device-mini-card", { ...FRYER, show_controls: false }, makeHass({ watts: "unavailable" }));
   await settle();
   off._render();
-  assert.doesNotMatch(off.shadowRoot.innerHTML, /<span class="bpt">[^<]* · [^<]*W<\/span>/);
+  assert.doesNotMatch(off.shadowRoot.innerHTML, /class="bpw"/);
 });

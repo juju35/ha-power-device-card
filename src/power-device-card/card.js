@@ -703,9 +703,13 @@ export class PowerDeviceCard extends RcCard {
     const dx = this._addZoom && c.zoom ? 22 : 0;
     const room = PD_ROOM[m.kind] || "wall";
     // The live power rides in the status pill whatever the main reading (temperature, humidity, alert): no need to
-    // open the card to see what the plug draws (#59).
-    if (pill && m.watts != null) pill = `${pill} · ${pdPower(m.watts, this._lang())}`;
-    const chip = pill ? `<span class="bpill" title="${rcEsc(m.raw || pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
+    // open the card to see what the plug draws (#59). In its own span: when the pill folds to its dot, only the state's
+    // words hide, the power stays beside the dot.
+    const watt = pill && m.watts != null ? pdPower(m.watts, this._lang()) : "";
+    const said = watt ? `${pill} · ${watt}` : pill;
+    const chip = pill
+      ? `<span class="bpill" title="${rcEsc(m.raw || said)}" aria-label="${rcEsc(said)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span>${watt ? `<span class="bps" aria-hidden="true">·</span><span class="bpw">${rcEsc(watt)}</span>` : ""}</span>`
+      : "";
     const scene = m.none
       ? pdRoom(room, night)
       : pdScene({
@@ -1291,17 +1295,20 @@ export class PowerDeviceCard extends RcCard {
     .banner.night .bpill { background: color-mix(in srgb, var(--c) 30%, rgba(8,18,38,.55)); color: color-mix(in srgb, var(--c) 35%, #ffffff); }
     .bdot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
     .bpt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    /* The live power (#59): never cut, the state's words shrink first; folded to the dot, it stays beside it. */
+    .bps, .bpw { flex: none; }
+    .bpw { font-variant-numeric: tabular-nums; }
     [data-wrap] .trow { display: contents; }
     [data-wrap] .trow > .bpill, [data-wrap] .trow > .pill { order: 9; align-self: flex-start; max-width: 100%; margin-top: 3px; }
     .banner[data-wrap] .trow > .bpill { max-width: calc(100cqw - 80px); }
     [data-wrap] .subt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     [data-dot] .bpill { padding: 0; background: none; }
-    [data-dot] .bpt, [data-dot] .trow > .pill .pt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    [data-dot] .bpt, [data-dot] .bps, [data-dot] .trow > .pill .pt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     [data-dot] .trow > .pill { padding: 0; width: 18px; height: 18px; justify-content: center; background: none; }
     [data-dot] .trow > .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
     @container (max-width: 200px) {
       .bpill { padding: 0; background: none; }
-      .bpt, .trow > .pill .pt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .bpt, .bps, .trow > .pill .pt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .trow > .pill { padding: 0; width: 18px; height: 18px; justify-content: center; background: none; }
       .trow > .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
     }
