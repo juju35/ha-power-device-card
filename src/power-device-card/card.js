@@ -702,6 +702,9 @@ export class PowerDeviceCard extends RcCard {
     const nav = c.navigation_path;
     const dx = this._addZoom && c.zoom ? 22 : 0;
     const room = PD_ROOM[m.kind] || "wall";
+    // The live power rides in the status pill whatever the main reading (temperature, humidity, alert): no need to
+    // open the card to see what the plug draws (#59).
+    if (pill && m.watts != null) pill = `${pill} · ${pdPower(m.watts, this._lang())}`;
     const chip = pill ? `<span class="bpill" title="${rcEsc(m.raw || pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
     const scene = m.none
       ? pdRoom(room, night)

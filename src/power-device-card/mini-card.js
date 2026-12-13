@@ -37,6 +37,10 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     const rest = [power, inside, aim, line, today].filter(Boolean);
     const act = this._miniPower(m);
     if (banner) {
+      // The illustrated header's pill already carries the live power (#59): the lines under it keep the temperature
+      // or humidity, never the power a second time.
+      const lead = m.watts != null && !m.none && !m.humid && !(m.temp && !m.building) ? null : power;
+      const shown = [lead, inside, aim, line].filter(Boolean);
       const c = this._config;
       // With the plug's power button: the banner keeps the title and the status pill, the readings go to two lines under it (the figures and the state's line, then today's energy)
       // with the button at the right, like the other mini cards (climate-air, smart-appliance). Without it: the banner
@@ -44,9 +48,9 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
       const ln = (icon, parts) => (parts.length ? `<div class="ml"><ha-icon icon="${icon}"></ha-icon><span>${rcEsc(parts.join(" · "))}</span></div>` : "");
       const figure = m.humid ? "mdi:water-percent" : m.temp && !m.building ? "mdi:thermometer" : "mdi:flash-outline";
       const body = act
-        ? `<div class="mbody"><div class="mlines">${ln(power || inside || aim ? figure : "mdi:clock-outline", [power, inside, aim, line].filter(Boolean))}${ln("mdi:calendar-today-outline", [today].filter(Boolean))}</div>${act}</div>`
+        ? `<div class="mbody"><div class="mlines">${ln(lead ? figure : inside ? "mdi:thermometer" : aim ? "mdi:thermostat" : "mdi:clock-outline", shown)}${ln("mdi:calendar-today-outline", [today].filter(Boolean))}</div>${act}</div>`
         : "";
-      const sub = !act && rest.length ? `<div class="rs">${rest.map((t) => chip(t, true)).join("")}</div>` : "";
+      const sub = !act && (shown.length || today) ? `<div class="rs">${[...shown, today].filter(Boolean).map((t) => chip(t, true)).join("")}</div>` : "";
       rcMorph(this.shadowRoot, `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
         <ha-card class="lvl-${this._lvl(m)} bn${act ? " wb" : ""}">${this._banner(m, sub, night, m.none ? "" : this._label(m))}${body}</ha-card>`);
       this._rewire();
