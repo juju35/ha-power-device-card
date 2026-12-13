@@ -2199,6 +2199,8 @@ test("a redraw holds the card's exact height, not a rounded one: the cards under
     Object.defineProperty(card, "offsetHeight", { value: 249, configurable: true });
     card._holdHeight();
     assert.equal(card.style.minHeight, "248.6875px");
+    frames.shift()();
+    assert.equal(card.style.minHeight, "248.6875px", "still held after the first frame");
     while (frames.length) frames.shift()();
     assert.equal(card.style.minHeight, "", "released after two frames");
     // Not drawn (no height): nothing held.
