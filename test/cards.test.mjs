@@ -1878,9 +1878,10 @@ test("a rice cooker (#47): cooking, then keeping warm; its bands on the curve an
   assert.match(html, /<div class="subt">Kitchen<\/div>/);
   assert.match(html, />COOK</);
   assert.match(html, /<circle cx="131" cy="61" r="1.6" fill="#ff6b6b">/, "the Cook light glows");
-  assert.equal((html.match(/class="ck"/g) || []).length, 4, "this cycle and this morning's in orange, behind the curve and filling its area");
-  assert.match(html, /<g class="bf" clip-path="url\(#cvc/, "the area under the curve filled in the phases' colours");
-  assert.equal((html.match(/class="kw"/g) || []).length, 2, "this morning's kept warm in green");
+  assert.equal((html.match(/class="ck"/g) || []).length, 2, "this cycle and this morning's in orange");
+  assert.match(html, /<svg class="cv rib" viewBox="0 0 300 68"/, "a ribbon of the phases under the curve");
+  assert.match(html, /<g class="rb"><rect class="ck" x="[\d.]+" y="62" width="[\d.]+" height="5" rx="1"\/>/);
+  assert.equal((html.match(/class="kw"/g) || []).length, 1, "this morning's kept warm in green");
   assert.doesNotMatch(html, /Cooked in/);
   const warm = await riceCard({}, "52", RICE_WARM);
   m = warm._items;
@@ -1893,7 +1894,7 @@ test("a rice cooker (#47): cooking, then keeping warm; its bands on the curve an
   assert.match(html, /Keeping warm for 50 min/);
   assert.match(html, new RegExp(`Cooked in 32 min · ready at ${warm._hm(now - 50 * 60000)}`));
   assert.match(html, /<circle cx="149" cy="61" r="1.6" fill="#ffb347">/, "the Warm light glows");
-  assert.equal((html.match(/class="kw"/g) || []).length, 4);
+  assert.equal((html.match(/class="kw"/g) || []).length, 2);
   // Its cooking power: at 700 W, the 640 W never cooked; still cooking.
   assert.equal((await riceCard({ cook_power: 700 }, "52", RICE_WARM))._items.phase, "cooking");
   // Done and off: no phase, the bands stay.

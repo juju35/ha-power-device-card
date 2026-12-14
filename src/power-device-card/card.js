@@ -953,34 +953,30 @@ export class PowerDeviceCard extends RcCard {
         return `<rect class="${m.missed?.includes(w) ? "miss" : "hc"}" x="${a.toFixed(1)}" y="0" width="${(b - a).toFixed(1)}" height="58"/>`;
       })
       .join("");
-    // A rice cooker's or an oven's cycles: preheating in red (an oven's), cooking in orange, keeping warm in green.
-    const cook = (m.cookBands || [])
+    // A rice cooker's or an oven's cycles as a ribbon under the curve, one segment per phase: preheating in red (an
+    // oven's), cooking in orange, keeping warm in green — 2.5 units wide at least, so a short preheat still shows.
+    const ribbon = (m.cookBands || [])
       .filter((b) => b.end > from && b.start < now)
       .map((b) => {
-        const band = (cls, t0, t1) => {
+        const seg = (cls, t0, t1) => {
+          if (t1 <= t0) return "";
           const a = Number(x(t0));
-          const w = Number(x(t1)) - a;
-          return w > 0 ? `<rect class="${cls}" x="${a.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="58"/>` : "";
+          return `<rect class="${cls}" x="${a.toFixed(1)}" y="62" width="${Math.max(Number(x(t1)) - a, 2.5).toFixed(1)}" height="5" rx="1"/>`;
         };
-        const from = b.preEnd != null ? Math.min(Math.max(b.preEnd, b.start), b.end) : b.start;
-        const pre = from > b.start ? band("ph", b.start, from) : "";
-        return pre + (b.warmFrom != null ? band("ck", from, b.warmFrom) + band("kw", b.warmFrom, b.end) : band("ck", from, b.end));
+        const f = b.preEnd != null ? Math.min(Math.max(b.preEnd, b.start), b.end) : b.start;
+        return (f > b.start ? seg("ph", b.start, f) : "") + (b.warmFrom != null ? seg("ck", f, b.warmFrom) + seg("kw", b.warmFrom, b.end) : seg("ck", f, b.end));
       })
       .join("");
-    // The same bands again, filling the area under the curve in their colour (clipped to it, over the line): an oven's
-    // thermostat draws the curve as a dense block that the pale bands behind it barely showed.
-    const clip = `cvc${this._id()}`;
-    const fill = cook ? `<clipPath id="${clip}"><path d="${area}"/></clipPath><g class="bf" clip-path="url(#${clip})">${cook}</g>` : "";
     const hours = m.offPeak ? pdOffPeakHours(this._config.off_peak) : [];
     const hm = (v) => this._hm(new Date(now).setHours(Math.floor(v / 60), v % 60, 0, 0));
     const legend = hours.length ? this._t("off_peak_at", { h: hours.map((h) => `${hm(h.from)}–${hm(h.to)}`).join(", ") }) : this._t("on_from", { w: rcWatts(m.threshold, this._lang()) });
     return `
       <div class="gr">
         <div class="gh">${pdIcon(PD_SVG.curve)}<span>${rcEsc(this._t("last_24h"))}</span><span class="gt" title="${rcEsc(legend)}">${rcEsc(legend)}</span></div>
-        <svg class="cv" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="${rcEsc(this._t("last_24h"))}">
-          ${bands}${cook}<line x1="0" y1="58" x2="300" y2="58" class="base"/>
+        <svg class="cv${ribbon ? " rib" : ""}" viewBox="0 0 300 ${ribbon ? 68 : 60}" preserveAspectRatio="none" role="img" aria-label="${rcEsc(this._t("last_24h"))}">
+          ${bands}<line x1="0" y1="58" x2="300" y2="58" class="base"/>
           <line x1="0" y1="${ty}" x2="300" y2="${ty}" class="thr"/>
-          <path d="${area}" class="ar"/><path d="${d}" class="ln"/>${fill}
+          <path d="${area}" class="ar"/><path d="${d}" class="ln"/>${ribbon ? `<g class="rb">${ribbon}</g>` : ""}
         </svg>
         <div class="gx"><span>−24 h</span><span>−12 h</span><span>${rcEsc(this._t("now"))}</span></div>
       </div>`;
@@ -1259,10 +1255,10 @@ export class PowerDeviceCard extends RcCard {
     .cv .thr { stroke: var(--c); stroke-opacity: .65; stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
     .cv .ln { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
     .cv .ar { fill: var(--c); fill-opacity: .14; stroke: none; }
-    .cv .ck { fill: #f08c00; fill-opacity: .14; }
-    .cv .kw { fill: #2e9d5a; fill-opacity: .13; }
-    .cv .ph { fill: #e03131; fill-opacity: .13; }
-    .cv .bf .ck, .cv .bf .kw, .cv .bf .ph { fill-opacity: .7; }
+    .cv.rib { height: 72px; }
+    .cv .rb .ph { fill: #e03131; }
+    .cv .rb .ck { fill: #f08c00; }
+    .cv .rb .kw { fill: #2e9d5a; }
     .cv .hc { fill: #4f7fd6; fill-opacity: .13; }
     .cv .miss { fill: #e03131; fill-opacity: .16; }
     .gx { display: flex; justify-content: space-between; font-size: 10px; color: var(--secondary-text-color); margin-top: 2px; }
