@@ -218,7 +218,7 @@ test("a cooktop's level, zones and boost from its total power", () => {
 test("a cooktop card (#61): cooking, then boost; one zone glows, a second only when one cannot draw that much", async (t) => {
   pin(t);
   const hob = (watts, history, config = {}) => make("power-device-card", { title: "Induction hob", ...config }, makeHass({ watts, history }));
-  const glows = (html) => (html.match(/fill="url\(#hz/g) || []).length;
+  const glows = (html) => (html.match(/fill="url\(#hz\w+\)" opacity=/g) || []).length;
   let card = await hob("2350", [[-1440, 0], [-16, 1800], [-4, 2350]]);
   let m = card._items;
   assert.equal(m.kind, "cooktop");
@@ -409,7 +409,7 @@ test("a cooktop (#62 review): a single plate, zones out of range, no boost on a 
   const hob = (watts, config) => make("power-device-card", { title: "Induction hob", ...config }, makeHass({ watts, history: [[-1440, 0], [-5, Number(watts)]] }));
   let card = await hob("5200", { zones: 1 });
   assert.deepEqual(json(card._items.hob), { zones: 1, level: 7, lit: 1, boost: false });
-  assert.equal((card.shadowRoot.innerHTML.match(/fill="url\(#hz/g) || []).length, 1);
+  assert.equal((card.shadowRoot.innerHTML.match(/fill="url\(#hz\w+\)" opacity=/g) || []).length, 1);
   card = await hob("3200", { zones: 9, max_power: "0" });
   assert.deepEqual(json(card._items.hob), { zones: 4, level: 4, lit: 1, boost: true });
   card = await hob("3200", { max_power: "3500" });
