@@ -380,6 +380,11 @@ test("an oven card (#62 review): its lamp alone is no cycle, its cooling fan end
   // Its cycle's energy counts its fan between the thermostat's cuts.
   const kwh = card._items.cycle.kwh;
   assert.ok(Math.abs(kwh - pd.pdAnalyse(card._items.series, { now: Date.now(), threshold: 10, gap: 10 * MIN, midnight: 0 }).cycles[0].kwh) < 0.01);
+  // Kept warm, its elements cut for a few minutes, its fan on: its cycle runs until now.
+  card = await oven("38", OVEN_WARM);
+  assert.equal(card._items.state, "running");
+  assert.equal(card._items.cycle.end, Date.now());
+  assert.equal(card._items.phase, "warm");
   // Its phases kept between renders while nothing changed.
   card = await oven("2900", OVEN_BAKE);
   const before = [...card._ovenMemo.values()];

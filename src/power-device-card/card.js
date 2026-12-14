@@ -225,7 +225,12 @@ export class PowerDeviceCard extends RcCard {
     // is switched off, is no cycle — each cycle's energy still counts all it drew, its fan's included.
     const on = kind === "oven" ? Math.max(threshold, PD_OVEN_HEAT_MIN_W) : threshold;
     let a = series ? pdAnalyse(series, { now, threshold, gap, midnight }) : null;
-    if (a && on !== threshold) a = { ...a, cycles: pdAnalyse(series, { now, threshold: on, gap, midnight }).cycles.map((x) => ({ ...x, kwh: pdKwhBetween(series, x.start, x.end) })) };
+    if (a && on !== threshold) {
+      const heated = pdAnalyse(series, { now, threshold: on, gap, midnight }).cycles;
+      // The running one (its elements cut for less than `gap`, its fan on) lasts until now.
+      const end = (x, i) => (i === heated.length - 1 && (w ?? 0) >= threshold && now - x.end < gap ? now : x.end);
+      a = { ...a, cycles: heated.map((x, i) => ({ ...x, end: end(x, i), kwh: pdKwhBetween(series, x.start, end(x, i)) })) };
+    }
     const last = a?.cycles.at(-1);
     let state;
     if (!pst || (rcUnavailable(pst) && !switchedOff)) state = "offline";
