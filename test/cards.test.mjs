@@ -194,7 +194,7 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     "Warmwasser Zirkulationspumpe": "plug",
     Warmwasserpumpe: "plug",
     Termostato: "plug",
-    "Four à convection": "plug",
+    "Four à convection": "oven",
     // A TV and what plays on it, in several languages; none of it a screen, a PC, a charger or a media server.
     "TV salon": "tv",
     "Prise télé": "tv",
@@ -1879,6 +1879,8 @@ test("a rice cooker (#47): cooking, then keeping warm; its bands on the curve an
   assert.match(html, />COOK</);
   assert.match(html, /<circle cx="131" cy="61" r="1.6" fill="#ff6b6b">/, "the Cook light glows");
   assert.equal((html.match(/class="ck"/g) || []).length, 2, "this cycle and this morning's in orange");
+  assert.match(html, /<svg class="cv rib" viewBox="0 0 300 68"/, "a ribbon of the phases under the curve");
+  assert.match(html, /<g class="rb"><rect class="ck" x="[\d.]+" y="62" width="[\d.]+" height="5" rx="1"\/>/);
   assert.equal((html.match(/class="kw"/g) || []).length, 1, "this morning's kept warm in green");
   assert.doesNotMatch(html, /Cooked in/);
   const warm = await riceCard({}, "52", RICE_WARM);
