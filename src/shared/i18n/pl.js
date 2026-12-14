@@ -292,7 +292,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost od {d}",
     ed_zones: "Pola grzejne",
-    ed_zones_helper: "Płyta: rysowane pola (2, 3 lub 4)",
+    ed_zones_helper: "Płyta: rysowane pola (od 1 do 4)",
     ed_max_power: "Moc znamionowa",
     ed_max_power_helper: "Płyta: jej moc znamionowa w W (domyślnie 7400), dla poziomu 1–9",
   },

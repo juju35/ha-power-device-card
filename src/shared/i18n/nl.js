@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost sinds {d}",
     ed_zones: "Kookzones",
-    ed_zones_helper: "Kookplaat: de getekende zones (2, 3 of 4)",
+    ed_zones_helper: "Kookplaat: de getekende zones (1 tot 4)",
     ed_max_power: "Nominaal vermogen",
     ed_max_power_helper: "Kookplaat: het nominale vermogen in W (standaard 7400), voor het niveau 1–9",
   },

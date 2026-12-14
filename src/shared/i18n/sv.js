@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost i {d}",
     ed_zones: "Kokzoner",
-    ed_zones_helper: "Häll: de ritade zonerna (2, 3 eller 4)",
+    ed_zones_helper: "Häll: de ritade zonerna (1 till 4)",
     ed_max_power: "Märkeffekt",
     ed_max_power_helper: "Häll: dess märkeffekt i W (7400 som standard), för nivå 1–9",
   },

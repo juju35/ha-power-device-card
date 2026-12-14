@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost seit {d}",
     ed_zones: "Kochzonen",
-    ed_zones_helper: "Kochfeld: die gezeichneten Zonen (2, 3 oder 4)",
+    ed_zones_helper: "Kochfeld: die gezeichneten Zonen (1 bis 4)",
     ed_max_power: "Nennleistung",
     ed_max_power_helper: "Kochfeld: seine Nennleistung in W (standardmäßig 7400), für die Stufe 1–9",
   },

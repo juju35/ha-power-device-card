@@ -293,7 +293,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost већ {d}",
     ed_zones: "Зоне кувања",
-    ed_zones_helper: "Плоча: нацртане зоне (2, 3 или 4)",
+    ed_zones_helper: "Плоча: нацртане зоне (од 1 до 4)",
     ed_max_power: "Називна снага",
     ed_max_power_helper: "Плоча: њена називна снага у W (подразумевано 7400), за ниво 1–9",
   },

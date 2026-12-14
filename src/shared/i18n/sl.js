@@ -292,7 +292,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost že {d}",
     ed_zones: "Kuhalna polja",
-    ed_zones_helper: "Plošča: narisana polja (2, 3 ali 4)",
+    ed_zones_helper: "Plošča: narisana polja (1 do 4)",
     ed_max_power: "Nazivna moč",
     ed_max_power_helper: "Plošča: njena nazivna moč v W (privzeto 7400), za stopnjo 1–9",
   },

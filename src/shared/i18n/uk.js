@@ -292,7 +292,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost уже {d}",
     ed_zones: "Конфорки",
-    ed_zones_helper: "Поверхня: намальовані конфорки (2, 3 або 4)",
+    ed_zones_helper: "Поверхня: намальовані конфорки (від 1 до 4)",
     ed_max_power: "Номінальна потужність",
     ed_max_power_helper: "Поверхня: її номінальна потужність у Вт (типово 7400), для рівня 1–9",
   },

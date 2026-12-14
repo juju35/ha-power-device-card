@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost for {d}",
     ed_zones: "Cooking zones",
-    ed_zones_helper: "Cooktop: the zones drawn (2, 3 or 4)",
+    ed_zones_helper: "Cooktop: the zones drawn (1 to 4)",
     ed_max_power: "Rated power",
     ed_max_power_helper: "Cooktop: its rated power in W (7400 by default), for the level 1–9",
   },

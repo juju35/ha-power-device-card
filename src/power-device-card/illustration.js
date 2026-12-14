@@ -770,9 +770,10 @@ export const pdOven = (model, { on, standby, done, moving, night, uid, phase, lc
   return `${defs}${frame}<rect x="${ox}" y="${oy}" width="64" height="${wh + 19}" rx="3" fill="url(#${id("of")})" stroke="${steel[2]}" stroke-width=".8"/>${panel}${handle}${win}`;
 };
 
-// The zones of a cooktop by their number (`zones`): [cx, cy, rx, ry] on the glass in perspective, the first lit first
+// The zones of a cooktop by their number (`zones`, a single induction plate's one in the middle): [cx, cy, rx, ry] on the glass in perspective, the first lit first
 // (front left, front right, then those at the back).
 export const PD_HOB_ZONES = {
+  1: [[140, 66, 18, 6.8]],
   2: [
     [121, 65.5, 16, 6.2],
     [159, 65.5, 15, 5.8],

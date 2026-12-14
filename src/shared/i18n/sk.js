@@ -292,7 +292,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost už {d}",
     ed_zones: "Varné zóny",
-    ed_zones_helper: "Varná doska: nakreslené zóny (2, 3 alebo 4)",
+    ed_zones_helper: "Varná doska: nakreslené zóny (1 až 4)",
     ed_max_power: "Menovitý príkon",
     ed_max_power_helper: "Varná doska: jej menovitý príkon vo W (predvolene 7400), pre stupeň 1–9",
   },

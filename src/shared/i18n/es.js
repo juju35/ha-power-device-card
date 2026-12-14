@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost desde hace {d}",
     ed_zones: "Zonas de cocción",
-    ed_zones_helper: "Placa: las zonas dibujadas (2, 3 o 4)",
+    ed_zones_helper: "Placa: las zonas dibujadas (1 a 4)",
     ed_max_power: "Potencia nominal",
     ed_max_power_helper: "Placa: su potencia nominal en W (7400 por defecto), para el nivel 1–9",
   },

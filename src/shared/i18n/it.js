@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost da {d}",
     ed_zones: "Zone di cottura",
-    ed_zones_helper: "Piano cottura: le zone disegnate (2, 3 o 4)",
+    ed_zones_helper: "Piano cottura: le zone disegnate (da 1 a 4)",
     ed_max_power: "Potenza nominale",
     ed_max_power_helper: "Piano cottura: la sua potenza nominale in W (7400 di default), per il livello 1–9",
   },

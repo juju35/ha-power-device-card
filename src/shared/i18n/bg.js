@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost от {d}",
     ed_zones: "Котлони",
-    ed_zones_helper: "Плот: нарисуваните котлони (2, 3 или 4)",
+    ed_zones_helper: "Плот: нарисуваните котлони (от 1 до 4)",
     ed_max_power: "Номинална мощност",
     ed_max_power_helper: "Плот: номиналната му мощност във W (7400 по подразбиране), за степен 1–9",
   },

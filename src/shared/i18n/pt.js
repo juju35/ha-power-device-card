@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost há {d}",
     ed_zones: "Zonas de cozedura",
-    ed_zones_helper: "Placa: as zonas desenhadas (2, 3 ou 4)",
+    ed_zones_helper: "Placa: as zonas desenhadas (1 a 4)",
     ed_max_power: "Potência nominal",
     ed_max_power_helper: "Placa: a sua potência nominal em W (7400 por defeito), para o nível 1–9",
   },

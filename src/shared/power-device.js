@@ -21,6 +21,10 @@ import { rcPerRegistry } from "./core.js";
 // dehumidifier comes before the radiator and the dryer (a laundry-drying mode in its name), and only with the prefix
 // that undoes humidity: a humidifier is none. An e-bike or an e-scooter comes before the tools and the phone charger:
 // its charger ("Chargeur vélo", "E-Bike Akku-Ladegerät") is the e-bike, not a charger — an exercise bike is none.
+// A cooker hood, in the card's languages: neither a cooktop nor an oven.
+export const PD_HOOD_WORDS = String.raw`hood|hotte|dunstabzug|abzugshaube|campana|cappa|afzuigkap|okap|\bhota\b|emh[æa]tte|k[öo]ksfl[äa]kt|вытяжк|аспиратор|витяжк|páraelsz|odsava[čc]|digestor|nap[ae]\b|tvaika|απορροφητ`;
+// What "induction" also names: a charger (a phone's, wireless) or a lamp — no cooktop.
+export const PD_NOT_HOB_WORDS = String.raw`phone|charg|ladeger|ladestation|cargador|caricabatter|oplader|ładowark|carregador|[iî]nc[aă]rc[aă]tor|laddare|зарядн|töltő|nabíja|nabíje|polnil|lādētāj|φορτιστ|wireless|sans.?fil|kabellos|\bqi\b|lamp|light|licht|leuchte|\bluz\b|lumi[eè]re|\bluce\b|ламп|светил|φως|λάμπ`;
 export const PD_KIND_NAMES = [
   ["tree", /christmas.?tree|xmas.?tree|sapin|weihnachtsbaum|tannenbaum|christbaum|[aá]rbol de navidad|albero di natale|kerstboom|choink|[aá]rvore de natal|brad(ul)? de cr|juletr[æe]|julgran|[её]лк|елх|ялинк|јелк|jelka|kar[aá]csonyfa|strom[čc]ek|stromeček|egl[iī]t|χριστουγεννιάτικ/],
   ["dehumidifier", /d[eé][sz]?h?umidif|entfeuchter|ontvochtig|osuszacz|avfukt|affugt|изсушител|обезвлажн|влагоуловит|осушител|осушувач|одвлажив|odvla[žz]iv|p[aá]rament|odvlh[čc]ova|razvla[žz]il|sausin[aā]t|αφυγραντ/],
@@ -35,10 +39,12 @@ export const PD_KIND_NAMES = [
   ["kettle", /kettle|bouilloire|wasserkocher|hervidor|bollitore|waterkoker|czajnik|chaleira|fierb[aă]tor|elkedel|vattenkokare|чайник|vízforral|kanvica|rychlovarn|grelnik|tējkanna|βραστήρ/],
   ["toaster", /toast|grille.?pain|tostad|tostapane|torradeira|pr[aă]jitor|brødrister|brödrost|тостер|kenyérpirít|hriankova|topinkova|opeka|φρυγανιέρ/],
   // A cooktop before the oven (an induction "cuisinière" is drawn as a cooktop), both after the microwave ("four à
-  // micro-ondes", "microwave oven"), the multicookers and the toaster ("toaster oven"); neither a cooker hood, a mini
-  // oven ("mini four") nor a numeral ("four-way strip", "four-door fridge").
-  ["cooktop", /^(?!.*(?:hood|hotte|dunstabzug|abzugshaube|campana|cappa|afzuigkap|okap|\bhota\b|emh[æa]tte|k[öo]ksfl[äa]kt|вытяжк|аспиратор|витяжк|páraelsz|odsava[čc]|digestor|nap[ae]\b|tvaika|απορροφητ)).*(?:cook.?top|stove.?top|\bhobs?\b|induction|induktion|inducci|induzione|inductie|induk[cč]|indu[cç][ãa]o|induc[țt]ie|plaque|table de cuisson|kochfeld|herdplatte|ceranfeld|vitrocer[aá]mic|placa (?:de )?(?:cocina|cozinha|cocção|vitro)|piano (?:di )?cottura|fornell|kookplaat|p[łl]yt[ay] (?:grzewcz|ceramiczn|kuchenn|elektryczn)|kogeplade|spish[äa]ll|\bhäll\b|варочн|котлон|індукц|индукц|варильн|ploča za kuh|плоча за кув|f[őo]z[őo]lap|varn[aá] desk|kuhalna plo[šs][čc]|pl[iī]ts virsm|εστί)/],
-  ["oven", /^(?!.*(?:hood|hotte|dunstabzug|campana|cappa|afzuigkap|okap|вытяжк|\bmini|\bmicro|\bmikro|toast|pellet|kamin|chimenea|\bwood)).*(?:oven|\bfour\b(?![- ]?(?:door|drawer|zone|burner|slot|way|outlet|socket|port|plug|gang|ring|\d))|cuisini[eè]re|backofen|\bofen\b|pizzaofen|\bherd\b|standherd|elektroherd|\bcooker\b|range.?cooker|electric (?:range|stove)|horno|\bforno\b|fornuis|piekarnik|kuchenka|cuptor|\bovn\b|komfur|\bugn\b|\bspis\b|фурн|духов|плит[аы](?![а-яё])|рерн|\brern|šporet|\bs[üu]t[őo](?![a-z])|t[űu]zhely|r[úu]r[ae]\b|trouba|sporák|pe[čc]ica|[šs]tedilnik|cepe[šs]kr[āa]sn|φούρν|φουρν|κουζίνα)/],
+  // micro-ondes", "microwave oven"), the multicookers and the toaster ("toaster oven"); neither a cooker hood (the same
+  // list for both, PD_HOOD_WORDS), an induction charger or lamp, a mini oven ("mini four"), a NAS's bays nor a numeral
+  // ("four-way strip", "four-door fridge") — "Four 2", a second oven, is one. No bare Greek "κουζίνα": it is the kitchen
+  // too ("ψυγείο κουζίνας", a kitchen fridge); only an electric or a freestanding one is a cooker.
+  ["cooktop", new RegExp(String.raw`^(?!.*(?:${PD_HOOD_WORDS}|${PD_NOT_HOB_WORDS})).*(?:cook.?top|stove.?top|\bhobs?\b|induction|induktion|inducci|induzione|inductie|induk[cč]|indu[cç][ãa]o|induc[țt]ie|plaque|table de cuisson|kochfeld|herdplatte|ceranfeld|vitrocer[aá]mic|placa (?:de )?(?:cocina|cozinha|cocção|vitro)|piano (?:di )?cottura|fornell|kookplaat|p[łl]yt[ay] (?:grzewcz|ceramiczn|kuchenn|elektryczn)|kogeplade|spish[äa]ll|\bhäll\b|варочн|котлон|індукц|индукц|варильн|ploča za kuh|плоча за кув|f[őo]z[őo]lap|varn[aá] desk|kuhalna plo[šs][čc]|pl[iī]ts virsm|εστί)`)],
+  ["oven", new RegExp(String.raw`^(?!.*(?:${PD_HOOD_WORDS}|\bmini|\bmicro|\bmikro|toast|pellet|kamin|chimenea|\bwood|\begg|\bnas\b)).*(?:oven|\bfour\b(?![- ]?(?:door|drawer|zone|burner|slot|way|outlet|socket|port|plug|gang|ring|bay|\d+[- ]?(?:door|zone|burner|slot|way|outlet|socket|port|plug|gang|ring|bay)))|cuisini[eè]re|backofen|\bofen\b|pizzaofen|\bherd\b|standherd|elektroherd|\bcooker\b|range.?cooker|electric (?:range|stove)|horno|\bforno\b|fornuis|piekarnik|kuchenka|cuptor|ovn\b|komfur|(?<!l)ugn\b|\bspis\b|cocina (?:el[eé]ctrica|independiente)|cucina (?:a libera|elettrica)|fog[aã]o|aragaz|фурн|духов|плит[аы](?![а-яё])|готварск|шпорет|рерн|\brern|šporet|\bs[üu]t[őo](?![a-z])|t[űu]zhely|r[úu]r[ae]\b|trouba|sporák|pe[čc]ica|[šs]tedilnik|cepe[šs]kr[āa]sn|pl[iī]ts\b|φούρν|φουρν|(?:ηλεκτρικ\S* |ελεύθερ\S* )κουζίν)`)],
   ["fridge", /wine.?(?:cell|cool|fridge|cabinet|chill|stor)|cave.{1,3}vins?\b|cave de (?:vieillissement|service|mise)|wein.?(?:klima|schrank|temperier)|vinot[eé][ck]a|cantinett|wijn.?(?:klimaat|kast)|ch[lł]odziark|winiark|garrafeira|adega.?(?:climat|el[eé]tr|de vinho)|cava (?:de|para) vinos?|enfriador de vino|r[aă]citor de vin|vin.?k[oø]le|vinsk[aå][bp]|vinkyl|винарск|витрин\S* за вино|винн\S* (?:шкаф|шаф|погр)|винен\S* (?:витрин|шкаф)|охладител за вино|vinsk\S* vitrin|vitrin\S* za vino|borh[uű]t|borkl[ií]m|v[iī]na (?:skap|dzes)|κρασι|fridge|frigo|r[eé]frig[eé]rat|refrigerator|k[uü]hl|nevera|frigor[ií]f|koelkast|lod[oó]wk|frigider|k[oø]leskab|kylsk[aå]p|хладилник|холодильник|хладњак|hladnjak|hűtő|chladni[cč]k|lednic|hladilnik|ledusskap|ψυγε/],
   ["freezer", /freez|cong[eé]la|gefrier|vriez|zamra[zż]ar|fryse|frys|морозил|фризер|замрзивач|zamrziva|fagyaszt|mrazni[cč]k|mraz[aá]k|zamrzoval|sald[eē]tav|καταψ/],
   ["coffee", /coffee|caf[eé]|espresso|kaffee|koffie|kawa|cafea|kaffe|кафе|кофе|кава|kávé|kávovar|kavni|kafij|καφ/],
@@ -147,7 +153,7 @@ export const PD_MODELS = {
   // An oven built into a kitchen column (`built_in`), or a freestanding cooker, its hob on top (`freestanding`).
   oven: [
     ["built_in", null],
-    ["freestanding", /free.?standing|cuisini[eè]re|\bherd\b|standherd|elektroherd|\bcooker\b|range|electric stove|cocina (?:el[eé]ctrica|independiente)|cucina (?:a libera|elettrica)|fog[aã]o|fornuis|kuchenka|aragaz|komfur|\bspis\b|плит[аы](?![а-яё])|печк|готварск|šporet|[šs]tedilnik|t[űu]zhely|sporák|pl[iī]ts\b|κουζίνα/],
+    ["freestanding", /free.?standing|cuisini[eè]re|\bherd\b|standherd|elektroherd|\bcooker\b|\brange\b|electric stove|cocina (?:el[eé]ctrica|independiente)|cucina (?:a libera|elettrica)|fog[aã]o|fornuis|kuchenka|aragaz|komfur|\bspis\b|плит[аы](?![а-яё])|печк|готварск|šporet|шпорет|[šs]tedilnik|t[űu]zhely|sporák|pl[iī]ts\b|κουζίνα/],
   ],
   fan: [
     ["fan", null],
@@ -193,51 +199,86 @@ export const pdCookPhases = (series, cycle, { cookW, cookMs, afterMs, now }) => 
   }
   return { warmFrom: null };
 };
-// An oven: full power at or above half its cycle's peak, PD_OVEN_HEAT_MIN_W at least; a preheat lasts this long at
-// least (min); keeping warm, its elements heat less than this share of the last PD_OVEN_WARM_MIN minutes.
+// An oven: full power at or above half its cycle's peak, PD_OVEN_HEAT_MIN_W at least (under it, its fan and lamp only:
+// no cooking, and a cooling fan once it is switched off ends its cycle); a preheat lasts this long at least (min);
+// keeping warm, once it has baked PD_OVEN_WARM_MIN minutes, its elements heat less than PD_OVEN_WARM_DUTY of the last
+// PD_OVEN_WARM_MIN minutes, and it bakes again once they heat PD_OVEN_BAKE_DUTY of them or more.
 export const PD_OVEN_HEAT_MIN_W = 400;
 export const PD_OVEN_PREHEAT_MIN = 4;
 export const PD_OVEN_WARM_MIN = 20;
-export const PD_OVEN_WARM_DUTY = 0.25;
+export const PD_OVEN_WARM_DUTY = 0.15;
+export const PD_OVEN_BAKE_DUTY = 0.25;
 // An induction cooktop: its rated power by default (W, 32 A), the most one zone draws (boost included), and a single
 // zone above this is in boost.
 export const PD_HOB_MAX_W = 7400;
 export const PD_HOB_ZONE_W = 3700;
 export const PD_HOB_BOOST_W = 3000;
 // An oven read through a clamp: its elements draw their full power or nothing (its thermostat), its fan and light a few
-// tens of watts. Full power: at or above `heat` W (half the cycle's peak, 400 W at least). Its cycle in three phases:
-// preheating, from its start through its first stretch at full power until the thermostat's first cut —
-// PD_OVEN_PREHEAT_MIN minutes at full power at least, else no preheat —; baking, the thermostat's cycles; keeping warm once the share of the time at full
-// power over the last PD_OVEN_WARM_MIN minutes falls under PD_OVEN_WARM_DUTY, PD_OVEN_WARM_MIN minutes after the
-// preheat at the soonest — from the last cut in those minutes still preceded by baking, for good (a later heat-up does
-// not bake again). { start, end, preEnd (the cycle's start without a preheat, its end while it still preheats), warmFrom
-// (null while it bakes), heat }; null without a cycle.
+// tens of watts. Full power: at or above `heat` W (half the cycle's peak, PD_OVEN_HEAT_MIN_W at least). Its cycle in
+// three phases: preheating, from its start through its first stretch at full power until the thermostat's first cut —
+// PD_OVEN_PREHEAT_MIN minutes at full power at least, else no preheat; a cycle over before any cut baked, it did not
+// preheat —; baking, the thermostat's cycles; keeping warm once it has baked PD_OVEN_WARM_MIN minutes and the share of
+// the time at full power over the last PD_OVEN_WARM_MIN minutes falls under PD_OVEN_WARM_DUTY — from the last cut in
+// those minutes still preceded by baking —, until that share is back at PD_OVEN_BAKE_DUTY (baking again). A break in
+// the history is no thermostat's cut. { start, end, preEnd (the cycle's start without a preheat, its end while it still
+// preheats), warmFrom (null while it bakes), heat }; null without a cycle.
 export const pdOvenPhases = (series, cycle, { now, end = Math.min(cycle?.end ?? now, now) } = {}) => {
   if (!series || !cycle) return null;
-  // The cycle's steps, each as [from, to, watts], clipped to it.
+  // The cycle's steps, each as [from, to, watts, break], clipped to it, from the last point at or before its start.
+  let lo = 0;
+  let hi = series.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (series[mid].t <= cycle.start) lo = mid + 1;
+    else hi = mid;
+  }
   const steps = [];
-  for (let i = 0; i < series.length; i++) {
+  for (let i = Math.max(0, lo - 1); i < series.length && series[i].t < end; i++) {
     const a = Math.max(series[i].t, cycle.start);
     const b = Math.min(series[i + 1]?.t ?? end, end);
-    if (b > a) steps.push([a, b, series[i].gap ? 0 : series[i].w]);
+    if (b > a) steps.push([a, b, series[i].gap ? 0 : series[i].w, !!series[i].gap]);
   }
-  const peak = Math.max(0, ...steps.map((x) => x[2]));
+  const peak = steps.reduce((m, x) => Math.max(m, x[2]), 0);
   const heat = Math.max(PD_OVEN_HEAT_MIN_W, peak * 0.5);
-  // Its first stretch at full power (its light and fan may come on first), until the thermostat's first cut.
-  const first = steps.findIndex((x) => x[2] >= heat);
-  const cut = first < 0 ? null : steps.find((x, i) => i > first && x[2] < heat);
-  let preEnd = cut ? cut[0] : first < 0 ? cycle.start : end;
+  const hot = (x) => !x[3] && x[2] >= heat;
+  // Its first stretch at full power, until the thermostat's first cut (a break is none).
+  const first = steps.findIndex(hot);
+  const cut = first < 0 ? null : steps.find((x, i) => i > first && !x[3] && x[2] < heat);
+  let preEnd = cut ? cut[0] : first >= 0 && end >= now ? end : cycle.start;
   if (cut && preEnd - steps[first][0] < PD_OVEN_PREHEAT_MIN * 60000) preEnd = cycle.start;
+  // The time at full power from the cycle's start, step by step, so that any window's share is two lookups.
+  const sum = [0];
+  for (const x of steps) sum.push(sum.at(-1) + (hot(x) ? x[1] - x[0] : 0));
+  const at = (t) => {
+    let l = 0;
+    let h = steps.length;
+    while (l < h) {
+      const mid = (l + h) >> 1;
+      if (steps[mid][0] <= t) l = mid + 1;
+      else h = mid;
+    }
+    return l;
+  };
+  const heatTo = (t) => {
+    const n = at(t);
+    return n ? sum[n - 1] + (hot(steps[n - 1]) ? Math.max(0, Math.min(t, steps[n - 1][1]) - steps[n - 1][0]) : 0) : 0;
+  };
+  const duty = (t0, t1) => (heatTo(t1) - heatTo(t0)) / (t1 - t0);
   const win = PD_OVEN_WARM_MIN * 60000;
-  const duty = (t0, t1) => steps.reduce((a, [x, y, w]) => a + (w >= heat ? Math.max(0, Math.min(y, t1) - Math.max(x, t0)) : 0), 0) / (t1 - t0);
   let warmFrom = null;
   if (cut) {
-    for (let t = preEnd + win; t <= end; t += 60000) {
-      if (duty(t - win, t) >= PD_OVEN_WARM_DUTY) continue;
-      // From the last cut of that window still preceded by baking (its elements on a quarter of the 10 minutes before).
-      const cuts = steps.filter(([x, , w], i) => x >= t - win && x <= t && w < heat && (steps[i - 1]?.[2] ?? 0) >= heat).map(([x]) => x);
-      warmFrom = cuts.findLast((x) => duty(x - win / 2, x) >= PD_OVEN_WARM_DUTY) ?? cuts[0] ?? t - win;
-      break;
+    const soonest = preEnd + win;
+    for (let t = soonest; t <= end; t += 60000) {
+      const d = duty(t - win, t);
+      if (warmFrom == null && d < PD_OVEN_WARM_DUTY) {
+        // From the last cut of that window still preceded by baking (its elements on a quarter of the 10 minutes before).
+        const cuts = [];
+        for (let i = Math.max(1, at(t - win) - 1); i < steps.length && steps[i][0] <= t; i++) {
+          if (steps[i][0] >= t - win && !steps[i][3] && steps[i][2] < heat && hot(steps[i - 1])) cuts.push(steps[i][0]);
+        }
+        const from = cuts.findLast((x) => duty(x - win / 2, x) >= PD_OVEN_BAKE_DUTY) ?? cuts[0] ?? t - win;
+        warmFrom = Math.max(from, soonest);
+      } else if (warmFrom != null && d >= PD_OVEN_BAKE_DUTY) warmFrom = null;
     }
   }
   return { start: cycle.start, end, preEnd, warmFrom, heat };
@@ -245,11 +286,28 @@ export const pdOvenPhases = (series, cycle, { now, end = Math.min(cycle?.end ?? 
 // An induction cooktop read through a clamp: only its total power. Its level, 1 to 9, is that power's share of
 // `maxW` (its rated power); the zones lit are those certainly on — one zone draws PD_HOB_ZONE_W at most, boost
 // included, so a second is lit only above that, a third above twice that… (never more than `zones`); boost, a single
-// zone above PD_HOB_BOOST_W. { level, lit, boost }; a level and zones of 0 under `threshold`.
+// zone above PD_HOB_BOOST_W, on a cooktop rated above what one zone draws (a smaller one is never in boost: two zones
+// may draw that much). { level, lit, boost }; a level and zones of 0 under `threshold`.
 export const pdHob = (w, { maxW = PD_HOB_MAX_W, zones = 4, threshold = 10 } = {}) => {
   if (!(w >= threshold)) return { level: 0, lit: 0, boost: false };
   const need = Math.ceil(w / PD_HOB_ZONE_W);
-  return { level: Math.max(1, Math.min(9, Math.ceil((w / maxW) * 9))), lit: Math.max(1, Math.min(zones, need)), boost: need === 1 && w > PD_HOB_BOOST_W };
+  return { level: Math.max(1, Math.min(9, Math.ceil((w / maxW) * 9))), lit: Math.max(1, Math.min(zones, need)), boost: need === 1 && w > PD_HOB_BOOST_W && maxW > PD_HOB_ZONE_W };
+};
+// A cooktop's zones from `zones`: 1 to 4 (a single induction plate to a full hob), 4 when unset or not a number.
+export const pdHobZones = (zones) => {
+  const n = Math.round(Number(zones));
+  return zones == null || zones === "" || !Number.isFinite(n) || n < 1 ? 4 : Math.min(4, n);
+};
+// The energy (kWh) drawn between `t0` and `t1`, each point's power holding until the next one; a break counts nothing.
+export const pdKwhBetween = (series, t0, t1) => {
+  let kwh = 0;
+  for (let i = 0; i < (series || []).length; i++) {
+    const p = series[i];
+    const a = Math.max(p.t, t0);
+    const b = Math.min(series[i + 1]?.t ?? t1, t1);
+    if (b > a && !p.gap) kwh += (p.w * (b - a)) / 3.6e9;
+  }
+  return kwh;
 };
 // Kinds that keep things cold: their compressor runs in short cycles all day, so they never show as done.
 export const PD_COLD = new Set(["fridge", "freezer"]);
