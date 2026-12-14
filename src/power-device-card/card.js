@@ -309,6 +309,8 @@ export class PowerDeviceCard extends RcCard {
       return { phase: warm ? "warm" : "brewing", phaseSince: warm ? current.start + brew : current.start, offIn: c.auto_off === false ? null : current.start + off - now };
     }
     if (kind === "rice_cooker") return this._cook({ state, current, series, cycles, now });
+    if (kind === "oven") return this._oven({ state, current, w, series, cycles, now });
+    if (kind === "cooktop") return this._hob({ state, current, w, threshold, series, now });
     if (kind === "bread_maker" && state === "running" && current) {
       const bake = pdBakePhase(series, current, Number(c.bake_power) > 0 ? Number(c.bake_power) : PD_BAKE_W, now, PD_BAKE_MIN * 60000, PD_BAKED_MS);
       return bake.done ? { state: "done", doneSince: bake.doneSince } : bake;
@@ -360,6 +362,45 @@ export class PowerDeviceCard extends RcCard {
     if (!band) return { cookBands };
     const warm = band.warmFrom != null;
     return { cookBands, phase: warm ? "warm" : "cooking", phaseSince: warm ? band.warmFrom : band.start, cookedIn: warm ? band.warmFrom - band.start : null };
+  }
+
+  // What an oven adds: preheating, baking, then keeping warm (from its power: pdOvenPhases), how long it took to
+  // preheat, whether its elements draw now (the illustration's), and each cycle of the 24 hours split in its phases,
+  // for the curve's bands.
+  _oven({ state, current, w, series, cycles, now }) {
+    const cookBands = (cycles || []).map((x) => ({ ...pdOvenPhases(series, x, { now, end: x === current ? now : x.end }), live: x === current }));
+    const band = current && state === "running" ? cookBands.find((b) => b.live) : null;
+    if (!band) return { cookBands, oven: { heatOn: false } };
+    const oven = { heatOn: (w ?? 0) >= band.heat };
+    if (band.preEnd >= band.end) return { cookBands, oven, phase: "preheating", phaseSince: band.start };
+    const preheatedIn = band.preEnd > band.start ? band.preEnd - band.start : null;
+    if (band.warmFrom != null) return { cookBands, oven, phase: "warm", phaseSince: band.warmFrom, preheatedIn };
+    return { cookBands, oven, phase: "baking", phaseSince: band.preEnd, preheatedIn };
+  }
+
+  // An oven's display: the time of its phase while it runs (0:42), End once done, the time on standby (its clock).
+  _ovenLcd(m, now = Date.now()) {
+    if (m.state === "running" && m.phaseSince != null) {
+      const min = Math.max(0, Math.floor((now - m.phaseSince) / 60000));
+      return `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
+    }
+    if (m.state === "done") return "End";
+    return m.state === "standby" ? pdClock(this._lang(), now) : "";
+  }
+
+  // What an induction cooktop adds: its level and the zones certainly on (pdHob, from `max_power` and `zones`), cooking
+  // since its cycle began, or in boost since its power went above PD_HOB_BOOST_W on a single zone.
+  _hob({ state, current, w, threshold, series, now }) {
+    const c = this._config;
+    const zones = [2, 3, 4].includes(Number(c.zones)) ? Number(c.zones) : 4;
+    const maxW = Number(c.max_power) > 0 ? Number(c.max_power) : PD_HOB_MAX_W;
+    const on = state === "running";
+    const hob = { zones, ...pdHob(on ? w : 0, { maxW, zones, threshold }) };
+    if (!on || !current) return { hob };
+    if (!hob.boost) return { hob, phase: "cooking", phaseSince: current.start };
+    let since = now;
+    for (let i = (series?.length ?? 0) - 1; i >= 0 && !series[i].gap && series[i].w > PD_HOB_BOOST_W && series[i].w <= PD_HOB_ZONE_W; i--) since = series[i].t;
+    return { hob, phase: "boost", phaseSince: since };
   }
 
   // A multicooker's display: the time since it started while it cooks (0:18), L and the time kept warm (L0:42), OFF on
@@ -728,9 +769,10 @@ export class PowerDeviceCard extends RcCard {
           temp: m.temp ? `${Math.round(m.temp.v)}°` : m.humid ? `${Math.round(m.humid.v)}%` : "",
           hot: m.alert === "warm",
           clock: m.kind === "microwave" ? pdClock(this._lang()) : "",
-          lcd: m.kind === "rice_cooker" ? this._cookLcd(m) : "",
+          lcd: m.kind === "rice_cooker" ? this._cookLcd(m) : m.kind === "oven" ? this._ovenLcd(m) : "",
           speed: m.speed,
           alarm: m.alert === "no_heat" || m.alert === "tank",
+          art: m.oven || m.hob,
         });
     return `
       <div class="banner r-${room}${night ? " night" : ""}">
@@ -911,7 +953,7 @@ export class PowerDeviceCard extends RcCard {
         return `<rect class="${m.missed?.includes(w) ? "miss" : "hc"}" x="${a.toFixed(1)}" y="0" width="${(b - a).toFixed(1)}" height="58"/>`;
       })
       .join("");
-    // A rice cooker's cycles: cooking in orange, keeping warm in green.
+    // A rice cooker's or an oven's cycles: preheating in red (an oven's), cooking in orange, keeping warm in green.
     const cook = (m.cookBands || [])
       .filter((b) => b.end > from && b.start < now)
       .map((b) => {
@@ -920,7 +962,9 @@ export class PowerDeviceCard extends RcCard {
           const w = Number(x(t1)) - a;
           return w > 0 ? `<rect class="${cls}" x="${a.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="58"/>` : "";
         };
-        return b.warmFrom != null ? band("ck", b.start, b.warmFrom) + band("kw", b.warmFrom, b.end) : band("ck", b.start, b.end);
+        const from = b.preEnd != null ? Math.min(Math.max(b.preEnd, b.start), b.end) : b.start;
+        const pre = from > b.start ? band("ph", b.start, from) : "";
+        return pre + (b.warmFrom != null ? band("ck", from, b.warmFrom) + band("kw", b.warmFrom, b.end) : band("ck", from, b.end));
       })
       .join("");
     const hours = m.offPeak ? pdOffPeakHours(this._config.off_peak) : [];
@@ -1031,6 +1075,7 @@ export class PowerDeviceCard extends RcCard {
       if (m.cutoff != null) out.push([PD_SVG.thermo, this._t(m.cutoffEst ? "cutoff_est" : "cutoff_at", { t: this._hm(m.cutoff) })]);
       return out.map(([icon, text]) => `<span class="chip">${pdIcon(icon)}<span>${rcEsc(text)}</span></span>`).join("");
     }
+    if (m.preheatedIn != null) out.push([PD_SVG.clock, this._t("preheated_in", { d: pdDur(m.preheatedIn) })]);
     if (m.cookedIn != null) out.push([PD_SVG.clock, this._t("cooked_in", { d: pdDur(m.cookedIn), t: this._hm(m.phaseSince) })]);
     // A TV, a fan: how long it stayed on today, not its cycles.
     if (m.onOff) {
@@ -1212,6 +1257,7 @@ export class PowerDeviceCard extends RcCard {
     .cv .ar { fill: var(--c); fill-opacity: .14; stroke: none; }
     .cv .ck { fill: #f08c00; fill-opacity: .14; }
     .cv .kw { fill: #2e9d5a; fill-opacity: .13; }
+    .cv .ph { fill: #e03131; fill-opacity: .13; }
     .cv .hc { fill: #4f7fd6; fill-opacity: .13; }
     .cv .miss { fill: #e03131; fill-opacity: .16; }
     .gx { display: flex; justify-content: space-between; font-size: 10px; color: var(--secondary-text-color); margin-top: 2px; }

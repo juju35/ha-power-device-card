@@ -700,9 +700,136 @@ export const pdEbike = (model, { on, full, standby, moving, night }) => {
     ${battery(...pack)}`;
 };
 
+// Heat wisps rising from each x of `xs` at y, `h` high: moving while it runs, still and faint otherwise.
+export const pdWisps = (xs, y, on, moving, color = "#ffd8b0", h = 8) =>
+  on
+    ? xs
+        .map((x, k) => {
+          const d = `M${x} ${y}q-2-${h / 4} 0-${h / 2}t0-${h / 2}`;
+          const b = ((k * PD_LOOP) / xs.length).toFixed(2);
+          return moving
+            ? `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.3" stroke-linecap="round" opacity="0"><animate attributeName="opacity" values="0;.85;0" dur="${PD_LOOP}s" begin="${b}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 2;0 -3" dur="${PD_LOOP}s" begin="${b}s" repeatCount="indefinite"/></path>`
+            : `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>`;
+        })
+        .join("")
+    : "";
+
+// An oven, centred on x = 140 (the oven of ha-smart-appliance-card redrawn at this card's scale): its dark control
+// panel with two knobs and a display, its bar handle, its window on the grill element under the roof and the round
+// element around the fan, a rack with a dish. Built into a kitchen column (`built_in`), or a freestanding cooker on its
+// feet, its hob on top (`freestanding`). Running, the fan turns and the elements glow red while they draw (`heatOn`:
+// the clamp sees the power), grey when the thermostat cuts them; keeping warm (`phase`), the window glows amber. The
+// display (`lcd`): the phase's time while it runs, End once done, the clock on standby.
+export const pdOven = (model, { on, standby, done, moving, night, uid, phase, lcd = "", heatOn }) => {
+  const id = (n) => `${n}${uid}`;
+  const free = model === "freestanding";
+  const warm = on && phase === "warm";
+  const hot = on && !!heatOn;
+  const cab = night ? ["#3b3732", "#55504a"] : ["#f3efe8", "#cfc6b8"];
+  const steel = night ? ["#5b636e", "#3e454e", "#7a838e"] : ["#f7f8fa", "#e3e7ec", "#bac2cb"];
+  const ox = 108;
+  const oy = free ? 26 : 16;
+  const wy = oy + 15;
+  const wh = free ? 30 : 34;
+  const cx = 140;
+  const cy = wy + 11;
+  // The kitchen column (a cupboard above, a drawer below), or the cooker's hob and body on its feet.
+  const frame = free
+    ? `<rect x="104" y="26" width="72" height="50" rx="3" fill="${steel[1]}" stroke="${steel[2]}"/><rect x="106" y="76" width="8" height="4" rx="1" fill="#5b6470"/><rect x="166" y="76" width="8" height="4" rx="1" fill="#5b6470"/>
+      <rect x="102" y="18" width="76" height="8" rx="2" fill="${night ? "#15181d" : "#20252c"}"/><path d="M104 18h72" stroke="${night ? "#59616b" : "#4a505a"}"/>
+      <ellipse cx="122" cy="21.5" rx="9" ry="1.8" fill="none" stroke="#59616b"/><ellipse cx="158" cy="21.5" rx="9" ry="1.8" fill="none" stroke="#59616b"/>`
+    : `<rect x="102" y="0" width="76" height="80" fill="${cab[0]}" stroke="${cab[1]}"/><path d="M102 12h76M102 66h76" stroke="${cab[1]}"/>
+      <rect x="134" y="5" width="12" height="2.2" rx="1.1" fill="${cab[1]}"/><rect x="128" y="71" width="24" height="2.2" rx="1.1" fill="${cab[1]}"/>`;
+  const text = lcd && (on || done || standby) ? `<text x="${ox + 32}" y="${oy + 7.2}" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700" font-size="5" fill="${warm ? "#ffb347" : on ? "#ff8a3c" : "#34d399"}">${rcEsc(lcd)}</text>` : "";
+  const knob = (x, dx, dy) => `<circle cx="${x}" cy="${oy + 5.5}" r="3" fill="#55606d" stroke="#9aa5b1" stroke-width=".7"/><path d="M${x} ${oy + 5.5}l${dx} ${dy}" stroke="#cfd6de" stroke-width=".9" stroke-linecap="round"/>`;
+  const panel = `<path d="M${ox} ${oy + 3}a3 3 0 0 1 3-3h58a3 3 0 0 1 3 3v8h-64z" fill="url(#${id("op")})"/>${knob(ox + 7, 1.6, -1.8)}${knob(ox + 57, -1.8, -1.4)}
+    <rect x="${ox + 20}" y="${oy + 2}" width="24" height="7" rx="1.5" fill="#0d1218"/>${text}`;
+  const handle = `<rect x="${ox + 8}" y="${oy + 11}" width="48" height="2.6" rx="1.3" fill="${steel[1]}" stroke="#9aa5b1" stroke-width=".6"/>`;
+  // The glow: soft orange while the elements heat, an ember when the thermostat cuts them, amber keeping warm.
+  const glowOp = !on ? 0 : warm ? (hot ? 0.7 : 0.45) : hot ? 0.55 : 0.18;
+  const glow = on
+    ? `<rect x="${ox + 5}" y="${wy}" width="54" height="${wh}" fill="url(#${id("og")})" opacity="${glowOp}">${moving && hot ? `<animate attributeName="opacity" values="${glowOp};${(glowOp * 0.7).toFixed(2)};${glowOp}" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : ""}</rect>`
+    : "";
+  const el = hot ? "#ff5a2a" : on ? "#7d5a4c" : night ? "#3d434c" : "#59616b";
+  const blur = hot ? ` filter="url(#${id("ob")})"` : "";
+  const elements = `<path d="M${ox + 9} ${wy + 3}h7l2 2.4 2-2.4 2 2.4 2-2.4 2 2.4 2-2.4 2 2.4 2-2.4 2 2.4 2-2.4 2 2.4 2-2.4h8" fill="none" stroke="${el}" stroke-width="1.5" stroke-linejoin="round"${blur}/>
+    <circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="${el}" stroke-width="1.2" stroke-dasharray="2.2 1.2"${blur}/>`;
+  const fan = `<g opacity=".5" fill="#cfd6de"><circle cx="${cx}" cy="${cy}" r="1.2"/>${[0, 90, 180, 270].map((a) => `<path d="M${cx} ${cy}l-1.3-4.6a1.3 1.3 0 0 1 2.6 0z" transform="rotate(${a} ${cx} ${cy})"/>`).join("")}${on && moving ? `<animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="${(PD_LOOP / 2).toFixed(2)}s" repeatCount="indefinite"/>` : ""}</g>`;
+  const dish = `<path d="M${ox + 9} ${wy + wh - 6}h46" stroke="#7d8894" stroke-width=".9"/><ellipse cx="${cx}" cy="${wy + wh - 7}" rx="10" ry="2.2" fill="#8d6e63"/><path d="M131.5 ${wy + wh - 7}q8.5-6 17 0" fill="#bf8a5a"/>`;
+  const win = `<rect x="${ox + 5}" y="${wy}" width="54" height="${wh}" rx="3" fill="url(#${id("ow")})"/>
+    <g clip-path="url(#${id("oc")})">${glow}${elements}${fan}${dish}${pdWisps([135, 145], wy + wh - 10, hot, moving, "#fff3e0", 6)}</g>
+    <path d="M${ox + 8} ${wy + 3}l8 11" stroke="#fff" stroke-width="2.6" stroke-opacity=".12" stroke-linecap="round"/>
+    <rect x="${ox + 5}" y="${wy}" width="54" height="${wh}" rx="3" fill="none" stroke="${night ? "#59616b" : "#9aa5b1"}" stroke-width=".8"/>`;
+  const glowColor = warm ? ["#ffe0a3", "#ffb347"] : ["#ffcc80", "#ff8f00"];
+  const defs = `<defs><linearGradient id="${id("op")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36404d"/><stop offset="1" stop-color="#1b222b"/></linearGradient>
+    <linearGradient id="${id("ow")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a323c"/><stop offset="1" stop-color="#11161c"/></linearGradient>
+    <linearGradient id="${id("of")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${steel[0]}"/><stop offset="1" stop-color="${steel[1]}"/></linearGradient>
+    <radialGradient id="${id("og")}" cx=".5" cy=".55" r=".65"><stop offset="0" stop-color="${glowColor[0]}"/><stop offset=".6" stop-color="${glowColor[1]}" stop-opacity=".75"/><stop offset="1" stop-color="#ff6f00" stop-opacity="0"/></radialGradient>
+    <filter id="${id("ob")}" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation=".9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="${id("oc")}"><rect x="${ox + 5}" y="${wy}" width="54" height="${wh}" rx="3"/></clipPath></defs>`;
+  return `${defs}${frame}<rect x="${ox}" y="${oy}" width="64" height="${wh + 19}" rx="3" fill="url(#${id("of")})" stroke="${steel[2]}" stroke-width=".8"/>${panel}${handle}${win}`;
+};
+
+// The zones of a cooktop by their number (`zones`): [cx, cy, rx, ry] on the glass in perspective, the first lit first
+// (front left, front right, then those at the back).
+export const PD_HOB_ZONES = {
+  2: [
+    [121, 65.5, 16, 6.2],
+    [159, 65.5, 15, 5.8],
+  ],
+  3: [
+    [119, 66.5, 16, 6.4],
+    [163, 70.5, 12, 4.6],
+    [160, 57.5, 10, 3.6],
+  ],
+  4: [
+    [118, 70, 14, 5.4],
+    [162, 70, 13, 5.2],
+    [124, 58, 10, 3.6],
+    [157, 58, 10.5, 3.8],
+  ],
+};
+// An induction cooktop flush on the worktop (the hob of ha-smart-appliance-card): black glass in perspective with its
+// ringed zones, a hood above as the kitchen's decor. Cooking, the zones certainly on (`lit`) glow red — brighter at a
+// higher `level` — and heat rises from them; the touch strip on the glass's front edge lights its 9 segments up to the
+// level and shows it, P on it and on the zone in boost.
+export const pdCooktop = ({ on, moving, night, uid, zones = 4, lit = 0, level = 0, boost = false }) => {
+  const id = (n) => `${n}${uid}`;
+  const zs = PD_HOB_ZONES[zones] || PD_HOB_ZONES[4];
+  const steel = night ? ["#7a838e", "#59616b"] : ["#f4f6f8", "#9aa5b1"];
+  const dim = night ? "#3d434c" : "#4a505a";
+  const hood = `<rect x="131" y="0" width="18" height="18" fill="url(#${id("hh")})" stroke="${steel[1]}" stroke-width=".8"/>
+    <path d="M131 18h18l20 12h-58z" fill="url(#${id("hh")})" stroke="${steel[1]}" stroke-width=".8" stroke-linejoin="round"/>
+    <rect x="111" y="30" width="58" height="3.6" rx="1" fill="${night ? "#59616b" : "#cfd6de"}" stroke="${steel[1]}" stroke-width=".7"/>
+    <rect x="116" y="31" width="5" height="1.6" rx=".8" fill="#1d2632"/>`;
+  const glass = `<path d="M106 50h68l12 29H94z" fill="url(#${id("hk")})" stroke="#55606d" stroke-width=".8" stroke-linejoin="round"/><path d="M94 79h92v1H94z" fill="#7d8894"/>
+    <path d="M110 51.5h24" stroke="#fff" stroke-opacity=".16" stroke-width="1.6" stroke-linecap="round"/>`;
+  const s = boost ? 1 : Math.max(0.3, level / 9);
+  const op = (0.35 + 0.65 * s).toFixed(2);
+  const low = (0.2 + 0.5 * s).toFixed(2);
+  const zoneHtml = zs
+    .map((z, i) => [z, i])
+    .sort((a, b) => a[0][1] - b[0][1])
+    .map(([[x, y, rx, ry], i]) => {
+      const hot = on && i < lit;
+      const ring = `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${night ? "#4a5361" : "#55606d"}" stroke-width="1"/>`;
+      if (!hot) return ring;
+      const glow = `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id("hz")})" opacity="${op}">${moving ? `<animate attributeName="opacity" values="${op};${low};${op}" dur="${(PD_LOOP / 2).toFixed(2)}s" repeatCount="indefinite"/>` : ""}</ellipse>`;
+      const p = boost && i === 0 ? `<text x="${x}" y="${y + 1.6}" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700" font-size="4.6" fill="#fff">P</text>` : "";
+      return `${ring}${glow}${p}${pdWisps(s > 0.6 ? [x - 3, x + 3] : [x], y - ry - 1, true, moving, "#ffccbc", 7)}`;
+    })
+    .join("");
+  const seg = Array.from({ length: 9 }, (_, k) => `<rect x="${116 + k * 3.6}" y="75.4" width="2.6" height="1.6" rx=".5" fill="${on && k < level ? (boost ? "#ff3b1f" : "#ff8a3c") : dim}"/>`).join("");
+  const digit = `<text x="152" y="77.4" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="700" font-size="4.2" fill="${on && level ? "#ff5a3c" : dim}">${boost ? "P" : on ? level : 0}</text>`;
+  const defs = `<defs><linearGradient id="${id("hk")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a323c"/><stop offset="1" stop-color="#11161c"/></linearGradient>
+    <radialGradient id="${id("hz")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff7043"/><stop offset=".7" stop-color="#e64a19" stop-opacity=".7"/><stop offset="1" stop-color="#bf360c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id("hh")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${night ? "#59616b" : "#aab4bf"}"/><stop offset=".45" stop-color="${steel[0]}"/><stop offset="1" stop-color="${night ? "#4a525c" : "#9aa5b1"}"/></linearGradient></defs>`;
+  return `${defs}${hood}${glass}${zoneHtml}${seg}${digit}`;
+};
+
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
-export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready, alarm, done, speed }) => {
+export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready, alarm, done, speed, art }) => {
   const steel = night ? ["#4a515b", "#30353c", "#666e79"] : ["#fbfcfe", "#dfe4ea", "#b9c1cb"];
   const dark = night ? "#1b1f25" : "#2b2f36";
   const glow = `url(#g${uid})`;
@@ -715,6 +842,10 @@ export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accen
         <rect x="132" y="70" width="16" height="5" rx="2.5" fill="#4a505a"/>`;
     case "water_heater":
       return pdWaterHeater(model, { on, ready, alarm, moving, uid, night, accent });
+    case "oven":
+      return pdOven(model, { on, standby, done, moving, night, uid, phase, lcd, heatOn: art?.heatOn });
+    case "cooktop":
+      return pdCooktop({ on, moving, night, uid, ...art });
     case "rice_cooker":
       return pdRiceCooker(model, { on, standby, moving, phase, night, lcd });
     case "fan":
@@ -845,7 +976,7 @@ export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accen
 
 // The illustration: the room, a halo in the state's colour while it runs, the appliance — always drawn (the user's
 // own `image` never shows in the banner, only beside the big reading without it).
-export const pdScene = ({ kind, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm, speed }) => {
+export const pdScene = ({ kind, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm, speed, art }) => {
   const accent = (kind === "radiator" && state === "heating" && PD_PILOT_COLORS[phase]) || PD_ACCENTS[state];
   const on = state === "running" || state === "cooling" || state === "heating" || !!cooling;
   const standby = state === "standby";
@@ -857,7 +988,7 @@ export const pdScene = ({ kind, state, night, uid, animate, dx = 0, model, door,
     </defs>`;
   const blink = moving && state === "alert" ? `<animate attributeName="opacity" values="1;.35;1" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : "";
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
-  const thing = pdDevice(kind, { on, powered: state === "on", standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm, done: state === "done", speed });
+  const thing = pdDevice(kind, { on, powered: state === "on", standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm, done: state === "done", speed, art });
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 

@@ -194,7 +194,7 @@ test("kinds from the name, in several languages; a dishwasher is not a washer", 
     "Warmwasser Zirkulationspumpe": "plug",
     Warmwasserpumpe: "plug",
     Termostato: "plug",
-    "Four à convection": "plug",
+    "Four à convection": "oven",
     // A TV and what plays on it, in several languages; none of it a screen, a PC, a charger or a media server.
     "TV salon": "tv",
     "Prise télé": "tv",

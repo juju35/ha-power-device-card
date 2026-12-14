@@ -22,6 +22,14 @@ const scenes = [
   // animations.mjs).
   "bread-maker",
   "bread-maker-rising",
+  // The oven baking on its thermostat, its phases banded on the curve, then the freestanding cooker keeping warm
+  // (pd-oven, pd-oven-warm; their GIFs in animations.mjs, pd-mini-oven below, preheating); the induction cooktop on two
+  // zones, then in boost on a single zone (pd-cooktop, pd-cooktop-boost; their GIFs in animations.mjs,
+  // pd-mini-cooktop-boost below).
+  "oven",
+  "oven-warm",
+  "cooktop",
+  "cooktop-boost",
   "monitor",
   // The TV on in the evening, then on standby (pd-tv, pd-tv-standby; pd-tv.gif in animations.mjs).
   "tv",
@@ -99,6 +107,8 @@ await shoot({
     ...still("rice-cooker-warm", { scene: "rice-cooker-warm" }),
     ...still("water-heater-alert", { scene: "water-heater-alert" }),
     ...still("dehumidifier-full", { scene: "dehumidifier-full" }),
+    ...still("oven", { scene: "oven-preheat" }),
+    ...still("cooktop-boost", { scene: "cooktop-boost" }),
     // The microwave with its plug: the power button under the banner, beside the readings (pd-mini-microwave-power).
     ...still("microwave-power", { scene: "microwave" }),
     ...still("zoom", { scene: "airfryer", open: ".zoom" }),

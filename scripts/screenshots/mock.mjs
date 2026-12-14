@@ -22,6 +22,15 @@ const humidistat = (on, off, w, last) => {
 const humid = (id, v) => [`sensor.${id}`, String(v), { device_class: "humidity", unit_of_measurement: "%", friendly_name: id }];
 const temp = (id, v) => [`sensor.${id}`, String(v), { device_class: "temperature", unit_of_measurement: "°C", friendly_name: id }];
 
+// An oven's thermostat from `t0` to `t1` (minutes from now): `on` minutes at `w` watts, `off` minutes on its fan (38 W).
+const thermostat = (t0, t1, on, off, w) => {
+  const rows = [];
+  for (let t = t0; t < t1; t += on + off) rows.push([t, w], [Math.min(t + on, t1), 38]);
+  return rows;
+};
+// Yesterday's dinner in the oven from `t0`: preheated in 10 minutes, baked for 40, then off.
+const ovenDay = (t0) => [[t0, 2900], [t0 + 10, 38], ...thermostat(t0 + 12, t0 + 50, 2, 3, 2900), [t0 + 50, 0]];
+
 // Each scene: the appliance's name, area and model, its power now, today's energy, the card's options, and its history
 // as [minutes from now, watts] steps (a plug reports on change).
 const SCENES = {
@@ -185,6 +194,68 @@ const SCENES = {
     today: 0.06,
     config: { price: 0.2516 },
     history: [[-1440, 0.4], [-48, 110], [-35, 3], [-33, 95], [-25, 40], [-15, 3], [-6, 40], [-2, 105]],
+  },
+  // An oven on a CT clamp (no plug: no switch) at 19:40, 70 minutes into a roast: preheated in 11 minutes, then baking
+  // on its thermostat (2 minutes on, 3 off), its elements drawing now; yesterday's dinner earlier on the curve.
+  oven: {
+    name: "Oven",
+    area: "Kitchen",
+    model: "Shelly Pro EM",
+    clamp: true,
+    now: "2026-11-17T19:40:00+01:00",
+    watts: 2900,
+    today: 1.76,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], ...ovenDay(-1300), [-70, 2900], [-59, 38], ...thermostat(-56, -1, 2, 3, 2900), [-1, 2900]],
+  },
+  // The same oven six minutes after it was turned on: still on its first stretch at full power.
+  "oven-preheat": {
+    name: "Oven",
+    area: "Kitchen",
+    model: "Shelly Pro EM",
+    clamp: true,
+    now: "2026-11-17T19:40:00+01:00",
+    watts: 2900,
+    today: 0.31,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], ...ovenDay(-1300), [-6, 2900]],
+  },
+  // A freestanding cooker (its name says so) keeping a gratin warm for 50 minutes after baking it, its elements cut.
+  "oven-warm": {
+    name: "Cooker",
+    area: "Kitchen",
+    model: "Shelly Pro EM",
+    clamp: true,
+    now: "2026-11-17T20:30:00+01:00",
+    watts: 38,
+    today: 2.65,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], ...ovenDay(-1300), [-150, 2900], [-138, 38], ...thermostat(-135, -50, 2, 3, 2900), ...thermostat(-49, -2, 1, 7, 2900), [-2, 38]],
+  },
+  // An induction cooktop on its own circuit's clamp, 5.2 kW for 12 minutes: more than one zone can draw, two zones
+  // glow; lunch on the curve.
+  cooktop: {
+    name: "Hob",
+    area: "Kitchen",
+    model: "Shelly Pro 3EM",
+    clamp: true,
+    now: "2026-11-17T19:40:00+01:00",
+    watts: 5200,
+    today: 1.42,
+    config: { price: 0.2516 },
+    history: [[-1440, 0], [-470, 1400], [-460, 2600], [-452, 900], [-440, 0], [-16, 1800], [-12, 5200]],
+  },
+  // The same cooktop (3 zones) boiling water: 3.6 kW on a single zone, boost for 3 minutes.
+  "cooktop-boost": {
+    name: "Hob",
+    area: "Kitchen",
+    model: "Shelly Pro 3EM",
+    clamp: true,
+    now: "2026-11-17T19:40:00+01:00",
+    watts: 3600,
+    today: 0.98,
+    config: { price: 0.2516, zones: 3 },
+    history: [[-1440, 0], [-470, 1400], [-460, 2600], [-452, 900], [-440, 0], [-8, 1500], [-3, 3600]],
   },
   // A pair of screens on standby, used this morning.
   monitor: {
@@ -547,7 +618,8 @@ export const setup = (s) => {
   const id = slug(s.scene);
   const states = {
     [`sensor.${id}_power`]: st(`sensor.${id}_power`, v.watts == null ? "unavailable" : String(v.watts), { device_class: "power", unit_of_measurement: "W", friendly_name: `${v.name} Power` }),
-    [`switch.${id}`]: st(`switch.${id}`, v.watts == null ? "unavailable" : "on", { friendly_name: v.name }),
+    // A CT clamp on a circuit (`clamp`) has no switch.
+    ...(v.clamp ? {} : { [`switch.${id}`]: st(`switch.${id}`, v.watts == null ? "unavailable" : "on", { friendly_name: v.name }) }),
     [`sensor.${id}_energy_today`]: st(`sensor.${id}_energy_today`, v.today == null ? "unavailable" : String(v.today), { device_class: "energy", unit_of_measurement: "kWh", friendly_name: `${v.name} Energy today` }),
   };
   // A fridge's thermometer, its door sensor (changed `min` minutes ago): beside the plug, not on its device.

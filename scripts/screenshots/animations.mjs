@@ -95,11 +95,12 @@ const browser = await launch();
 // the pool's water ripples, the Christmas tree's bulbs twinkle, the water heater's element glows and heat rises from it,
 // the water heater that did not heat blinks its alert, the fan's blades turn and its breeze blows, cold air and
 // snowflakes blow from the portable air conditioner, air rises from the drying dehumidifier and drops fall into its
-// tank, the full one blinks its tank's lamp, the e-bike's battery bars fill one after the other (SVG animations, one loop of 2.4 s, stepped with the page's SVG clock).
+// tank, the full one blinks its tank's lamp, the oven's fan turns behind its glowing elements (amber keeping warm), the
+// cooktop's zones glow and heat rises from them, the e-bike's battery bars fill one after the other (SVG animations, one loop of 2.4 s, stepped with the page's SVG clock).
 for (const theme of ["light", "dark"]) {
   const dark = theme === "dark";
   const suffix = dark ? "-dark" : "";
-  for (const scene of ["airfryer", "microwave", "tv", "rice-cooker", "rice-cooker-warm", "multicooker", "bread-maker", "bread-maker-rising", "washer-running", "pc", "homelab", "fridge", "fridge-door", "fridge-wine", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool", "tree", "water-heater", "water-heater-alert", "fan", "fan-ac", "dehumidifier", "dehumidifier-full", "ebike"]) {
+  for (const scene of ["airfryer", "microwave", "tv", "rice-cooker", "rice-cooker-warm", "multicooker", "bread-maker", "bread-maker-rising", "oven", "oven-warm", "cooktop", "cooktop-boost", "washer-running", "pc", "homelab", "fridge", "fridge-door", "fridge-wine", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool", "tree", "water-heater", "water-heater-alert", "fan", "fan-ac", "dehumidifier", "dehumidifier-full", "ebike"]) {
     const name = `pd-${scene.replace("-running", "")}`;
     const s = { scene, theme };
     const { hass, config, now } = setup(s);
