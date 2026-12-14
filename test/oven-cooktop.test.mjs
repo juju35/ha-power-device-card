@@ -143,7 +143,7 @@ test("an oven card (#61): its phase in the pill and the big reading, its display
   assert.match(html, /Preheating for 6 min/);
   assert.match(html, />0:06</, "the display counts the phase");
   assert.match(html, /stroke="#ff5a2a"/, "its elements glow red while they draw");
-  assert.equal((html.match(/class="ph"/g) || []).length, 1);
+  assert.equal((html.match(/class="ph"/g) || []).length, 2, "behind the curve and filling its area");
   assert.doesNotMatch(html, /Preheated in/);
 
   card = await oven("2900", OVEN_BAKE);
@@ -156,8 +156,8 @@ test("an oven card (#61): its phase in the pill and the big reading, its display
   assert.match(html, /Baking for 59 min/);
   assert.match(html, /Preheated in 11 min/);
   assert.match(html, />0:59</);
-  assert.equal((html.match(/class="ph"/g) || []).length, 1);
-  assert.equal((html.match(/class="ck"/g) || []).length, 1);
+  assert.equal((html.match(/class="ph"/g) || []).length, 2, "behind the curve and filling its area");
+  assert.equal((html.match(/class="ck"/g) || []).length, 2);
   assert.equal((html.match(/class="kw"/g) || []).length, 0);
   assert.equal(m.cycles, 1, "one cycle across the thermostat's cuts");
 
@@ -174,7 +174,7 @@ test("an oven card (#61): its phase in the pill and the big reading, its display
   assert.match(html, /<span class="bpt">Keeping warm<\/span>/);
   assert.match(html, /Keeping warm for \d+ min/);
   assert.match(html, /stop-color="#ffb347"/, "the window glows amber");
-  assert.equal((html.match(/class="kw"/g) || []).length, 1);
+  assert.equal((html.match(/class="kw"/g) || []).length, 2);
 
   // Freestanding: the cooker's hob on top; done, End on the display; off, no phase and the bands stay.
   card = await oven("0", [[-1440, 0], [-80, 2900], [-69, 38], ...thermo(-66, -10, 2, 3), [-10, 0]], { model: "freestanding" });

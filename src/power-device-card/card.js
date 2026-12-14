@@ -967,6 +967,10 @@ export class PowerDeviceCard extends RcCard {
         return pre + (b.warmFrom != null ? band("ck", from, b.warmFrom) + band("kw", b.warmFrom, b.end) : band("ck", from, b.end));
       })
       .join("");
+    // The same bands again, filling the area under the curve in their colour (clipped to it, over the line): an oven's
+    // thermostat draws the curve as a dense block that the pale bands behind it barely showed.
+    const clip = `cvc${this._id()}`;
+    const fill = cook ? `<clipPath id="${clip}"><path d="${area}"/></clipPath><g class="bf" clip-path="url(#${clip})">${cook}</g>` : "";
     const hours = m.offPeak ? pdOffPeakHours(this._config.off_peak) : [];
     const hm = (v) => this._hm(new Date(now).setHours(Math.floor(v / 60), v % 60, 0, 0));
     const legend = hours.length ? this._t("off_peak_at", { h: hours.map((h) => `${hm(h.from)}–${hm(h.to)}`).join(", ") }) : this._t("on_from", { w: rcWatts(m.threshold, this._lang()) });
@@ -976,7 +980,7 @@ export class PowerDeviceCard extends RcCard {
         <svg class="cv" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="${rcEsc(this._t("last_24h"))}">
           ${bands}${cook}<line x1="0" y1="58" x2="300" y2="58" class="base"/>
           <line x1="0" y1="${ty}" x2="300" y2="${ty}" class="thr"/>
-          <path d="${area}" class="ar"/><path d="${d}" class="ln"/>
+          <path d="${area}" class="ar"/><path d="${d}" class="ln"/>${fill}
         </svg>
         <div class="gx"><span>−24 h</span><span>−12 h</span><span>${rcEsc(this._t("now"))}</span></div>
       </div>`;
@@ -1258,6 +1262,7 @@ export class PowerDeviceCard extends RcCard {
     .cv .ck { fill: #f08c00; fill-opacity: .14; }
     .cv .kw { fill: #2e9d5a; fill-opacity: .13; }
     .cv .ph { fill: #e03131; fill-opacity: .13; }
+    .cv .bf .ck, .cv .bf .kw, .cv .bf .ph { fill-opacity: .7; }
     .cv .hc { fill: #4f7fd6; fill-opacity: .13; }
     .cv .miss { fill: #e03131; fill-opacity: .16; }
     .gx { display: flex; justify-content: space-between; font-size: 10px; color: var(--secondary-text-color); margin-top: 2px; }
