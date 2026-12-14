@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost depuis {d}",
     ed_zones: "Foyers",
-    ed_zones_helper: "Plaque : les foyers dessinés (2, 3 ou 4)",
+    ed_zones_helper: "Plaque : les foyers dessinés (1 à 4)",
     ed_max_power: "Puissance nominale",
     ed_max_power_helper: "Plaque : sa puissance nominale en W (7400 par défaut), pour le niveau 1–9",
   },

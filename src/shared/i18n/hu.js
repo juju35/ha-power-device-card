@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost {d} óta",
     ed_zones: "Főzőzónák",
-    ed_zones_helper: "Főzőlap: a rajzolt zónák (2, 3 vagy 4)",
+    ed_zones_helper: "Főzőlap: a rajzolt zónák (1–4)",
     ed_max_power: "Névleges teljesítmény",
     ed_max_power_helper: "Főzőlap: névleges teljesítménye W-ban (alapértelmezés 7400), az 1–9 fokozathoz",
   },

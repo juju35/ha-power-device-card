@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.1 - 2026-12-14
+
+### Fixes
+- **Names**: a Greek kitchen appliance (*Ψυγείο κουζίνας*, a kitchen fridge) is no longer taken for an oven — only an electric or a freestanding *κουζίνα* is a cooker —, and an induction charger or lamp no longer for a cooktop. Found now: the Nordic compounds (*Indbygningsovn*, *Inbyggnadsugn*), the freestanding cookers in every language of the card (*Cocina independiente*, *Fogão*, *Aragaz*, *Готварска печка*, *Шпорет*…) and a second oven (*Four 2*); not a NAS's bays (*Four bay NAS*), an egg cooker, nor a cooker hood in any of the cooktop's languages. *Orange* no longer reads as a freestanding *range*.
+- **Oven**: keeping warm only after 20 minutes of baking and when its elements heat less than 15 % of the last 20 minutes (a low oven was taken as keeping warm), baking again once they heat a quarter of them. Its cycle lasts while its elements heat (400 W at least): its lamp alone is no cycle, and its cooling fan once it is switched off no longer keeps it baking — it is done. A break in the history is no thermostat's cut; a cycle over before its first cut baked, it was not all preheat.
+- **Oven**: its phases are kept between redraws and computed in one pass, no longer a hundred milliseconds on every update with a clamp reporting every few seconds.
+- **Cooktop**: `zones: 1` for a single induction plate (1 to 4, out of range back to 4); no boost told on a cooktop rated 3700 W or less, where two zones may draw that much.
+- The 24-hour curve of an oven or a rice cooker keeps its ribbon's row with no cycle in the 24 hours (the card no longer changes height), and a phase that ends now stays inside the curve.
+
 ## 1.13.0 - 2026-12-14
 
 ### Features

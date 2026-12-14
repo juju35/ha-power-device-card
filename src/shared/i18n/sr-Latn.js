@@ -293,7 +293,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost već {d}",
     ed_zones: "Zone kuvanja",
-    ed_zones_helper: "Ploča: nacrtane zone (2, 3 ili 4)",
+    ed_zones_helper: "Ploča: nacrtane zone (od 1 do 4)",
     ed_max_power: "Nazivna snaga",
     ed_max_power_helper: "Ploča: njena nazivna snaga u W (podrazumevano 7400), za nivo 1–9",
   },

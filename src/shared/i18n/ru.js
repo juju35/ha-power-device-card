@@ -292,7 +292,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost уже {d}",
     ed_zones: "Конфорки",
-    ed_zones_helper: "Панель: нарисованные конфорки (2, 3 или 4)",
+    ed_zones_helper: "Панель: нарисованные конфорки (от 1 до 4)",
     ed_max_power: "Номинальная мощность",
     ed_max_power_helper: "Панель: её номинальная мощность в Вт (по умолчанию 7400), для уровня 1–9",
   },

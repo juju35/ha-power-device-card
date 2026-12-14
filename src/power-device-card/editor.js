@@ -43,7 +43,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "cook_power", selector: { number: { min: 1, max: 5000, step: 1, mode: "box", unit_of_measurement: "W" } } },
   { name: "bake_power", selector: { number: { min: 1, max: 3000, step: 10, mode: "box", unit_of_measurement: "W" } } },
   // A cooktop's drawing (its zones) and its rated power, for the level 1–9.
-  { name: "zones", selector: { number: { min: 2, max: 4, step: 1, mode: "box" } } },
+  { name: "zones", selector: { number: { min: 1, max: 4, step: 1, mode: "box" } } },
   { name: "max_power", selector: { number: { min: 1000, max: 15000, step: 100, mode: "box", unit_of_measurement: "W" } } },
   // A dehumidifier's room humidity and its target, for the big reading and its "Tank full?" alert.
   { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },

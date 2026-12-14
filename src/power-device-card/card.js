@@ -221,18 +221,22 @@ export class PowerDeviceCard extends RcCard {
     const from = now - PD_DAY_MS;
     const prior = points?.findLast((p) => p.t < from);
     const series = points ? [...(prior ? [{ ...prior, t: from }] : []), ...points.filter((p) => p.t >= from), ...(w != null ? [{ t: now, w }] : [])] : null;
-    const a = series ? pdAnalyse(series, { now, threshold, gap, midnight }) : null;
+    // An oven cooks while its elements heat (PD_OVEN_HEAT_MIN_W at least): its lamp alone, or its cooling fan once it
+    // is switched off, is no cycle — each cycle's energy still counts all it drew, its fan's included.
+    const on = kind === "oven" ? Math.max(threshold, PD_OVEN_HEAT_MIN_W) : threshold;
+    let a = series ? pdAnalyse(series, { now, threshold, gap, midnight }) : null;
+    if (a && on !== threshold) a = { ...a, cycles: pdAnalyse(series, { now, threshold: on, gap, midnight }).cycles.map((x) => ({ ...x, kwh: pdKwhBetween(series, x.start, x.end) })) };
     const last = a?.cycles.at(-1);
     let state;
     if (!pst || (rcUnavailable(pst) && !switchedOff)) state = "offline";
-    else if (w >= threshold || (last && w != null && now - last.end < gap)) state = "running";
+    else if (w >= on || (last && w != null && now - last.end < gap)) state = "running";
     // Done for 15 minutes once the cycle is over — after its pauses when they are that long (a bread maker's).
     else if (last && now - last.end < (gap >= PD_DONE_MS ? gap + PD_DONE_MS : PD_DONE_MS) && last.end - last.start >= 60000) state = "done";
     else if (w >= standbyAt) state = "standby";
     else state = "idle";
     const current = state === "running" && last && now - last.end < gap ? last : null;
     // Running since before the 24 hours read: how long is not known ("24 h+").
-    const longer = !!current && current.start <= from && !!prior && !prior.gap && prior.w >= threshold;
+    const longer = !!current && current.start <= from && !!prior && !prior.gap && prior.w >= on;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
     const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, gaps: hist?.gaps ?? null, cycles: a?.cycles, now, midnight, id: e.power });
     // A model that names the appliance better than its kind: a towel rail, not "Radiator"; a multicooker, not "Rice cooker"; an e-bike or an e-scooter, its model
@@ -368,7 +372,16 @@ export class PowerDeviceCard extends RcCard {
   // preheat, whether its elements draw now (the illustration's), and each cycle of the 24 hours split in its phases,
   // for the curve's bands.
   _oven({ state, current, w, series, cycles, now }) {
-    const cookBands = (cycles || []).map((x) => ({ ...pdOvenPhases(series, x, { now, end: x === current ? now : x.end }), live: x === current }));
+    // Each cycle's phases, kept: a cycle over by its start and end, the running one until a new reading or the minute.
+    const memo = new Map();
+    const cookBands = (cycles || []).map((x) => {
+      const live = x === current;
+      const key = live ? `${x.start}|live|${series.length}|${series.at(-2)?.t}|${series.at(-1)?.w}|${Math.floor(now / 60000)}` : `${x.start}|${x.end}`;
+      const phases = this._ovenMemo?.get(key) ?? pdOvenPhases(series, x, { now, end: live ? now : x.end });
+      memo.set(key, phases);
+      return { ...phases, live };
+    });
+    this._ovenMemo = memo;
     const band = current && state === "running" ? cookBands.find((b) => b.live) : null;
     if (!band) return { cookBands, oven: { heatOn: false } };
     const oven = { heatOn: (w ?? 0) >= band.heat };
@@ -392,7 +405,7 @@ export class PowerDeviceCard extends RcCard {
   // since its cycle began, or in boost since its power went above PD_HOB_BOOST_W on a single zone.
   _hob({ state, current, w, threshold, series, now }) {
     const c = this._config;
-    const zones = [2, 3, 4].includes(Number(c.zones)) ? Number(c.zones) : 4;
+    const zones = pdHobZones(c.zones);
     const maxW = Number(c.max_power) > 0 ? Number(c.max_power) : PD_HOB_MAX_W;
     const on = state === "running";
     const hob = { zones, ...pdHob(on ? w : 0, { maxW, zones, threshold }) };
@@ -961,19 +974,23 @@ export class PowerDeviceCard extends RcCard {
         const seg = (cls, t0, t1) => {
           if (t1 <= t0) return "";
           const a = Number(x(t0));
-          return `<rect class="${cls}" x="${a.toFixed(1)}" y="62" width="${Math.max(Number(x(t1)) - a, 2.5).toFixed(1)}" height="5" rx="1"/>`;
+          // Kept inside the curve at now: a short phase that ends there widens to the left.
+          const width = Math.min(Math.max(Number(x(t1)) - a, 2.5), 300);
+          return `<rect class="${cls}" x="${Math.min(a, 300 - width).toFixed(1)}" y="62" width="${width.toFixed(1)}" height="5" rx="1"/>`;
         };
         const f = b.preEnd != null ? Math.min(Math.max(b.preEnd, b.start), b.end) : b.start;
         return (f > b.start ? seg("ph", b.start, f) : "") + (b.warmFrom != null ? seg("ck", f, b.warmFrom) + seg("kw", b.warmFrom, b.end) : seg("ck", f, b.end));
       })
       .join("");
+    // The ribbon's row kept for the kinds that have one, a cycle or not in the 24 hours: the card's height stays.
+    const rib = !!ribbon || PD_RIBBON.has(m.kind);
     const hours = m.offPeak ? pdOffPeakHours(this._config.off_peak) : [];
     const hm = (v) => this._hm(new Date(now).setHours(Math.floor(v / 60), v % 60, 0, 0));
     const legend = hours.length ? this._t("off_peak_at", { h: hours.map((h) => `${hm(h.from)}–${hm(h.to)}`).join(", ") }) : this._t("on_from", { w: rcWatts(m.threshold, this._lang()) });
     return `
       <div class="gr">
         <div class="gh">${pdIcon(PD_SVG.curve)}<span>${rcEsc(this._t("last_24h"))}</span><span class="gt" title="${rcEsc(legend)}">${rcEsc(legend)}</span></div>
-        <svg class="cv${ribbon ? " rib" : ""}" viewBox="0 0 300 ${ribbon ? 68 : 60}" preserveAspectRatio="none" role="img" aria-label="${rcEsc(this._t("last_24h"))}">
+        <svg class="cv${rib ? " rib" : ""}" viewBox="0 0 300 ${rib ? 68 : 60}" preserveAspectRatio="none" role="img" aria-label="${rcEsc(this._t("last_24h"))}">
           ${bands}<line x1="0" y1="58" x2="300" y2="58" class="base"/>
           <line x1="0" y1="${ty}" x2="300" y2="${ty}" class="thr"/>
           <path d="${area}" class="ar"/><path d="${d}" class="ln"/>${ribbon ? `<g class="rb">${ribbon}</g>` : ""}

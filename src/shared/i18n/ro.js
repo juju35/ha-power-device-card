@@ -292,7 +292,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost de {d}",
     ed_zones: "Zone de gătit",
-    ed_zones_helper: "Plită: zonele desenate (2, 3 sau 4)",
+    ed_zones_helper: "Plită: zonele desenate (1 până la 4)",
     ed_max_power: "Putere nominală",
     ed_max_power_helper: "Plită: puterea sa nominală în W (7400 implicit), pentru nivelul 1–9",
   },

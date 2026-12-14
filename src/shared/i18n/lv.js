@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost jau {d}",
     ed_zones: "Gatavošanas zonas",
-    ed_zones_helper: "Virsma: uzzīmētās zonas (2, 3 vai 4)",
+    ed_zones_helper: "Virsma: uzzīmētās zonas (1 līdz 4)",
     ed_max_power: "Nominālā jauda",
     ed_max_power_helper: "Virsma: tās nominālā jauda W (pēc noklusējuma 7400), līmenim 1–9",
   },

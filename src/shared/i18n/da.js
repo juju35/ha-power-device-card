@@ -290,7 +290,7 @@ export default {
     st_boost: "Boost",
     boost_for: "Boost i {d}",
     ed_zones: "Kogezoner",
-    ed_zones_helper: "Kogeplade: de tegnede zoner (2, 3 eller 4)",
+    ed_zones_helper: "Kogeplade: de tegnede zoner (1 til 4)",
     ed_max_power: "Mærkeeffekt",
     ed_max_power_helper: "Kogeplade: dens mærkeeffekt i W (7400 som standard), til niveau 1–9",
   },
