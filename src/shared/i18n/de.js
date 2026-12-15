@@ -172,7 +172,7 @@ export default {
     ed_energy_helper: "Die kWh von heute; leer: aus der Leistung berechnet",
     ed_kind: "Gerät",
     ed_image: "Bild",
-    ed_image_helper: "Ein eigenes Bild des Geräts (/local/…) neben dem großen Wert; nur ohne illustrierte Kopfzeile verwendet (Illustration aus), die ihre Zeichnung behält",
+    ed_image_helper: "Ein eigenes Bild des Geräts (/local/…), nur bei ausgeschalteter Illustration angezeigt (illustration: false): neben dem großen Wert auf der vollen Karte, anstelle des Symbols auf der Mini-Karte. Die illustrierte Kopfzeile behält immer ihre Zeichnung",
     ed_threshold: "Läuft ab",
     ed_threshold_helper: "Watt: darüber läuft das Gerät",
     ed_standby: "Standby ab",

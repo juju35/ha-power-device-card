@@ -7,7 +7,12 @@ import { PowerDeviceCard } from "./card.js";
 import { PD_HELPERS, pdSchema } from "./editor.js";
 import { rcMorph } from "../shared/in-place-redraw.js";
 
-export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-mini-card", ".r { --t: var(--c); } .r.dim { --t: var(--rc-idle); }") {
+export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-mini-card", ".r { --t: var(--c); } .r.dim { --t: var(--rc-idle); }" +
+  // `image` on the compact view without the banner (#65): the picture in the badge's place, a rounded square in the
+  // state's tint, whole and standing on its bottom edge.
+  " .mini .badge.pb { border-radius: 10px; background: color-mix(in srgb, var(--c) 10%, transparent); overflow: hidden; }" +
+  " .mini .badge.pb img { display: block; max-width: 34px; max-height: 34px; object-fit: contain; object-position: center bottom; }" +
+  " .mini .badge.pb.dim img { opacity: .75; }") {
   getCardSize() {
     return this._zoomed ? super.getCardSize() : 1;
   }
@@ -16,7 +21,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     const banner = this._config.illustration !== false;
     const night = banner && this._night();
     const minute = Math.floor(Date.now() / 60000);
-    if (!this._changed(["mini", m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.alert, m.phase, m.model, m.temp?.v, m.target, m.humid?.v, m.rhTarget, m.watts, m.today, m.kind, m.name, m.sub, m.switchId, m.switchOn, banner, night, this._dark(), minute])) return;
+    if (!this._changed(["mini", m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.alert, m.phase, m.model, m.temp?.v, m.target, m.humid?.v, m.rhTarget, m.watts, m.today, m.kind, m.name, m.sub, m.switchId, m.switchOn, banner, night, this._config.image, this._dark(), minute])) return;
     this._holdHeight();
     const chip = (text, dim) => `<button class="r pill${dim ? " dim" : ""}" data-id="${rcEsc(m.id || "")}" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></button>`;
     // A dehumidifier's room humidity and its target (68 % → 55 %), like a fridge's temperature.
@@ -62,7 +67,13 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
       return;
     }
     const chips = [this._label(m), ...rest].map((t, i) => chip(t, i > 0)).join("");
-    this._paintMini({ level: this._lvl(m), icon: this._icon(m), status: "", chips, action: act });
+    // `image`: the user's own picture in place of the badge, only without the banner (the banner always keeps its
+    // drawing), like the full card's picture beside the big reading.
+    const img = typeof this._config.image === "string" ? this._config.image.trim() : "";
+    const picture = img
+      ? `<div class="badge pb${m.state === "idle" || m.state === "offline" ? " dim" : ""}" aria-hidden="true"><img src="${rcEsc(img)}" alt=""></div>`
+      : "";
+    this._paintMini({ level: this._lvl(m), icon: this._icon(m), status: "", chips, action: act, picture });
     this._bindMiniPower(m);
     const title = this.shadowRoot.querySelector(".mini .title");
     if (title) title.textContent = m.name;

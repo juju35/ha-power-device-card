@@ -109,6 +109,8 @@ await shoot({
     ...still("dehumidifier-full", { scene: "dehumidifier-full" }),
     ...still("oven", { scene: "oven-preheat" }),
     ...still("cooktop-boost", { scene: "cooktop-boost" }),
+    // `image` without the banner: the picture in the round icon's place (pd-mini-image, #65).
+    ...still("image", { scene: "airfryer", config: { illustration: false, image: OWN_PICTURE } }),
     // The microwave with its plug: the power button under the banner, beside the readings (pd-mini-microwave-power).
     ...still("microwave-power", { scene: "microwave" }),
     ...still("zoom", { scene: "airfryer", open: ".zoom" }),
