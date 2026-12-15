@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.2 - 2026-12-15
+
+### Fixes
+- **Your own picture on the mini card** (`image`, #65): with `illustration: false`, the compact mini card shows it again, in place of the round icon — a rounded square in the state's tint, the picture whole and standing on its bottom edge, dimmed when the appliance is off. Like the full card, the picture shows only without the illustrated header: the 90 px banner keeps its drawn appliance. Without `image`, the icon is unchanged. The visual editor's help says where the picture shows, in every language.
+
 ## 1.13.1 - 2026-12-14
 
 ### Fixes

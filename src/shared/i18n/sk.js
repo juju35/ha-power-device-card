@@ -173,7 +173,7 @@ export default {
     ed_energy_helper: "Dnešné kWh; prázdne: vypočítané z výkonu",
     ed_kind: "Spotrebič",
     ed_image: "Obrázok",
-    ed_image_helper: "Vlastný obrázok spotrebiča (/local/…) vedľa veľkej hodnoty; používa sa len bez ilustrovanej hlavičky (ilustrácia vypnutá), ktorá si ponechá svoju kresbu",
+    ed_image_helper: "Vlastný obrázok spotrebiča (/local/…), zobrazí sa len s vypnutou ilustráciou (illustration: false): vedľa veľkej hodnoty na plnej karte, namiesto ikony na mini karte. Ilustrovaná hlavička si vždy ponechá svoju kresbu",
     ed_threshold: "Beží nad",
     ed_threshold_helper: "Watty: nad touto hodnotou spotrebič beží",
     ed_standby: "Pohotovosť nad",

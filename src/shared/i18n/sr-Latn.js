@@ -174,7 +174,7 @@ export default {
     ed_energy_helper: "Današnji kWh; prazno: izračunato iz snage",
     ed_kind: "Uređaj",
     ed_image: "Slika",
-    ed_image_helper: "Vaša slika uređaja (/local/…), pored velike vrednosti; koristi se samo bez ilustrovanog zaglavlja (ilustracija isključena), koje zadržava svoj crtež",
+    ed_image_helper: "Vaša slika uređaja (/local/…), prikazuje se samo sa isključenom ilustracijom (illustration: false): pored velike vrednosti na punoj kartici, umesto ikone na mini kartici. Ilustrovano zaglavlje uvek zadržava svoj crtež",
     ed_threshold: "Radi iznad",
     ed_threshold_helper: "Vati: iznad ove vrednosti uređaj radi",
     ed_standby: "Pripravnost iznad",
