@@ -188,6 +188,8 @@ export default {
     ed_title_helper: "Puste: nazwa urządzenia",
     ed_illustration: "Ilustrowany nagłówek",
     ed_illustration_theme: "Motyw nagłówka",
+    ed_active_color: "Kolor pracy",
+    ed_active_color_helper: "Kolor pracującego urządzenia zamiast pomarańczowego: nazwa koloru lub #hex",
     ed_theme_auto: "Automatycznie (według motywu)",
     ed_theme_day: "Dzień",
     ed_theme_night: "Noc",

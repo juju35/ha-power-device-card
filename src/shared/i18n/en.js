@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Empty: the appliance's name",
     ed_illustration: "Illustrated header",
     ed_illustration_theme: "Header theme",
+    ed_active_color: "Running colour",
+    ed_active_color_helper: "The colour of a running appliance in place of orange: a colour name or #hex",
     ed_theme_auto: "Automatic (follows the theme)",
     ed_theme_day: "Day",
     ed_theme_night: "Night",

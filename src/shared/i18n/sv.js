@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Tomt: apparatens namn",
     ed_illustration: "Illustrerad rubrik",
     ed_illustration_theme: "Rubrikens tema",
+    ed_active_color: "Färg i drift",
+    ed_active_color_helper: "Färgen på en apparat i drift i stället för orange: ett färgnamn eller #hex",
     ed_theme_auto: "Automatiskt (följer temat)",
     ed_theme_day: "Dag",
     ed_theme_night: "Natt",

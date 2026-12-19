@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Leer: der Name des Geräts",
     ed_illustration: "Illustrierte Kopfzeile",
     ed_illustration_theme: "Thema der Kopfzeile",
+    ed_active_color: "Farbe in Betrieb",
+    ed_active_color_helper: "Die Farbe eines laufenden Geräts statt Orange: ein Farbname oder #hex",
     ed_theme_auto: "Automatisch (folgt dem Thema)",
     ed_theme_day: "Tag",
     ed_theme_night: "Nacht",

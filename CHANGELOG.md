@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0 - 2026-12-19
+
+### Features
+- **`active_color`**: the colour of a running appliance in place of orange — the header icon, the status pill, the 24-hour curve and the illustration's halo (the phase ribbons and the tree's season calendar keep their colours) — so that the card matches other cards (for example green for *running*). A Home Assistant colour name (`green`, `light-blue`…), a CSS colour or `[r, g, b]`, picked in the visual editor of both cards (#69).
+
 ## 1.14.0 - 2026-12-19
 
 ### Features

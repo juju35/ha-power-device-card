@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Tukšs: ierīces nosaukums",
     ed_illustration: "Ilustrēta galvene",
     ed_illustration_theme: "Galvenes tēma",
+    ed_active_color: "Darbības krāsa",
+    ed_active_color_helper: "Strādājošas ierīces krāsa oranžās vietā: krāsas nosaukums vai #hex",
     ed_theme_auto: "Automātiski (seko tēmai)",
     ed_theme_day: "Diena",
     ed_theme_night: "Nakts",

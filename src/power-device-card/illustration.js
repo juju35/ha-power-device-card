@@ -977,8 +977,8 @@ export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accen
 
 // The illustration: the room, a halo in the state's colour while it runs, the appliance — always drawn (the user's
 // own `image` never shows in the banner, only beside the big reading without it).
-export const pdScene = ({ kind, state, night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm, speed, art }) => {
-  const accent = (kind === "radiator" && state === "heating" && PD_PILOT_COLORS[phase]) || PD_ACCENTS[state];
+export const pdScene = ({ kind, state, active = "", night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm, speed, art }) => {
+  const accent = (kind === "radiator" && state === "heating" && PD_PILOT_COLORS[phase]) || (state === "running" && active) || PD_ACCENTS[state];
   const on = state === "running" || state === "cooling" || state === "heating" || !!cooling;
   const standby = state === "standby";
   const moving = animate && (on || !!door || !!frost || !!alarm);

@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Tom: apparatets navn",
     ed_illustration: "Illustreret overskrift",
     ed_illustration_theme: "Overskriftens tema",
+    ed_active_color: "Farve i drift",
+    ed_active_color_helper: "Farven på et apparat i drift i stedet for orange: et farvenavn eller #hex",
     ed_theme_auto: "Automatisk (følger temaet)",
     ed_theme_day: "Dag",
     ed_theme_night: "Nat",

@@ -2258,3 +2258,37 @@ test("the live power in the header's pill (#59): beside the state when the tempe
   off._render();
   assert.doesNotMatch(off.shadowRoot.innerHTML, /class="bpw"/);
 });
+
+test("active_color: a running appliance in a colour of its own, names and CSS colours only (#69)", async () => {
+  const props = {};
+  const withColor = (active_color) => {
+    const card = new cards["power-device-card"]();
+    card.attachShadow();
+    card.shadowRoot.querySelector = () => fakeNode();
+    card.style = { setProperty: (k, v) => (props[k] = v), removeProperty: (k) => delete props[k] };
+    card.setConfig({ type: "custom:power-device-card", ...FRYER, active_color });
+    return card;
+  };
+  for (const [v, css] of [
+    ["green", "var(--green-color)"],
+    ["light-blue", "var(--light-blue-color)"],
+    ["#2e9d5a", "#2e9d5a"],
+    ["rgb(46, 157, 90)", "rgb(46, 157, 90)"],
+    [[46, 157, 90], "rgb(46, 157, 90)"],
+    ["var(--my-green)", "var(--my-green)"],
+  ]) {
+    withColor(v);
+    assert.equal(props["--pd-active"], css, String(v));
+  }
+  // Anything else is ignored: the card keeps its orange.
+  for (const v of ['red" onload="x', "url(x)", "state", "", undefined]) {
+    withColor(v);
+    assert.equal(props["--pd-active"], undefined, String(v));
+  }
+  // The illustration's halo takes the colour while the appliance runs.
+  const card = withColor("#2e9d5a");
+  card.hass = makeHass({ history: HISTORY });
+  await settle();
+  assert.equal(card._items.state, "running");
+  assert.match(card.shadowRoot.innerHTML, /stop-color="#2e9d5a"/);
+});

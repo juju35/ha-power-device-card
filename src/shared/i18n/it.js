@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Vuoto: il nome dell'apparecchio",
     ed_illustration: "Intestazione illustrata",
     ed_illustration_theme: "Tema dell'intestazione",
+    ed_active_color: "Colore in funzione",
+    ed_active_color_helper: "Il colore di un apparecchio in funzione al posto dell’arancione: un nome di colore o #hex",
     ed_theme_auto: "Automatico (segue il tema)",
     ed_theme_day: "Giorno",
     ed_theme_night: "Notte",

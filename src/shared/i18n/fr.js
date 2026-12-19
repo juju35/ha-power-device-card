@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Vide : le nom de l'appareil",
     ed_illustration: "En-tête illustré",
     ed_illustration_theme: "Thème de l'en-tête",
+    ed_active_color: "Couleur en marche",
+    ed_active_color_helper: "La couleur d’un appareil en marche à la place de l’orange : un nom de couleur ou #hex",
     ed_theme_auto: "Automatique (suit le thème)",
     ed_theme_day: "Jour",
     ed_theme_night: "Nuit",

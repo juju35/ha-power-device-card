@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Leeg: de naam van het apparaat",
     ed_illustration: "Geïllustreerde kop",
     ed_illustration_theme: "Thema van de kop",
+    ed_active_color: "Kleur in werking",
+    ed_active_color_helper: "De kleur van een werkend apparaat in plaats van oranje: een kleurnaam of #hex",
     ed_theme_auto: "Automatisch (volgt het thema)",
     ed_theme_day: "Dag",
     ed_theme_night: "Nacht",

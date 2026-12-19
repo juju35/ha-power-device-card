@@ -188,6 +188,8 @@ export default {
     ed_title_helper: "Prázdné: název spotřebiče",
     ed_illustration: "Ilustrovaná hlavička",
     ed_illustration_theme: "Motiv hlavičky",
+    ed_active_color: "Barva v provozu",
+    ed_active_color_helper: "Barva spotřebiče v provozu místo oranžové: název barvy nebo #hex",
     ed_theme_auto: "Automaticky (podle motivu)",
     ed_theme_day: "Den",
     ed_theme_night: "Noc",
