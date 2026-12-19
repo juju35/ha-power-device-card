@@ -558,24 +558,26 @@ test("image: only without the banner — beside the big reading, in the mini car
     assert.match(mini.shadowRoot.innerHTML, /<div class="banner/);
     assert.doesNotMatch(mini.shadowRoot.innerHTML, /fryer\.png/, `compact mini with its banner, show_controls ${show_controls}`);
   }
-  // Without the banner (#65): the picture in the badge's place, dimmed when the appliance is off.
+  // Without the banner (#65, #67): the round icon kept at the left, the picture at the right of the row (before the
+  // power button), dimmed when the appliance is off.
   const classic = make("power-device-mini-card", { ...cfg, illustration: false }, hass);
   await settle();
   classic._render();
   html = classic.shadowRoot.innerHTML;
-  assert.match(html, /<div class="mini">\s*<div class="badge pb" aria-hidden="true"><img src="\/local\/fryer\.png" alt=""><\/div>/);
-  assert.doesNotMatch(html, /<div class="badge" title=/);
+  assert.match(html, /<div class="mini">\s*<div class="badge" title="[^"]*"><ha-icon icon="mdi:[a-z-]+"><\/ha-icon><\/div>/);
+  assert.match(html, /<\/div><div class="pb" aria-hidden="true"><img src="\/local\/fryer\.png" alt=""><\/div>(<button class="pw sm[^"]*")?/);
+  assert.ok(html.indexOf('class="pb"') > html.indexOf('class="body"'), "the picture after the body, at the right");
   const classicOff = make("power-device-mini-card", { ...cfg, illustration: false }, makeHass({ watts: "0.2" }));
   await settle();
   classicOff._render();
-  assert.match(classicOff.shadowRoot.innerHTML, /<div class="badge pb dim"/);
+  assert.match(classicOff.shadowRoot.innerHTML, /<div class="pb dim"/);
   // Without `image` (or a blank one), the badge and its icon are unchanged.
   for (const image of [undefined, "  "]) {
     const plain = make("power-device-mini-card", { ...FRYER, illustration: false, ...(image ? { image } : {}) }, hass);
     await settle();
     plain._render();
     assert.match(plain.shadowRoot.innerHTML, /<div class="mini">\s*<div class="badge" title="[^"]*"><ha-icon icon="mdi:[a-z-]+"><\/ha-icon><\/div>/);
-    assert.doesNotMatch(plain.shadowRoot.innerHTML, /badge pb/);
+    assert.doesNotMatch(plain.shadowRoot.innerHTML, /class="pb/);
   }
   // A quote in the path cannot break out of the attribute.
   assert.match(make("power-device-mini-card", { ...FRYER, illustration: false, image: '/local/a"b.png' }, hass).shadowRoot.innerHTML, /src="\/local\/a&quot;b\.png"/);

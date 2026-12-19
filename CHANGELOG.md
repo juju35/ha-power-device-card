@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0 - 2026-12-19
+
+### Features
+- Mini card without the banner (`illustration: false`): your own picture (`image`) now shows at the right of the row, before the on / off button, and the round icon stays at the left, like the full card's picture beside its reading (#67). The banner still always keeps its drawing.
+
 ## 1.13.2 - 2026-12-15
 
 ### Fixes
