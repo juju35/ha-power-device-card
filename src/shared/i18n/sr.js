@@ -189,6 +189,8 @@ export default {
     ed_title_helper: "Празно: име уређаја",
     ed_illustration: "Илустровано заглавље",
     ed_illustration_theme: "Тема заглавља",
+    ed_active_color: "Боја у раду",
+    ed_active_color_helper: "Боја уређаја у раду уместо наранџасте: назив боје или #hex",
     ed_theme_auto: "Аутоматски (прати тему)",
     ed_theme_day: "Дан",
     ed_theme_night: "Ноћ",

@@ -188,6 +188,8 @@ export default {
     ed_title_helper: "Gol: numele aparatului",
     ed_illustration: "Antet ilustrat",
     ed_illustration_theme: "Tema antetului",
+    ed_active_color: "Culoare în funcțiune",
+    ed_active_color_helper: "Culoarea unui aparat în funcțiune în locul portocaliului: un nume de culoare sau #hex",
     ed_theme_auto: "Automat (urmează tema)",
     ed_theme_day: "Zi",
     ed_theme_night: "Noapte",

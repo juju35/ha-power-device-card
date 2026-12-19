@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Κενό: το όνομα της συσκευής",
     ed_illustration: "Εικονογραφημένη κεφαλίδα",
     ed_illustration_theme: "Θέμα κεφαλίδας",
+    ed_active_color: "Χρώμα λειτουργίας",
+    ed_active_color_helper: "Το χρώμα μιας συσκευής σε λειτουργία αντί για πορτοκαλί: όνομα χρώματος ή #hex",
     ed_theme_auto: "Αυτόματο (ακολουθεί το θέμα)",
     ed_theme_day: "Ημέρα",
     ed_theme_night: "Νύχτα",

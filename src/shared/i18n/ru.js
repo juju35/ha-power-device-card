@@ -188,6 +188,8 @@ export default {
     ed_title_helper: "Пусто: название прибора",
     ed_illustration: "Иллюстрированный заголовок",
     ed_illustration_theme: "Тема заголовка",
+    ed_active_color: "Цвет в работе",
+    ed_active_color_helper: "Цвет работающего прибора вместо оранжевого: название цвета или #hex",
     ed_theme_auto: "Автоматически (по теме)",
     ed_theme_day: "День",
     ed_theme_night: "Ночь",

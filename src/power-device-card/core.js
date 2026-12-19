@@ -6,6 +6,18 @@
  */
 
 // Colour of each state: on the badge, the pill, the halo and the curve.
+// `active_color` (#69): the colour of a running appliance in place of orange — a Home Assistant colour name (green,
+// light-blue…, as the ui_color selector gives it), a CSS colour (#2e9d5a, rgb(…), hsl(…), var(--x)) or [r, g, b].
+// Anything else is ignored (empty string), so that nothing foreign reaches the stylesheet or the SVG.
+export const PD_THEME_COLORS = ["primary", "accent", "disabled", "red", "pink", "purple", "deep-purple", "indigo", "blue", "light-blue", "cyan", "teal", "green", "light-green", "lime", "yellow", "amber", "orange", "deep-orange", "brown", "light-grey", "grey", "dark-grey", "blue-grey", "black", "white"];
+export const pdColor = (v) => {
+  if (Array.isArray(v)) return v.length === 3 && v.every((x) => Number.isFinite(Number(x))) ? `rgb(${v.map((x) => Math.max(0, Math.min(255, Math.round(Number(x))))).join(", ")})` : "";
+  const s = typeof v === "string" ? v.trim() : "";
+  if (!s || s === "state" || s === "none") return "";
+  if (PD_THEME_COLORS.includes(s)) return `var(--${s}-color)`;
+  return /^(#[0-9a-f]{3,8}|(rgba?|hsla?)\([\d\s.,%/]+\)|var\(--[\w-]+\)|[a-z]+)$/i.test(s) ? s : "";
+};
+
 export const PD_ACCENTS = { running: "#f08c00", heating: "#e8590c", holding: "#2e9d5a", cooling: "#1c7ed6", alert: "#e03131", done: "#2e9d5a", standby: "#4f7fd6", on: "#2e9d5a", idle: "#9aa3ae", offline: "#9aa3ae" };
 // A radiator's glow and heat by its pilot wire order (or its thermostat's preset): heating orange, eco green, frost blue.
 export const PD_PILOT_COLORS = { comfort: "#e8590c", eco: "#2e9d5a", frost: "#2f80ed", off: "#8a94a0" };

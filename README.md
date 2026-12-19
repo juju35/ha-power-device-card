@@ -290,6 +290,7 @@ entity: sensor.kettle_power
 | `auto_off` | number or `false` | `40` | YAML: minutes after which a filter coffee maker turns itself off (`false`: not shown) |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
+| `active_color` | string | orange | Both: the colour of a running appliance (header icon, status pill, curve, halo of the illustration) in place of orange — a Home Assistant colour name (`green`, `light-blue`, `teal`…), a CSS colour (`#2e9d5a`, `rgb(46, 157, 90)`, `var(--my-color)`) or `[r, g, b]`; picked in the visual editor |
 | `show_graph` | boolean | `true` | The 24-hour curve |
 | `animations` | boolean | `true` | Steam, drums, fans and LEDs |
 | `show_controls` | boolean | `true` | The plug's switch |

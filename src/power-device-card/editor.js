@@ -49,6 +49,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
   { name: "target_humidity", selector: { number: { min: 20, max: 90, step: 1, mode: "box", unit_of_measurement: "%" } } },
   ...rcBooleans(...booleans),
+  { name: "active_color", selector: { ui_color: {} } },
   {
     name: "illustration_theme",
     selector: { select: { mode: "dropdown", options: ["auto", "day", "night"].map((value) => ({ value, label: rcT(PD_I18N, lang, `ed_theme_${value}`) })) } },
@@ -56,7 +57,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   ...rcAdvanced(PD_I18N, lang, "language"),
 ];
 
-export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "off_peak", "no_heat_alert", "cook_power", "bake_power", "zones", "max_power", "humidity", "target_humidity", "zoom", "language"];
+export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "off_peak", "no_heat_alert", "cook_power", "bake_power", "zones", "max_power", "humidity", "target_humidity", "zoom", "language", "active_color"];
 
 export const PowerDeviceCardEditor = rcEditor({
   card: PowerDeviceCard,

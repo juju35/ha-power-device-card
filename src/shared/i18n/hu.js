@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Üres: a készülék neve",
     ed_illustration: "Illusztrált fejléc",
     ed_illustration_theme: "Fejléc témája",
+    ed_active_color: "Működési szín",
+    ed_active_color_helper: "A működő készülék színe a narancs helyett: színnév vagy #hex",
     ed_theme_auto: "Automatikus (a témát követi)",
     ed_theme_day: "Nappal",
     ed_theme_night: "Éjszaka",

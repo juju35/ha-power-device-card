@@ -189,6 +189,8 @@ export default {
     ed_title_helper: "Prazno: ime uređaja",
     ed_illustration: "Ilustrovano zaglavlje",
     ed_illustration_theme: "Tema zaglavlja",
+    ed_active_color: "Boja u radu",
+    ed_active_color_helper: "Boja uređaja u radu umesto narandžaste: naziv boje ili #hex",
     ed_theme_auto: "Automatski (prati temu)",
     ed_theme_day: "Dan",
     ed_theme_night: "Noć",

@@ -187,6 +187,8 @@ export default {
     ed_title_helper: "Vazio: o nome do aparelho",
     ed_illustration: "Cabeçalho ilustrado",
     ed_illustration_theme: "Tema do cabeçalho",
+    ed_active_color: "Cor em funcionamento",
+    ed_active_color_helper: "A cor de um aparelho em funcionamento em vez do laranja: um nome de cor ou #hex",
     ed_theme_auto: "Automático (segue o tema)",
     ed_theme_day: "Dia",
     ed_theme_night: "Noite",

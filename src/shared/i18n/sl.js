@@ -188,6 +188,8 @@ export default {
     ed_title_helper: "Prazno: ime naprave",
     ed_illustration: "Ilustrirana glava",
     ed_illustration_theme: "Tema glave",
+    ed_active_color: "Barva med delovanjem",
+    ed_active_color_helper: "Barva naprave med delovanjem namesto oranžne: ime barve ali #hex",
     ed_theme_auto: "Samodejno (sledi temi)",
     ed_theme_day: "Dan",
     ed_theme_night: "Noč",

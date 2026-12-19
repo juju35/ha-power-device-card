@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DEHUMID_W, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_MODEL_LABELS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TANK_MS, PD_TANK_RH, PD_TARGET_RH, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdHms, pdHmsOut } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DEHUMID_W, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_MODEL_LABELS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TANK_MS, PD_TANK_RH, PD_TARGET_RH, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdColor, pdHms, pdHmsOut } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -17,6 +17,10 @@ export class PowerDeviceCard extends RcCard {
   // dehumidifier's higher (PD_DEHUMID_W).
   setConfig(config) {
     this._ownThreshold = config?.threshold !== undefined && config?.threshold !== null && config?.threshold !== "";
+    // A running appliance's colour of its own (#69), for the whole card: header, pill, curve, illustration's halo.
+    this._active = pdColor(config?.active_color);
+    if (this._active) this.style?.setProperty?.("--pd-active", this._active);
+    else this.style?.removeProperty?.("--pd-active");
     super.setConfig(config);
   }
 
@@ -774,6 +778,7 @@ export class PowerDeviceCard extends RcCard {
       : pdScene({
           kind: m.kind,
           state: this._lvl(m),
+          active: this._active,
           night,
           uid: this._id(),
           animate: this._animate(),
@@ -1197,7 +1202,7 @@ export class PowerDeviceCard extends RcCard {
   }
 
   static styles = `
-    ha-card.lvl-running { --c: #f08c00; }
+    ha-card.lvl-running { --c: var(--pd-active, #f08c00); }
     ha-card.lvl-cooling { --c: #1c7ed6; }
     ha-card.lvl-heating { --c: #e8590c; }
     ha-card.lvl-holding { --c: var(--rc-ok); }
