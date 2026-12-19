@@ -13,7 +13,9 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
   // the state's tint, whole and standing on its bottom edge.
   " .mini .pb { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--c) 10%, transparent); overflow: hidden; }" +
   " .mini .pb img { display: block; max-width: 34px; max-height: 34px; object-fit: contain; object-position: center bottom; }" +
-  " .mini .pb.dim img { opacity: .75; }") {
+  " .mini .pb.dim img { opacity: .75; }" +
+  // Beside the power button (bottom right, the zoom button alone at the top): on the same line as it.
+  " .mini:has(> .pw.sm) > .pb { align-self: flex-end; }") {
   getCardSize() {
     return this._zoomed ? super.getCardSize() : 1;
   }
