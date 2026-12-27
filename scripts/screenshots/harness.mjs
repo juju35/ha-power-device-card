@@ -4,6 +4,7 @@ import * as mdi from "@mdi/js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { mine } from "./shard.mjs";
 
 export const root = fileURLToPath(new URL("../..", import.meta.url));
 // Read on first use: the tests import writeIfChanged without a built bundle.
@@ -180,7 +181,7 @@ export const writeIfChanged = async (page, path, png) => {
 export const shoot = async ({ prefix, tag, shots, setup, icons = [], ws = "" }) => {
   const iconMap = iconsFor(icons);
   const browser = await launch();
-  for (const s of shots) {
+  for (const s of shots.filter(mine)) {
     const lang = "en";
     const width = widthFor(tag, s);
     const { hass, config, open, now } = setup(s, lang);
