@@ -89,6 +89,7 @@ export default {
     k_tools: "Carregador de ferramentas",
     k_charger: "Carregador de telemóvel",
     k_homelab: "Bastidor homelab",
+    k_network_switch: "Switch de rede",
     k_laptop: "Portátil",
     k_monitor: "Ecrãs de computador",
     k_pc: "PC de secretária",

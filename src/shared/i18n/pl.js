@@ -90,6 +90,7 @@ export default {
     k_tools: "Ładowarka do narzędzi",
     k_charger: "Ładowarka telefonu",
     k_homelab: "Szafa homelab",
+    k_network_switch: "Switch sieciowy",
     k_laptop: "Laptop",
     k_monitor: "Monitory komputerowe",
     k_pc: "Komputer stacjonarny",

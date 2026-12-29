@@ -41,6 +41,7 @@ export const PD_KIND_ICONS = {
   tools: "mdi:toolbox",
   charger: "mdi:cellphone-charging",
   homelab: "mdi:server-network",
+  network_switch: "mdi:switch",
   laptop: "mdi:laptop",
   monitor: "mdi:monitor-multiple",
   pc: "mdi:desktop-tower-monitor",
@@ -97,6 +98,8 @@ export const PD_FROST_C = 3;
 export const PD_CUT_MS = 5 * 60000;
 // A Christmas tree is lit at or above this (W) when `threshold` is not set: a string of LEDs draws a few watts.
 export const PD_TREE_W = 3;
+// A network switch works at or above this (W) when `threshold` is not set: a small one draws 2 to 5 W.
+export const PD_NET_W = 1;
 // A dehumidifier dries at or above this (W) when `threshold` is not set: its compressor draws 150 W or more, its fan
 // alone (once the room is dry, or defrosting) a few tens of watts.
 export const PD_DEHUMID_W = 40;
@@ -114,7 +117,7 @@ export const PD_SEASON_MS = 30 * 60000;
 // draws almost nothing while the dough rises, a fan is switched off and on again between speeds, a dehumidifier
 // defrosts its coil, an e-bike's charge ends in a long trickle that dips under the threshold, an oven's thermostat cuts
 // its elements a few minutes at a time, a cooktop pauses while a pan is moved; a kettle's cycle ends at once.
-export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, oven: 10, cooktop: 5, bread_maker: 20, homelab: 2, pc: 2, water_heater: 2, tv: 2, fan: 2, dehumidifier: 5, ebike: 5 };
+export const PD_GAPS = { washer: 5, dryer: 5, dishwasher: 10, coffee: 2, airfryer: 2, microwave: 2, rice_cooker: 10, oven: 10, cooktop: 5, bread_maker: 20, homelab: 2, network_switch: 2, pc: 2, water_heater: 2, tv: 2, fan: 2, dehumidifier: 5, ebike: 5 };
 // Kinds whose cycles split in phases, drawn as a ribbon under the 24-hour curve (its row kept with no cycle).
 export const PD_RIBBON = new Set(["rice_cooker", "oven"]);
 // A water heater's heat-up that stops this close (ms) to the end of an off-peak window was cut by the off-peak

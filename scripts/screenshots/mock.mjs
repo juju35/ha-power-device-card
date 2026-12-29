@@ -277,6 +277,16 @@ const SCENES = {
     config: {},
     history: [[-1440, 88], [-900, 95], [-600, 90], [-300, 104], [-120, 92]],
   },
+  // A network switch and its few watts, always on (the animation of its links).
+  "network-switch": {
+    name: "Network switch",
+    area: "Office",
+    model: "Shelly Plug S",
+    watts: 4.6,
+    today: 0.07,
+    config: {},
+    history: [[-1440, 4.3], [-900, 4.8], [-600, 4.4], [-300, 5.1], [-120, 4.6]],
+  },
   // A single-door fridge, its compressor running for 6 minutes, 4 °C inside.
   fridge: {
     name: "Kitchen fridge",

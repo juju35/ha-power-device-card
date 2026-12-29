@@ -89,6 +89,7 @@ export default {
     k_tools: "Φορτιστής εργαλείων",
     k_charger: "Φορτιστής τηλεφώνου",
     k_homelab: "Ικρίωμα homelab",
+    k_network_switch: "Switch δικτύου",
     k_laptop: "Φορητός υπολογιστής",
     k_monitor: "Οθόνες υπολογιστή",
     k_pc: "Επιτραπέζιος υπολογιστής",

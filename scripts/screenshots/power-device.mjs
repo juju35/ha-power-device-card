@@ -34,6 +34,8 @@ const scenes = [
   // The TV on in the evening, then on standby (pd-tv, pd-tv-standby; pd-tv.gif in animations.mjs).
   "tv",
   "tv-standby",
+  // The network switch, its links lit (pd-network-switch; pd-network-switch.gif in animations.mjs).
+  "network-switch",
   "offline",
   "fridge",
   "fridge-combi",

@@ -89,6 +89,7 @@ export default {
     k_tools: "Caricabatterie per utensili",
     k_charger: "Caricabatterie del telefono",
     k_homelab: "Rack homelab",
+    k_network_switch: "Switch di rete",
     k_laptop: "Portatile",
     k_monitor: "Schermi del computer",
     k_pc: "PC fisso",

@@ -89,6 +89,7 @@ export default {
     k_tools: "Instrumentu lādētājs",
     k_charger: "Telefona lādētājs",
     k_homelab: "Homelab statne",
+    k_network_switch: "Tīkla komutators",
     k_laptop: "Klēpjdators",
     k_monitor: "Datora ekrāni",
     k_pc: "Galddators",

@@ -90,6 +90,7 @@ export default {
     k_tools: "Nabíječka nářadí",
     k_charger: "Nabíječka telefonu",
     k_homelab: "Homelab rack",
+    k_network_switch: "Síťový přepínač",
     k_laptop: "Notebook",
     k_monitor: "Počítačové obrazovky",
     k_pc: "Stolní počítač",
