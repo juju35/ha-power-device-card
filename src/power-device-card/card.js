@@ -236,8 +236,11 @@ export class PowerDeviceCard extends RcCard {
       a = { ...a, cycles: heated.map((x, i) => ({ ...x, end: end(x, i), kwh: pdKwhBetween(series, x.start, end(x, i)) })) };
     }
     const last = a?.cycles.at(-1);
+    // A plug that measures nothing is on or off, by its switch alone.
+    const bare = !pst && !!sst && !rcUnavailable(sst);
     let state;
-    if (!pst || (rcUnavailable(pst) && !switchedOff)) state = "offline";
+    if (bare) state = "idle";
+    else if (!pst || (rcUnavailable(pst) && !switchedOff)) state = "offline";
     else if (w >= on || (last && w != null && now - last.end < gap)) state = "running";
     // Done for 15 minutes once the cycle is over — after its pauses when they are that long (a bread maker's).
     else if (last && now - last.end < (gap >= PD_DONE_MS ? gap + PD_DONE_MS : PD_DONE_MS) && last.end - last.start >= 60000) state = "done";
@@ -247,7 +250,7 @@ export class PowerDeviceCard extends RcCard {
     // Running since before the 24 hours read: how long is not known ("24 h+").
     const longer = !!current && current.start <= from && !!prior && !prior.gap && prior.w >= on;
     const model = pdModelOf(kind, c.model, [name, dev?.model, id].filter(Boolean).join(" "));
-    const extra = this._extra(kind, model, { state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, gaps: hist?.gaps ?? null, cycles: a?.cycles, now, midnight, id: e.power });
+    const extra = this._extra(kind, model, { state: bare ? "offline" : state, current, last, w, threshold, standbyAt, switchedOff, series, points, offs: hist?.offs ?? null, gaps: hist?.gaps ?? null, cycles: a?.cycles, now, midnight, id: e.power });
     // A model that names the appliance better than its kind: a towel rail, not "Radiator"; a multicooker, not "Rice cooker"; an e-bike or an e-scooter, its model
     const kindName = this._t(PD_MODEL_LABELS.has(model) ? `m_${model}` : `k_${kind}`);
     const todays = a ? a.cycles.filter((x) => x.end > midnight) : [];
@@ -265,8 +268,9 @@ export class PowerDeviceCard extends RcCard {
       model,
       name,
       sub: [h.areas?.[dev?.area_id]?.name, pdSame(name, kindName) ? null : kindName].filter(Boolean).join(" · "),
+      bare,
       raw: pst ? h.formatEntityState?.(pst) || pst.state : "",
-      watts: w,
+      watts: bare ? null : w,
       threshold,
       series,
       peak: a?.peak ?? null,
@@ -1167,7 +1171,7 @@ export class PowerDeviceCard extends RcCard {
       ? [this._fmt(m.temp.v, (m.warm || Math.abs(m.temp.v) < 10) && m.temp.v % 1 ? 1 : 0), m.target != null ? `${m.temp.unit} ${this._t("to_target", { t: `${this._fmt(m.target, m.target % 1 ? 1 : 0)}°` })}` : m.temp2 ? `${m.temp.unit} · ${this._fmt(m.temp2.v, 0)} ${m.temp2.unit}` : m.temp.unit]
       : m.watts != null
         ? pdPower(m.watts, this._lang()).split(" ")
-        : ["—", ""];
+        : [m.bare ? this._t(m.switchOn ? "on" : "off") : "—", ""];
     const power =
       m.switchId && c.show_controls !== false
         ? `<button class="pw${m.switchOn ? " on" : ""}" data-k="power" aria-pressed="${m.switchOn}" aria-label="${rcEsc(this._t(m.switchOn ? "turn_off" : "turn_on"))}" title="${rcEsc(this._t(m.switchOn ? "turn_off" : "turn_on"))}">${pdIcon(PD_SVG.power)}</button>`
@@ -1179,7 +1183,7 @@ export class PowerDeviceCard extends RcCard {
     const pic = img ? `<div class="pic${m.state === "idle" || m.state === "offline" ? " dim" : ""}" aria-hidden="true"><img src="${rcEsc(img)}" alt=""></div>` : "";
     const readout = `
       <div class="rd">
-        ${pic}<button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(this._line(m))}</span></button>
+        ${pic}<button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(m.bare && !m.timer ? "" : this._line(m))}</span></button>
         ${control}
       </div>${m.offPeakBad ? `<div class="warn" role="note">${rcEsc(this._t("off_peak_bad", { v: m.offPeakBad }))}</div>` : ""}`;
     this._paint(this._lvl(m), head + readout + graph + season + this._tmPopup(m), tiles.map((t) => this._tile(t)).join(""));

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.1 - 2026-12-29
+
+### Fixes
+- A smart plug that does not measure its power (IKEA TRÅDFRI…) was said to be offline: it is on or off, by its switch, in the three cards.
+
 ## 1.16.0 - 2026-12-29
 
 ### Features
