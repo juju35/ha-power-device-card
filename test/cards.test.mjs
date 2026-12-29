@@ -35,7 +35,7 @@ test("both cards are registered, with their editors and a picker entry", () => {
     assert.ok(pd.customElements.get(tag), tag);
     assert.ok(pd.customElements.get(`${tag}-editor`), `${tag}-editor`);
   }
-  assert.deepEqual(json(pd.window.customCards.map((c) => c.type)), ["power-device-card", "power-device-mini-card"]);
+  assert.deepEqual(json(pd.window.customCards.map((c) => c.type)), ["power-device-card", "power-device-mini-card", "power-device-overview-card"]);
 });
 
 test("discovery: the power sensors of smart plugs first; the switch and the daily energy on the device", () => {

@@ -977,7 +977,7 @@ export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accen
 
 // The illustration: the room, a halo in the state's colour while it runs, the appliance — always drawn (the user's
 // own `image` never shows in the banner, only beside the big reading without it).
-export const pdScene = ({ kind, state, active = "", night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm, speed, art }) => {
+export const pdScene = ({ kind, state, active = "", night, uid, animate, dx = 0, model, door, win, frost, phase, temp, hot, cooling, clock, lcd, alarm, speed, art, bare }) => {
   const accent = (kind === "radiator" && state === "heating" && PD_PILOT_COLORS[phase]) || (state === "running" && active) || PD_ACCENTS[state];
   const on = state === "running" || state === "cooling" || state === "heating" || !!cooling;
   const standby = state === "standby";
@@ -990,6 +990,8 @@ export const pdScene = ({ kind, state, active = "", night, uid, animate, dx = 0,
   const blink = moving && state === "alert" ? `<animate attributeName="opacity" values="1;.35;1" dur="${PD_LOOP}s" repeatCount="indefinite"/>` : "";
   const halo = on || state === "done" || state === "alert" ? `<ellipse cx="140" cy="46" rx="64" ry="40" fill="url(#h${uid})">${blink}</ellipse>` : "";
   const thing = pdDevice(kind, { on, powered: state === "on", standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready: state === "holding", alarm, done: state === "done", speed, art });
+  // Alone, on a tile: neither its room nor its halo.
+  if (bare) return `${defs}${thing}`;
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 

@@ -642,6 +642,28 @@ export const setup = (s) => {
   };
 };
 
+// The overview: the appliances of `scenes`, in one room.
+export const setupRoom = (s) => {
+  const parts = s.scenes.map((scene) => setup({ ...s, scene, config: {} }).hass);
+  const merge = (key) => Object.assign({}, ...parts.map((h) => h[key]));
+  const devices = Object.fromEntries(Object.entries(merge("devices")).map(([id, d]) => [id, { ...d, area_id: "room" }]));
+  const states = merge("states");
+  for (const [scene, state] of Object.entries(s.off || {})) {
+    states[`switch.${slug(scene)}`].state = state;
+    states[`sensor.${slug(scene)}_power`].state = "0";
+  }
+  return {
+    hass: { ...parts[0], areas: { room: { area_id: "room", name: s.room || "Living room" } }, devices, entities: merge("entities"), states },
+    config: { ...s.config },
+    open: s.open,
+  };
+};
+export const wsForRoom = (s) => `window.__ws = async (msg) => {
+  const now = Date.now();
+  const all = ${JSON.stringify(Object.fromEntries(s.scenes.map((scene) => [`sensor.${slug(scene)}_power`, SCENES[scene].history])))};
+  return msg.type === "history/history_during_period" ? Object.fromEntries(msg.entity_ids.filter((id) => all[id]).map((id) => [id, all[id].map(([m, w]) => ({ s: String(w), lu: (now + m * 60000) / 1000 }))])) : {};
+};`;
+
 // A season's hourly mean statistics (W), as the recorder returns them: each evening lit from its first hour to its last
 // (fractions of an hour give a partial mean), at Paris time.
 const seasonRows = (season) => {
