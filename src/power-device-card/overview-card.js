@@ -25,14 +25,6 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
     /* A plate behind the drawing: a dark appliance still shows on a dark card. */
     .ovpic { flex: none; box-sizing: border-box; width: 60px; height: 52px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--primary-text-color, #212121) 9%, transparent); }
     .ovpic svg { display: block; width: 100%; height: 100%; }
-    .ova.pw { width: 44px; height: 44px; margin-right: -4px; border-radius: 50%; }
-    .ova.pw svg { width: 22px; height: 22px; }
-    .ova.pw.on { --c: var(--t); }
-    /* A phone: the button under the name, which keeps the width. */
-    @container (max-width: 420px) {
-      .ovt:not(.wide) .ovr { flex-wrap: wrap; }
-      .ovt:not(.wide) .ovr .ova { flex: 1 0 100%; height: 36px; margin: 0; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); display: grid; place-items: center; }
-    }
     .ovall.sure { color: var(--error-color, #db4437); border-color: currentColor; }
     .banner .ovall.sure { color: #fff; background: var(--error-color, #db4437); }`;
 
@@ -118,14 +110,10 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
       if (room && !x.conf.name) x.name = pdShort(x.name, room.name);
       x.share = total ? x.watts / total : 0;
       x.art = `<span class="ovpic">${x.pic}</span>`;
+      x.button = this._button(x);
       x.sig = [x.name, x.area?.name, x.state, x.label, x.tone, x.pic, Math.round(x.share * 100), Math.round(x.watts), x.m.today == null ? null : this._kwh(x.m.today), x.m.switchOn, x.m.switchId];
     }
     return items;
-  }
-
-  // A tile is its drawing, its name and its reading, with the button of its plug.
-  _ovTile(x, wide, place) {
-    return super._ovTile(x, wide, place).replace('</div><div class="ovb', () => `${this._button(x)}</div><div class="ovb`);
   }
 
   // A fridge has none: turned off by mistake, it would spoil what it holds. Its full card has one.

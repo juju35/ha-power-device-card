@@ -7,6 +7,7 @@
 //   _header(items)     the header's markup
 //   _single(item)      the header of a lone device
 //   _full(item)        the full card of a device: [tag, config]
+//   item.button        the button of a tile, if it has one (`ova pw`)
 //   _act(item)         what the button of a tile does
 import { rcEsc, rcMoreInfo } from "./helpers.js";
 import { rcOutside, watchOutside } from "./overviews.js";
@@ -107,7 +108,7 @@ export const rcOverview = (Base) =>
       const label = rcEsc(`${x.name} · ${x.state}`);
       return `<div class="ovt${x.on ? " on" : ""}${x.na ? " na" : ""}${open ? " sel" : ""}${wide ? " wide" : ""}" data-id="${rcEsc(x.id)}" style="--t:${rcEsc(x.tone)};order:${place}">
         <button class="hit" data-k="o-${rcEsc(x.id)}" aria-expanded="${open}" aria-label="${label}" title="${label}"></button>
-        <div class="ovr">${x.art}<span class="ovx"><span class="ovn">${rcEsc(x.name)}</span><span class="ovs">${rcEsc(x.state)}</span></span></div>${this._ovBar(x)}</div>`;
+        <div class="ovr">${x.art}<span class="ovx"><span class="ovn">${rcEsc(x.name)}</span><span class="ovs">${rcEsc(x.state)}</span></span></div>${x.button || ""}${this._ovBar(x)}</div>`;
     }
 
     // The bar under a tile: a slider when the device has a level to set, else its share of the power.
@@ -281,6 +282,19 @@ export const OV_STYLES = `
   .ovs { font-size: 13px; line-height: 1.3; color: var(--secondary-text-color); overflow-wrap: anywhere; }
   .ovt.on .ovs { color: color-mix(in srgb, var(--t) 55%, var(--primary-text-color, #212121)); }
   .ova { all: unset; box-sizing: border-box; flex: none; position: relative; cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+  /* The round button of a tile, outlined. On a phone it goes beside the bar: the name keeps the width. */
+  .ova.pw { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--primary-text-color);
+            border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+  .ova.pw svg { width: 20px; height: 20px; }
+  .ova.pw:hover { background: color-mix(in srgb, var(--t) 8%, transparent); border-color: color-mix(in srgb, var(--t) 40%, transparent); }
+  .ova.pw.on { color: color-mix(in srgb, var(--t) 50%, var(--primary-text-color, #212121)); border-color: color-mix(in srgb, var(--t) 75%, transparent); }
+  .ovt:has(> .ova) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; }
+  .ovt > .ova + .ovb { grid-column: 1 / -1; }
+  @container (max-width: 420px) {
+    .ovt:not(.wide) > .ovr { grid-column: 1 / -1; }
+    .ovt:not(.wide) > .ova { grid-area: 2 / 2; }
+    .ovt:not(.wide) > .ova + .ovb { grid-area: 2 / 1; }
+  }
   /* 24 px to grab, 8 px to see. */
   .ovb { position: relative; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--primary-text-color, #212121) 14%, transparent); cursor: pointer;
          touch-action: pan-y; user-select: none; -webkit-user-select: none; }

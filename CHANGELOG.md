@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.2 - 2026-12-29
+
+### Fixes
+- **Overview**: the button of a plug is round, outlined and its icon in its middle, as in the other overviews; on a phone it is beside the bar.
+
 ## 1.16.1 - 2026-12-29
 
 ### Fixes
