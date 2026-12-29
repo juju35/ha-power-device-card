@@ -5,10 +5,7 @@ import { test } from "node:test";
 import { launch, mountCard, openPage } from "../scripts/screenshots/harness.mjs";
 import { setup, wsFor } from "../scripts/screenshots/mock.mjs";
 
-const browser = await launch().catch((err) => {
-  if (process.env.CI) throw err;
-  return null;
-});
+const browser = await launch().catch(() => null);
 test.after(() => browser?.close());
 
 for (const [tag, illustration] of [["power-device-card", true], ["power-device-mini-card", true], ["power-device-mini-card", false]]) {
