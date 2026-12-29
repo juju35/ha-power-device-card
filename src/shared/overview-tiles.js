@@ -20,6 +20,33 @@ export const ovWide = (n, cols) => (cols === 2 && n % 2 ? n - 1 : -1);
 // An item of `entities`: an ID, or an object with its own options.
 export const ovEntry = (e) => (typeof e === "string" ? { entity: e } : e && typeof e === "object" && e.entity ? e : null);
 
+// `fold`: the card folds on its header, which stays with its buttons. `true` folded, `false` unfolded, `auto` unfolded when
+// something in it is `awake` as it is first drawn; then as it was left. Nothing to fold with a single device.
+export const ovFoldTaps = (card) =>
+  card.addEventListener?.(
+    "click",
+    (ev) => {
+      const button = ev.composedPath?.()[0]?.closest?.(".ovfold");
+      if (!button || button.getRootNode() !== card.shadowRoot) return;
+      ev.stopPropagation();
+      card._folded = !card._folded;
+      card.toggleAttribute("folded", card._folded);
+      button.setAttribute("aria-expanded", String(!card._folded));
+    },
+    true,
+  );
+// The arrows of the mini cards (mdi:arrow-expand, mdi:arrow-collapse), and the chevron a page can ask for instead.
+const OV_FOLD_OUT = "M10,21V19H6.41L10.91,14.5L9.5,13.09L5,17.59V14H3V21H10M14.5,10.91L19,6.41V10H21V3H14V5H17.59L13.09,9.5L14.5,10.91Z";
+const OV_FOLD_IN = "M19.5,3.09L15,7.59V4H13V11H20V9H16.41L20.91,4.5L19.5,3.09M4,13V15H7.59L3.09,19.5L4.5,20.91L9,16.41V20H11V13H4Z";
+// `label`: the title, escaped.
+export const ovFold = (card, many, awake, label) => {
+  const { fold } = card._config;
+  const folds = many && fold != null;
+  if (folds) card._folded ??= fold === "auto" ? !awake : fold !== false;
+  card.toggleAttribute?.("folded", !!folds && card._folded);
+  return folds ? `<button class="ovfold" data-k="fold" aria-expanded="${!card._folded}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="${OV_FOLD_OUT}"/><path class="in" d="${OV_FOLD_IN}"/></svg><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>` : "";
+};
+
 export const rcOverview = (Base) =>
   class extends Base {
     // A page that builds this card for a room can pass its devices in `entities`.
@@ -29,6 +56,7 @@ export const rcOverview = (Base) =>
 
     constructor() {
       super();
+      ovFoldTaps(this);
       this._fold = watchOutside(this, (ev) => {
         if (this._opened && rcOutside(this, ev) && this._panelSeen()) this._unfold(null);
       });
@@ -56,6 +84,7 @@ export const rcOverview = (Base) =>
     setConfig(config) {
       if (config.entities != null && !Array.isArray(config.entities)) throw new Error("`entities` must be a list");
       this._opened = this._places = null;
+      this._folded = null;
       super.setConfig(config);
     }
 
@@ -125,7 +154,8 @@ export const rcOverview = (Base) =>
       if (this._changed(parts)) {
         const lone = items.length === 1;
         const wide = ovWide(items.length, cols);
-        const head = !items.length ? this._none() : lone ? this._single(items[0]) : this._header(items);
+        const chevron = ovFold(this, items.length > 1, items.some((x) => x.on || x.m?.state === "alert"), rcEsc(this._title(items)));
+        const head = !items.length ? this._none() : lone ? this._single(items[0]) : this._header(items, chevron);
         this._paint(items.some((x) => x.on) ? "on" : "off", head, lone ? "" : items.map((x, i) => this._ovTile(x, i === wide, i)).join(""), " ov");
         this._fitPill?.();
       }
@@ -316,6 +346,29 @@ export const OV_STYLES = `
   .ovall svg { width: 18px; height: 18px; flex: none; }
   @container (max-width: 380px) { .head > .ovall span { display: none; } .head > .ovall { padding: 0; width: 40px; justify-content: center; } }
   /* The banner's round button, where the mini cards have their zoom; 40 px to tap. */
+  /* The button that folds the card: the one of the mini cards, in the corner. A page that shows several cards one under
+     the other can have a chevron instead, and the whole header for it, by these properties (--fold-…). */
+  .ovfold { all: unset; box-sizing: border-box; flex: none; order: 9; cursor: pointer; position: var(--fold-position, relative); width: var(--fold-width, 24px); height: var(--fold-height, 24px); margin: var(--fold-margin, -4px -4px -4px 0);
+          align-self: var(--fold-align, flex-start); display: grid; place-items: center; border-radius: 50%; color: var(--secondary-text-color); }
+  .ovfold::after { content: ""; position: absolute; inset: var(--fold-area, -8px); border-radius: var(--fold-radius, 50%); }
+  .ovfold:hover { background: var(--fold-hover, color-mix(in srgb, var(--secondary-text-color) 16%, transparent)); color: var(--primary-text-color); }
+  .ovfold:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+  .ovfold svg { width: 16px; height: 16px; fill: currentColor; display: var(--fold-arrows, block); pointer-events: none; }
+  .ovfold svg.chevron { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: var(--fold-chevron, none); }
+  .ovfold[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+  .ovfold[aria-expanded="true"] .out, .ovfold[aria-expanded="false"] .in { display: none; }
+  .head:has(> .ovfold) { position: relative; }
+  .head:has(> .ovfold) > .ovall { position: relative; z-index: 1; }
+  .banner .ovfold { position: absolute; z-index: 1; inset: var(--fold-corner, 5px 5px auto auto); width: var(--fold-wide, 24px); height: var(--fold-wide, 24px); margin: 0; padding: var(--fold-padding, 0); place-items: var(--fold-place, center);
+          color: #33506b; background: var(--fold-plate, rgba(255,255,255,.55)); box-shadow: var(--fold-plate, inset 0 0 0 1px rgba(255,255,255,.7)); }
+  .banner.night .ovfold { color: #fff; background: var(--fold-plate, rgba(255,255,255,.12)); box-shadow: var(--fold-plate, inset 0 0 0 1px rgba(255,255,255,.2)); }
+  .banner .ovfold:hover { color: #33506b; background: var(--fold-plate, rgba(255,255,255,.75)); }
+  .banner.night .ovfold:hover { color: #fff; background: var(--fold-plate, rgba(255,255,255,.22)); }
+  .banner .ovfold svg.chevron { box-sizing: border-box; width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: rgba(255,255,255,.6); }
+  .banner.night .ovfold svg.chevron { background: rgba(20,26,38,.45); }
+  :host([folded]) .banner:has(.ovfold) { margin-bottom: -12px; }
+  .banner:has(.ovfold) .ovall { right: 38px; }
+  :host([folded]) ha-card > .grid { display: none; }
   .banner .ovall { position: absolute; z-index: 2; top: 6px; right: 6px; min-height: 0; width: 28px; height: 28px; padding: 0; border: 0; justify-content: center; color: #33506b;
                    background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
   .banner.night .ovall { color: #fff; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }

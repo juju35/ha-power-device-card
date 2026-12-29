@@ -158,7 +158,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
   }
 
   // The header: the appliance that draws the most stands in its room.
-  _header(items) {
+  _header(items, chevron = "") {
     const live = items.filter((x) => x.on);
     const watts = items.reduce((s, x) => s + x.watts, 0);
     const measured = items.some((x) => !x.m.bare);
@@ -170,7 +170,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
     const top = alert || [...items].sort((a, b) => b.watts - a.watts)[0];
     const say = rcEsc(this._t(this._sure ? "ov_sure" : "turn_all_off"));
     const off = this._offs(items).length ? `<button class="ovall${this._sure ? " sure" : ""}" data-k="all" title="${say}" aria-label="${say}">${pdIcon(PD_SVG.power)}<span>${say}</span></button>` : "";
-    return this._top({ ...top.m, watts: null, raw: "", overview: true, none: false, name: this._title(items), sub: "" }, sub, alert ? alert.label : status, off);
+    return this._top({ ...top.m, watts: null, raw: "", overview: true, none: false, name: this._title(items), sub: "" }, sub, alert ? alert.label : status, off + chevron);
   }
 
   // The illustrated header, or the plain one, with its button.
