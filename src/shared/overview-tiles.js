@@ -21,7 +21,7 @@ export const ovWide = (n, cols) => (cols === 2 && n % 2 ? n - 1 : -1);
 export const ovEntry = (e) => (typeof e === "string" ? { entity: e } : e && typeof e === "object" && e.entity ? e : null);
 
 // `fold`: the card folds on its header, which stays with its buttons. `true` folded, `false` unfolded, `auto` unfolded when
-// something in it is `awake` as it is first drawn; then as it was left. Nothing to fold with a single device.
+// something in it is `awake` as it is first drawn; then as it was left..
 export const ovFoldTaps = (card) =>
   card.addEventListener?.(
     "click",
@@ -152,9 +152,10 @@ export const rcOverview = (Base) =>
       if (this._opened && !items.some((x) => x.id === this._opened)) this._opened = null;
       const parts = [items.map((x) => [x.id, x.sig, x.conf]), this._opened, this._look()];
       if (this._changed(parts)) {
-        const lone = items.length === 1;
+        // With `fold`, a lone device keeps the header of the list: in a room of House Card, all the cards read alike.
+        const lone = items.length === 1 && this._config.fold == null;
         const wide = ovWide(items.length, cols);
-        const chevron = ovFold(this, items.length > 1, items.some((x) => x.on || x.m?.state === "alert"), rcEsc(this._title(items)));
+        const chevron = ovFold(this, items.length > (this._config.fold == null ? 1 : 0), items.some((x) => x.on || x.m?.state === "alert"), rcEsc(this._title(items)));
         const head = !items.length ? this._none() : lone ? this._single(items[0]) : this._header(items, chevron);
         this._paint(items.some((x) => x.on) ? "on" : "off", head, lone ? "" : items.map((x, i) => this._ovTile(x, i === wide, i)).join(""), " ov");
         this._fitPill?.();

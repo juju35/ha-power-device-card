@@ -346,7 +346,7 @@ The options of the overview (`both` above is the full card and the mini card; an
 | `title` | string | the room's name | Card title |
 | `sort` | string | `power`, or `config` with `entities` | `power` (what draws the most first), `config` (the order of the list), `name` or `state` (what is running first). The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |
 | `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
-| `fold` | boolean / `auto` | — | Folds the card on its header, with the button of the mini cards: `true` folded, `false` unfolded, `auto` unfolded when an appliance is running, or something is wrong. Not set, nothing folds. **YAML only** |
+| `fold` | boolean / `auto` | — | Folds the card on its header, with the button of the mini cards: `true` folded, `false` unfolded, `auto` unfolded when an appliance is running, or something is wrong. A single device then has the header of a list. Not set, nothing folds. **YAML only** |
 | `illustration`, `illustration_theme`, `animations`, `language` | | | As above |
 
 ### Auto-off timer
