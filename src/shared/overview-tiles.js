@@ -277,6 +277,9 @@ export const OV_STYLES = `
   .lone { position: relative; display: flex; flex-direction: column; gap: 10px; }
   .lone .ovr { min-height: 60px; gap: 12px; }
   .lone .ovn { font-size: 16px; }
+  /* Nothing under it: the card ends on the banner's ground. */
+  .lone > .banner:last-child { margin-bottom: -12px; }
+  .lone:has(> .banner:last-child) ~ .ovp { margin-top: 12px; }
   .banner .hit { z-index: 1; border-radius: 0; }
   /* Unfolded, it is still the header: the full card under it does without its own. */
   .lone ~ .ovp { box-shadow: none; --ov-head: none; --ov-close: 0; margin-top: 0; }

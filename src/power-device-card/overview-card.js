@@ -26,6 +26,11 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
     .ova.pw { width: 44px; height: 44px; margin-right: -4px; border-radius: 50%; }
     .ova.pw svg { width: 22px; height: 22px; }
     .ova.pw.on { --c: var(--t); }
+    /* A phone: the button under the name, which keeps the width. */
+    @container (max-width: 420px) {
+      .ovt:not(.wide) .ovr { flex-wrap: wrap; }
+      .ovt:not(.wide) .ovr .ova { flex: 1 0 100%; height: 36px; margin: 0; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); display: grid; place-items: center; }
+    }
     .ovall.sure { color: var(--error-color, #db4437); border-color: currentColor; }
     .banner .ovall.sure { color: #fff; background: var(--error-color, #db4437); }`;
 
@@ -89,7 +94,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
       conf,
       m,
       scene,
-      name: conf.name || pdShort(m.name, area?.name),
+      name: conf.name || m.name,
       area,
       label,
       on,
@@ -106,7 +111,9 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
   _collect() {
     const items = super._collect();
     const total = items.reduce((s, x) => s + x.watts, 0);
+    const room = this._sharedArea(items);
     for (const x of items) {
+      if (room && !x.conf.name) x.name = pdShort(x.name, room.name);
       x.share = total ? x.watts / total : 0;
       x.art = `<span class="ovpic">${x.pic}</span>`;
       x.sig = [x.name, x.area?.name, x.state, x.label, x.tone, x.pic, Math.round(x.share * 100), Math.round(x.watts), x.m.today, x.m.switchOn, x.m.switchId];
@@ -135,10 +142,15 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
     return m.overview ? "mdi:power-socket-eu" : super._icon(m);
   }
 
+  // The room the appliances share, if they do.
+  _sharedArea(items) {
+    const first = items[0]?.area;
+    return first && items.every((x) => x.area === first) ? first : null;
+  }
+
   _title(items) {
     const c = this._config;
-    const first = items[0]?.area;
-    return c.title || (c.area && this._hass.areas?.[c.area]?.name) || (first && items.every((x) => x.area === first) && first.name) || this._t("ov_title");
+    return c.title || (c.area && this._hass.areas?.[c.area]?.name) || this._sharedArea(items)?.name || this._t("ov_title");
   }
 
   // What the header's button turns off.

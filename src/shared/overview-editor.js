@@ -103,7 +103,7 @@ export const rcOverviewEditor = ({ card, fields, helpers, domains, options, choi
     // The devices as listed, else as the card finds them.
     _rows() {
       const listed = (this._config.entities || []).map(ovEntry).filter(Boolean);
-      return listed.length ? listed : this._probe()._entries();
+      return listed.length ? listed : this._probe()._collect().map((x) => x.conf);
     }
 
     // The card itself, never shown: it names and draws the devices.
@@ -205,8 +205,8 @@ export const rcOverviewEditor = ({ card, fields, helpers, domains, options, choi
       const item = probe._item(conf);
       const set = (o) => conf[o] != null && conf[o] !== "auto";
       const own = options.some(set);
-      const name = rcEsc(known ? item.name : conf.entity);
-      const button = (act, label, body, cls = "", more = "") => `<button class="${cls}" data-act="${act}" title="${rcEsc(label)}" aria-label="${rcEsc(`${label} · ${known ? item.name : conf.entity}`)}"${more}>${body}</button>`;
+      const name = conf.name || (known && item.name) || conf.entity;
+      const button = (act, label, body, cls = "", more = "") => `<button class="${cls}" data-act="${act}" title="${rcEsc(label)}" aria-label="${rcEsc(`${label} · ${name}`)}"${more}>${body}</button>`;
       const all = this._pick === conf.entity ? choices(probe, item, this._lang) : null;
       const auto = all && probe._item({ ...conf, ...Object.fromEntries(options.map((o) => [o, undefined])) });
       const grid = all
@@ -215,9 +215,9 @@ export const rcOverviewEditor = ({ card, fields, helpers, domains, options, choi
             .join("")}</div>`
         : "";
       return `<div class="row${conf.hidden ? " off" : ""}" data-id="${rcEsc(conf.entity)}"><div class="line">
-        <button class="grip" title="${rcEsc(this._t("ed_move"))}" aria-label="${rcEsc(`${this._t("ed_move")} · ${known ? item.name : conf.entity}`)}">${OV_GRIP}</button>
+        <button class="grip" title="${rcEsc(this._t("ed_move"))}" aria-label="${rcEsc(`${this._t("ed_move")} · ${name}`)}">${OV_GRIP}</button>
         ${button("pick", this._t("ed_picture"), `${item.pic}${own ? '<i class="own"></i>' : ""}`, "art", ` aria-expanded="${!!all}"`)}
-        <span class="txt"><b>${name}</b><small>${rcEsc(conf.hidden ? this._t("ed_hidden") : item.kindName || "")}</small></span>
+        <span class="txt"><b>${rcEsc(name)}</b><small>${rcEsc(conf.hidden ? this._t("ed_hidden") : item.kindName || "")}</small></span>
         ${button("eye", this._t(conf.hidden ? "ed_show" : "ed_hide"), ovSvg(conf.hidden ? `${OV_EYE}<path d="M4 4l16 16"/>` : OV_EYE), "eye", ` aria-pressed="${!conf.hidden}"`)}</div>${grid}</div>`;
     }
 
