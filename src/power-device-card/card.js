@@ -951,7 +951,10 @@ export class PowerDeviceCard extends RcCard {
     if (!ask) return;
     this._pwAsk = null;
     if (send) this._pwSend(ask.id, ask.service);
+    // Answered from the popup: the keyboard goes back to the power button, not to the top of the page.
+    const inside = this.shadowRoot.activeElement?.dataset?.k?.startsWith("pw-");
     this._redraw();
+    if (inside) this.shadowRoot.querySelector('[data-k="power"]')?.focus?.({ preventScroll: true });
   }
 
   _redraw() {
@@ -1372,12 +1375,15 @@ export class PowerDeviceCard extends RcCard {
     .tpop { position: absolute; z-index: 3; top: 8px; left: 8px; right: 8px; box-sizing: border-box; padding: 10px 12px; border-radius: 14px;
             display: flex; flex-direction: column; gap: 10px; background: var(--card-background-color, var(--ha-card-background, #fff));
             border: 1px solid var(--divider-color, rgba(127,127,127,.25)); box-shadow: 0 6px 20px rgba(0,0,0,.18); }
-    /* The power button's question and message; a mini card without its banner grows to hold them. */
+    /* The power button's question and message. A mini card without its banner is lower: tighter there, on one line,
+       so that the card keeps its height (shorter once closed, a page scrolled to its end would move up). */
     .tpop.ask .tph span { overflow-wrap: anywhere; }
     .tpop.ask .tcs { justify-content: flex-end; gap: 8px; }
     .tpop.ask .tp { padding: 9px 16px; }
     .tp.yes { color: color-mix(in srgb, var(--c) 55%, var(--primary-text-color, #212121)); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
-    ha-card:has(> .mini .tpop.ask) { min-height: 124px; }
+    .mini .tpop.ask { top: 5px; left: 5px; right: 5px; padding: 6px 10px; gap: 6px; }
+    .mini .tpop.ask .tph span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini .tpop.ask .tp { padding: 7px 16px; }
     .tph { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
     .tph > svg { width: 18px; height: 18px; flex: none; color: var(--c); }
     .tph span { flex: 1; min-width: 0; }

@@ -103,8 +103,11 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
       const kept = found?.nodeType === 1 ? found : null;
       if (kept && (!head || kept.parentNode !== head)) kept.remove();
       else if (kept) {
-        kept.title = this._t(this._zoomed ? "zoom_out" : "zoom_in");
-        kept.querySelector("ha-icon")?.setAttribute("icon", rcZoomIcon(this));
+        // Called on every state change, drawn or not: written only when it changes.
+        const title = this._t(this._zoomed ? "zoom_out" : "zoom_in");
+        if (kept.title !== title) kept.title = title;
+        const icon = kept.querySelector("ha-icon");
+        if (icon && icon.getAttribute("icon") !== rcZoomIcon(this)) icon.setAttribute("icon", rcZoomIcon(this));
         return;
       }
       if (!head || head.querySelector(".zoom")) return;
