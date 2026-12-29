@@ -87,7 +87,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
     const self = this._selves[conf.entity];
     const area = this._hass.areas?.[this._areaOf(conf.entity)];
     const level = this._lvl(m);
-    const on = ["running", "cooling", "heating", "alert"].includes(m.state);
+    const on = ["running", "cooling", "heating", "alert"].includes(m.state) || (m.bare && m.switchOn);
     const draws = m.watts != null && m.watts > 0 && m.state !== "alert";
     const scene = { ...self._sceneOf(m), night: this._dark(), uid: `o${this._id()}${conf.entity.replace(/\W/g, "")}` };
     const label = self._label(m);
@@ -164,9 +164,10 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
   _header(items) {
     const live = items.filter((x) => x.on);
     const watts = items.reduce((s, x) => s + x.watts, 0);
+    const measured = items.some((x) => !x.m.bare);
     const known = items.filter((x) => x.m.today != null);
     const today = known.length ? `${this._t("t_today")} ${this._kwh(known.reduce((s, x) => s + x.m.today, 0))} kWh` : "";
-    const sub = [pdPower(watts, this._lang()), today].filter(Boolean).join(" · ");
+    const sub = [measured && pdPower(watts, this._lang()), today].filter(Boolean).join(" · ");
     const status = live.length ? this._t("ov_running", { n: live.length, t: items.length }) : this._t("st_idle");
     const alert = items.find((x) => x.m.state === "alert");
     const top = alert || [...items].sort((a, b) => b.watts - a.watts)[0];

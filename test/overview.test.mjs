@@ -192,3 +192,20 @@ live("a device that changes keeps its place under the finger, then takes its own
   assert.equal(places.held, places.before);
   assert.notEqual(places.after, places.before);
 });
+
+test("a plug that measures nothing is on or off, never offline", () => {
+  const hass = home();
+  const plug = (id, state) => {
+    hass.states[id] = st(id, state, { friendly_name: id, device_class: "outlet" });
+    hass.entities[id] = { entity_id: id };
+  };
+  plug("switch.tv", "on");
+  plug("switch.fridge", "off");
+  plug("switch.lost", "unavailable");
+  const card = make({ entities: ["switch.tv", "switch.fridge", "switch.lost"], illustration: false }, hass);
+  assert.deepEqual(json(card._items.map((x) => [x.state, x.on, x.na])), [["Plug on", true, false], ["Off", false, false], ["Offline", false, true]]);
+  assert.match(html(card), /1 of 3|1 \/ 3|1 running/i);
+  assert.deepEqual(json(card._items.slice(0, 2).map((x) => x.m.watts)), [null, null], "no reading is not 0 W");
+  const one = make({ entities: ["switch.tv"], illustration: false }, hass);
+  assert.doesNotMatch(html(one), /Offline|0 W/);
+});
