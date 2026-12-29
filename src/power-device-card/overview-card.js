@@ -164,12 +164,14 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
     const measured = items.some((x) => !x.m.bare);
     const known = items.filter((x) => x.m.today != null);
     const today = known.length ? `${this._t("t_today")} ${this._kwh(known.reduce((s, x) => s + x.m.today, 0))} kWh` : "";
-    const sub = [measured && pdPower(watts, this._lang()), today].filter(Boolean).join(" · ");
-    const status = live.length ? this._t("ov_running", { n: live.length, t: items.length }) : this._t("st_idle");
+    const one = items.length === 1 && items[0];
+    // A list of one: its state and its name, its button being on its tile
+    const sub = [one && one.name, !one && measured && pdPower(watts, this._lang()), today].filter(Boolean).join(" · ");
+    const status = one ? one.state : live.length ? this._t("ov_running", { n: live.length, t: items.length }) : this._t("st_idle");
     const alert = items.find((x) => x.m.state === "alert");
     const top = alert || [...items].sort((a, b) => b.watts - a.watts)[0];
     const say = rcEsc(this._t(this._sure ? "ov_sure" : "turn_all_off"));
-    const off = this._offs(items).length ? `<button class="ovall${this._sure ? " sure" : ""}" data-k="all" title="${say}" aria-label="${say}">${pdIcon(PD_SVG.power)}<span>${say}</span></button>` : "";
+    const off = !one && this._offs(items).length ? `<button class="ovall${this._sure ? " sure" : ""}" data-k="all" title="${say}" aria-label="${say}">${pdIcon(PD_SVG.power)}<span>${say}</span></button>` : "";
     return this._top({ ...top.m, watts: null, raw: "", overview: true, none: false, name: this._title(items), sub: "" }, sub, alert ? alert.label : status, off + chevron);
   }
 
