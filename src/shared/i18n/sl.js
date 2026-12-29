@@ -90,6 +90,7 @@ export default {
     k_tools: "Polnilnik orodja",
     k_charger: "Polnilnik telefona",
     k_homelab: "Homelab omara",
+    k_network_switch: "Omrežno stikalo",
     k_laptop: "Prenosnik",
     k_monitor: "Računalniški zasloni",
     k_pc: "Namizni računalnik",

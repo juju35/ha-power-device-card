@@ -1,5 +1,5 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DEHUMID_W, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_MODEL_LABELS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TANK_MS, PD_TANK_RH, PD_TARGET_RH, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdColor, pdHms, pdHmsOut } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DEHUMID_W, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_MODEL_LABELS, PD_NET_W, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TANK_MS, PD_TANK_RH, PD_TARGET_RH, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdColor, pdHms, pdHmsOut } from "./core.js";
 import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
@@ -14,7 +14,7 @@ export class PowerDeviceCard extends RcCard {
   }
 
   // Whether `threshold` was set: a Christmas tree's default is lower than the other kinds' (PD_TREE_W), a
-  // dehumidifier's higher (PD_DEHUMID_W).
+  // dehumidifier's higher (PD_DEHUMID_W), a network switch's the lowest (PD_NET_W).
   setConfig(config) {
     this._ownThreshold = config?.threshold !== undefined && config?.threshold !== null && config?.threshold !== "";
     // A running appliance's colour of its own (#69), for the whole card: header, pill, curve, illustration's halo.
@@ -206,7 +206,7 @@ export class PowerDeviceCard extends RcCard {
     const name = c.title || dev?.name_by_user || dev?.name || (id && h.states[id]?.attributes.friendly_name) || this._t("title");
     const kind = c.kind && c.kind !== "auto" && PD_KINDS.includes(c.kind) ? c.kind : pdKindOf([name, dev?.model, id].filter(Boolean).join(" "));
     const own = this._ownThreshold && Number(c.threshold) >= 0;
-    const threshold = own ? Number(c.threshold) : PD_FESTIVE.has(kind) ? PD_TREE_W : PD_DRY.has(kind) ? PD_DEHUMID_W : 10;
+    const threshold = own ? Number(c.threshold) : PD_FESTIVE.has(kind) ? PD_TREE_W : PD_DRY.has(kind) ? PD_DEHUMID_W : PD_NETWORK.has(kind) ? PD_NET_W : 10;
     const gap = (c.cycle_gap != null && Number(c.cycle_gap) >= 0 ? Number(c.cycle_gap) : (PD_GAPS[kind] ?? 1)) * 60000;
     const standbyAt = Number(c.standby) >= 0 ? Number(c.standby) : 1;
     const watts = pst && !rcUnavailable(pst) ? pdWatts(pst) : null;

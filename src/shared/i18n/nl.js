@@ -89,6 +89,7 @@ export default {
     k_tools: "Gereedschapslader",
     k_charger: "Telefoonlader",
     k_homelab: "Homelab-rack",
+    k_network_switch: "Netwerkswitch",
     k_laptop: "Laptop",
     k_monitor: "Computerschermen",
     k_pc: "Desktop-pc",

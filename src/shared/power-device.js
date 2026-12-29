@@ -56,6 +56,9 @@ export const PD_KIND_NAMES = [
   ["ebike", /^(?!.*(?:appartement|home.?trainer|heimtrainer|exercise|stationary|spinning|ergom|elliptic|elliptique|indoor|hometrainer|cyclette|estática|estatica|stacjonar|rotoped|ergometr|велотренаж|кардио)).*(?:e.?bike|\bbike|bicycl|pedelec|scooter|v[ée]lo\b|\bvae\b|trott|fahrrad|\be.?roller|elektroroller|\broller\b(?!.?(?:shutter|blind|door|t[uü]r|laden))|bicicl|\bbici\b|monopattin|patinet|trotinet|fiets|\bstep\b|\brower|hulajnog|cykel|l[øo]behjul|велосипед|самокат|тротинет|бицикл|bicikl|kerékpár|bicyk|\b(?:elektro|e.?)?kolo\b|kolob[eě]ž|skiro|velosip[eē]d|skrejriten|ποδήλατ|πατίν)/],
   ["tools", /\btools?\b|outil|werkzeug|herramient|utensil|gereedschap|narz[eę]dzi|ferrament|unelt|værktøj|verktyg|инструмент|szerszám|náradi|nářadí|orodj|instrument|εργαλ|drill|perceuse|ryobi|makita|dewalt|akku.?lade/],
   ["charger", /phone|t[ée]l[ée]phone|chargeur|charger|ladeger|cargador|caricabatter|oplader|ładowark|carregador|[iî]nc[aă]rc[aă]tor|laddare|зарядн|töltő|nabíja|polnil|lādētāj|φορτιστ|ipad|tablet|iphone|smartphone/],
+  // A network switch, before the rack: with a word of the network, or a maker's name that isn't its router's. Never a
+  // bare "switch" (a plug's name, a Nintendo Switch).
+  ["network_switch", /(?:network|ethernet|gigabit|\bpoe\b|\blan\b|netzwerk|netwerk|nätverks|netværks|(?:un)?managed|desktop|mrežni|мрежн?[иоа]\S*|сетев\S*|мережев\S*|síťov\S*|sieťov\S*|hálózati|tīkla|sieciow\S*)[- ]?(?:switch|svi[cč]|суич|свич|коммутатор|комутатор|přepínač|prepínač|kapcsoló|stikalo|komutators|przełącznik)|switch[- ]?(?:r[eé]seau|ethernet|gigabit|poe|netgear|sieciow|(?:de|di) (?:r[eé]seau|red\b|rete|rede|re[tț]ea))|przełącznik sieciow|omrežno stikalo|коммутатор|комутатор|(?:διακόπτης|switch) δικτύου|netgear(?!.*(?:router|routeur|orbi|nighthawk|modem|wi-?fi|\bnas\b))/],
   ["homelab", /home.?lab|\brack\b|server|serveur|\bnas\b|\bbaie\b|proxmox|servidor|сервер|szerver|serwer|διακομιστ/],
   ["tv", /(?<![a-z])tv(?![a-z])|smart.?tv|tvbox|(?<![а-яё])тв(?![а-яё])|t[eé]l[eé]v[ií][sz]|telewiz|t[eé]l[eé](?![a-zàâéèêëïîôûùç])|(?<![a-z])telly|(?<![a-z])teve(?![a-z])|tévé|fernseh|fjernsyn|телевиз|телевіз|τηλεόρασ|multim[eé]di|(?<![a-z])m[eé]dia|медиа|медіа|медиј|home.?(?:cin[eé]ma|theat(?:er|re))|heimkino|cine en casa|thuisbioscoop|kino domowe|hjemmebio|hemmabio|házimozi|dom[aá]c[ií] kino|кинотеатр|кінотеатр|домашно кино|sound.?bar|barre de son|barra de (?:sonido|som)|barra audio|bar[aă] de sunet|саундбар|zvočn[ae] vrstic|skaņas josl|μπάρα ήχου|(?<![a-z])hi.?fi(?![a-z])|projector|vid[eé]o.?proj|beamer|proyector|proiettore|projetor|proiector|projektor|проектор|пројектор|προβολέα|d[eé]codeur|decoder|set.?top|apple.?tv|chromecast|(?<![a-z])roku|fire.?(?:tv|stick)|(?<!record.?|vinyl.?|cd.?|mp3.?|cassette.?)player|blu.?ray|(?<![a-z])dvd|playstation|(?<![a-z])ps[2-5](?![a-z0-9])|xbox|nintendo|(?<![a-z])wii(?![a-z])|(?:game|gaming|jeux?|spiel|juegos|videojuegos|giochi|gioco|spel|gier|jogos|jocuri|spill|игр|ігр|hern|játék|igr|spēļu|παιχνιδ).{0,14}(?:consol|konsol|konzol|консол|конзол|κονσόλ)|(?:consol|konsol|konzol|консол|конзол|κονσόλ)\S*.{0,14}(?:game|gaming|jeux?|spiel|juegos|videojuegos|giochi|gioco|spel|gier|jogos|jocuri|spill|игр|ігр|hern|játék|igr|spēļu|παιχνιδ)/],
   ["fan", /^(?!.*(?:\bpc\b|computer|ordinat|desktop|gaming|rechner|komputer|компютър|компьютер|комп'ютер|számítógép|počítač|računalnik|dators|υπολογιστ|laptop|notebook|macbook|\bcpu\b|\bgpu\b|pompe [aà] chaleur|\bpac\b|heat.?pump|w[aä]rmepumpe|bomba de calor|pompa di calore|warmtepomp|pompa ciep|pomp[aă] de c[aă]ldur|varmepumpe|v[aä]rmepump|термопомп|теплов(ой|ий) насос|топлотн[аи] пумп|toplotn[ae] pump|hőszivatty|tepeln[eé] čerpadl|toplotna črpalk|siltumsūkn|αντλία θερμότητας)).*(?:\bfans?\b|ventil(?:ateur|ator|átor|ador|atore|ators|o\b)|ventoinha|wentylator|fl[aä]kt|bl[æa]ser|вентил[яа]тор|ανεμιστήρ|\bclim\b|climatiseur|climatizz|climatizador|air.?con|airco|portable.?a\.?c\b|mobile.?a\.?c\b|klimager[aä]t|klimaanl|aire acondicionado|condizionatore|ar condicionado|aer condi[tț]ionat|klimatyz|klima.?ure[dđ]aj|klimatizac|klimatiz[aá]ci|klímaberendez|kl[ií]ma\b|légkondi|klimatska|kondicionier|luftkonditioner|климатик|кондиционер|кондиціонер|клима уређ|κλιματιστικ)/],
@@ -91,6 +94,7 @@ export const PD_ROOM = {
   tools: "garage",
   charger: "desk",
   homelab: "rack",
+  network_switch: "rack",
   laptop: "desk",
   monitor: "desk",
   pc: "desk",
@@ -320,6 +324,8 @@ export const PD_WATER = new Set(["water_heater"]);
 // Dehumidifiers: their compressor stops and starts on their humidistat all day, so they never show as done; with the
 // room's humidity, a tank full is told.
 export const PD_DRY = new Set(["dehumidifier"]);
+// The kinds that draw a few watts at work, a network switch: on at PD_NET_W.
+export const PD_NETWORK = new Set(["network_switch"]);
 // Batteries on charge (an e-bike, an e-scooter): charging, then charged; their cycles are charges.
 export const PD_CHARGE = new Set(["ebike"]);
 // Festive lights: lit or not (no cycles, never done), with how long they stayed lit and a season's calendar.

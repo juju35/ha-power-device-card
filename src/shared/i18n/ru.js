@@ -90,6 +90,7 @@ export default {
     k_tools: "Зарядка для инструмента",
     k_charger: "Зарядка для телефона",
     k_homelab: "Стойка homelab",
+    k_network_switch: "Сетевой коммутатор",
     k_laptop: "Ноутбук",
     k_monitor: "Мониторы компьютера",
     k_pc: "Настольный компьютер",

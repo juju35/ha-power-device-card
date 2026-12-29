@@ -89,6 +89,7 @@ export default {
     k_tools: "Szerszámtöltő",
     k_charger: "Telefontöltő",
     k_homelab: "Homelab rack",
+    k_network_switch: "Hálózati switch",
     k_laptop: "Laptop",
     k_monitor: "Számítógép-képernyők",
     k_pc: "Asztali számítógép",

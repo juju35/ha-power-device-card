@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Network switch** (`kind: network_switch`): an eight-port switch with its patch cables, its links blinking while it is on. Found from the name (*Network switch*, *Switch réseau*, *PoE switch*, *Netgear GS308*…), on from 1 W, and never turned off with the other appliances of the overview card.
+
 ## 1.16.1 - 2026-12-29
 
 ### Fixes

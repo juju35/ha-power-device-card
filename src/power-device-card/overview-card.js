@@ -6,7 +6,7 @@ import { PD_ACCENTS, PD_MODEL_LABELS, pdColor } from "./core.js";
 import { PD_SVG, pdIcon, pdPower, pdScene } from "./illustration.js";
 
 // Never turned off with the others: what keeps food cold, and what the home relies on.
-const PD_KEEP_ON = new Set(["fridge", "freezer", "homelab"]);
+const PD_KEEP_ON = new Set(["fridge", "freezer", "homelab", "network_switch"]);
 // A second tap turns everything off, within this time (ms).
 const PD_SURE_MS = 5000;
 // But not the second click of a double click.

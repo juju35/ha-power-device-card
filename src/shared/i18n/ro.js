@@ -90,6 +90,7 @@ export default {
     k_tools: "Încărcător de scule",
     k_charger: "Încărcător de telefon",
     k_homelab: "Rack homelab",
+    k_network_switch: "Switch de rețea",
     k_laptop: "Laptop",
     k_monitor: "Monitoare de calculator",
     k_pc: "Calculator desktop",

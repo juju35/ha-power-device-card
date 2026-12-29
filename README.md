@@ -62,6 +62,7 @@ The cards share the look of the other ha-* cards (illustrated header with a stat
 - **Wine cooler** (`model: wine` of a fridge, found from the name: *Wine cooler*, *Wine cellar*, *Cave à vin*, *Weinkühlschrank*, *Weinklimaschrank*, *Vinoteca*, *Cantinetta*, *Wijnklimaatkast*, *Vinkyl*, *Винный шкаф*…; not a bare cellar — *Cave*, *Cantina*, *Weinkeller* stay a plug —, nor a fridge kept in the cellar, *Frigo cave*): a dark cabinet with a tinted glass door, its bottles lying on wooden shelves in a soft light, its temperature on the display. A fridge in every other way (cooling, duty cycle, the same alerts), but warmer: **too warm** above **18 °C** by default (`max_temp` sets it: e.g. `max_temp: 14` for a serving cabinet). The subtitle says *Wine cooler* and the header's icon is a wine glass (`mdi:glass-wine`)
 - **Outbuildings** (`kind: outbuilding`: a garden shed, a workshop, an annex, a pool house — a CT clamp or a meter on its circuit): drawn at the bottom of the garden, in four models (`model: shed | workshop | studio | pool_house`, found from the name: *Abri de jardin*, *Atelier*, *Garage*, *Dépendance*, *Studio*, *Pool house*…). What it draws comes and goes with the day, so it has no cycles and never shows as *done*: **in use** (orange) above `threshold`, *standby* above `standby`, *nothing on* below. Its windows light up with what it draws — dimly on standby, brightly in use — and in use it comes alive: the shed's lamp flickers, the workshop's vent turns, smoke rises from the studio's chimney, the pool's water ripples. The tiles: today's energy, today's cost and **the last 7 days** (the recorder's daily statistics of its energy sensor, else of its power). A `temperature` sensor shows as a chip. **Alerts** (red): the **door** (`door`) or the **window** (`window`) left open (drawn open), **frost risk** (below `min_temp`, 3 °C by default with a `temperature` sensor; frost forms on the glass), **on at night** (drawing power during `quiet_hours`, e.g. `23:00-06:00`), **power cut** (`always_on: true` when something there always draws power — a fridge, a router —: nothing drawn for 5 minutes). Set `threshold` above what it draws on standby (a router, a fridge), e.g. `threshold: 100`
 - **Microwave** (`kind: microwave`, found from the name: *Microwave*, *Micro-ondes*, *Mikrowelle*, *Microondas*, *Magnetron*…): on the kitchen worktop. **Running**, its inside is lit, the dish turns on its plate and the display counts down; on **standby** (the few watts its clock draws), the display shows the time (24 h, or 12 h where the language counts that way); *done* and *off*, the door shut and the inside dark. Its cycles allow 2-minute pauses (`cycle_gap`), for a defrost or the door opened to stir
+- **Network switch** (`kind: network_switch`, found from the name: *Network switch*, *Switch réseau*, *PoE switch*, *Netzwerk-Switch*, *Netgear GS308*…; not a bare *switch*): an eight-port switch in the server corner, with its patch cables. **On** from 1 W, as a small one draws 2 to 5 W: its power LED is lit and its links blink. The LEDs are a decoration: the state of each port is in [Switch Card](https://github.com/juju35/ha-switch-card)
 - **TV & media** (`kind: tv`: a TV, a TV box, a game console, a soundbar or a projector on a plug, found from the name: *TV*, *Télé*, *Téléviseur*, *Fernseher*, *Televisor*, *Home cinéma*, *Soundbar*, *Barre de son*, *Vidéoprojecteur*, *Beamer*, *Apple TV*, *Freebox Player*, *PlayStation*, *Xbox*, *Console de jeux*…): on a low TV stand in the living room, a box and a console beside its foot. It is **on** (orange) or not, with no cycles and never *done*: turned off, it goes back to *standby* (above `standby`; a small red LED lit, the screen black) or *off* (nothing lit). **On**, its screen shows a picture whose sky and light change slowly, and its bluish glow lights the wall around it — the whole room by night. The big reading says *On for 1 h 20*, and a chip **how long it stayed on today** (its stretches on since midnight); the tiles: today's energy, today's cost and the peak. Its stretches on allow 2-minute pauses (`cycle_gap`), for a box restarting or an input changing
 - **Rice cooker** (`kind: rice_cooker`, found from the name: *Rice cooker*, *Cuiseur à riz*, *Reiskocher*, *Arrocera*, *Rijstkoker*, *Рисоварка*…, and the multicookers: *Multicooker*, *Multicuiseur*, *Cookeo*, *Instant Pot*, *Slow cooker*, *Mijoteuse*, *Pressure cooker*, *Мультиварка*…): on the kitchen worktop, a **classic rice cooker** (`model: rice`, the default: a white drum under its domed lid, its *Cook* and *Warm* lights) or a **multicooker** (`model: multicooker`, also found from the name: a steel pot with its pressure valve and its display; its subtitle says *Multicooker*). Its two phases come from its power: **cooking** at or above `cook_power` (150 W by default; a soak at low power at the start counts as cooking), then **keeping warm** once the power stays below it for 2 minutes after at least 5 minutes of cooking — the short pulses of its keep-warm heater do not cook again. The big reading says *Cooking for 22 min*, then *Keeping warm for 50 min*; a chip says *Cooked in 32 min · ready at 7:20 PM* while it keeps warm. Cooking, steam puffs from the vent and the *Cook* light glows red (the multicooker's display counts the time since it started, *0:22*); keeping warm, a wisp of steam rises and the *Warm* light glows amber (the display shows *L* and the time kept warm, *L0:50*; *OFF* on standby). Under the 24-hour curve, a ribbon shows each cycle of the day: orange while it cooked, green while it kept warm. Its cycles allow 10-minute pauses (`cycle_gap`), between the pulses of its keep-warm heater
 - **Bread maker** (`kind: bread_maker`, found from the name: *Bread maker*, *Machine à pain*, *Brotbackautomat*, *Panificadora*, *Macchina del pane*, *Broodbakmachine*, *Хлебопечка*…, but not a toaster): on the kitchen worktop, its loaf seen through the window of its lid. Its phases come from its power: **kneading & rising** (its motor kneads at 50–150 W, its element warms the dough in short pulses as it rises: pale dough swells in the window), then **baking** once its power holds at or above `bake_power` (300 W by default) for 3 minutes (the element bakes at 400–700 W: a golden loaf glows warm and steam leaves the vent), with how long each has lasted (*Kneading & rising for 48 min*, *Baking for 12 min*). Once its power stays under `bake_power` for 5 minutes after baking (off, or keeping the loaf warm), it is **done** (*Done 8 min ago*, the golden loaf in a dark window). Its cycles allow 20-minute pauses (`cycle_gap`), as the dough rises almost without power
@@ -98,6 +99,7 @@ The appliance's kind decides its illustration and its room; it is found from the
 | `tools` | Tool battery charger | Garage |
 | `charger` | Phone charger | Desk |
 | `homelab` | Homelab rack | Server corner |
+| `network_switch` | Network switch | Server corner |
 | `laptop` | Laptop | Desk |
 | `monitor` | Computer screens | Desk |
 | `pc` | Desktop PC | Desk |
@@ -128,7 +130,7 @@ The appliance's kind decides its illustration and its room; it is found from the
 - **On a tile**: the appliance drawn in its state, its power (or its state when it draws nothing), its share of the total as a bar, and its plug's button; a tap on the rest unfolds the **full card** under its row, folded back by its cross, a second tap or a click elsewhere; a long press opens its dialog
 - **In order**: what draws the most first, or the order of `entities` when it is given
 - **Illustrated header**: the appliance that draws the most in its room (an alert comes first), how many are running, their total power and energy today, and a button that turns them all off, in two taps; `illustration: false` for the plain header
-- **Never by mistake**: a fridge and a freezer have no button on their tile, and neither they, a homelab nor an appliance with `always_on: true` are turned off with the others
+- **Never by mistake**: a fridge and a freezer have no button on their tile, and neither they, a homelab, a network switch nor an appliance with `always_on: true` are turned off with the others
 - **A single appliance** gets a header of its own, with its button, rather than a list of one
 
 | Overview | Unfolded | A single appliance |
@@ -298,7 +300,7 @@ entities:
 | `timer` | entity | | Both: a `timer` entity — its countdown around the power button, set from the card (see [Auto-off timer](#auto-off-timer)) |
 | `timer_presets` | list | `[15, 30, 60, 120]` | YAML: the timer popup's presets, in minutes (up to 6) |
 | `energy` | string | the device's | An energy sensor; a daily one (*today*, *jour*, *heute*…) gives today's energy, else it is worked out from the power |
-| `threshold` | number | `10` (`3` for a tree, `40` for a dehumidifier) | Watts at or above which the appliance runs (a tree is lit, a dehumidifier dries) |
+| `threshold` | number | `10` (`1` for a network switch, `3` for a tree, `40` for a dehumidifier) | Watts at or above which the appliance runs (a tree is lit, a dehumidifier dries) |
 | `standby` | number | `1` | Watts at or above which it is on standby (below `threshold`) |
 | `cycle_gap` | number | by kind | YAML: minutes under the threshold that do not end a cycle |
 | `price` | number or string | | The price of a kWh, for today's cost (a decimal comma is fine: `"0,1684"`) |
@@ -423,6 +425,11 @@ actions:
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-microwave.png" alt="Microwave heating" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-microwave-dark.png" alt="Microwave heating, dark" width="400"> |
 
+| Network switch |
+|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-network-switch.png" alt="Network switch" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-network-switch-dark.png" alt="Network switch, dark" width="400"> |
+
 | TV, on in the evening | TV, on standby |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-tv.png" alt="TV on" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-tv-standby.png" alt="TV on standby" width="400"> |
@@ -495,6 +502,11 @@ actions:
 |---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-microwave.gif" alt="Microwave animation" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-microwave-dark.gif" alt="Microwave animation, dark" width="400"> |
+
+| Network switch, on |
+|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-network-switch.gif" alt="Network switch animation" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-network-switch-dark.gif" alt="Network switch animation, dark" width="400"> |
 
 | TV, on |
 |---|

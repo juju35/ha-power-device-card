@@ -828,6 +828,34 @@ export const pdCooktop = ({ on, moving, night, uid, zones = 4, lit = 0, level = 
   return `${defs}${hood}${glass}${zoneHtml}${seg}${digit}`;
 };
 
+// A network switch: the eight-port front panel of ha-switch-card (its Netgear GS308T), without its lettering, too small to
+// read here. On, its power LED is lit and the links blink; a patch cable rises from each port in use.
+export const PD_NET_CABLES = ["#2f80ed", "#f2b01e", "#9aa3ae", "#2e9d5a", "#e5484d", "#2f80ed"];
+const pdNetworkSwitch = ({ on, standby, moving, night, uid }) => {
+  const px = (i) => 150 + i * 70 + (i >= 4 ? 16 : 0);
+  const used = [0, 1, 2, 4, 5, 7];
+  const slots = Array.from({ length: 8 }, (_, i) => {
+    const x = px(i);
+    const lit = on && used.includes(i);
+    const contacts = Array.from({ length: 8 }, (__, k) => `<rect x="${x + 16 + k * 4}" y="68" width="2" height="12" fill="#555" opacity=".8"/>`).join("");
+    const blink = lit && moving ? `<animate attributeName="opacity" values="1;.25;1" dur="${(PD_LOOP / (2 + (i % 3))).toFixed(2)}s" repeatCount="indefinite"/>` : "";
+    return `<rect x="${x}" y="52" width="62" height="44" rx="2" fill="#0d0e10"/><path d="M${x + 6} 58h50v28h-16v6h-18v-6h-16z" fill="${lit ? "#34a853" : "#5f6368"}"/>${contacts}
+      <rect x="${x + 2}" y="41" width="16" height="9" rx="1.5" fill="${lit ? "#4ade80" : "#5f6368"}">${blink}</rect>`;
+  }).join("");
+  const bezels = [0, 4].map((i) => `<rect x="${px(i) - 8}" y="38" width="288" height="66" rx="3" fill="url(#nb${uid})"/>`).join("");
+  const cables = used
+    .map((p, k) => {
+      const x = 84 + (px(p) + 31) * 0.15;
+      return `<path d="M${x.toFixed(1)} 69V${46 - (k % 3) * 5}Q${x.toFixed(1)} ${30 - (k % 3) * 5} ${(x + 4).toFixed(1)} ${28 - (k % 3) * 5}T${(x + 8).toFixed(1)} 5" fill="none" stroke="${PD_NET_CABLES[k]}" stroke-width="1.8"/><rect x="${(x - 2.6).toFixed(1)}" y="66" width="5.2" height="6" rx="1" fill="${night ? "#8c96a3" : "#cfd6dd"}"/>`;
+    })
+    .join("");
+  return `<defs><linearGradient id="na${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night ? "#3a3d42" : "#2b2c2f"}"/><stop offset=".12" stop-color="${night ? "#2a2c30" : "#1b1c1e"}"/><stop offset="1" stop-color="${night ? "#202225" : "#141517"}"/></linearGradient>
+    <linearGradient id="nb${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e6e8"/><stop offset="1" stop-color="#a7abb0"/></linearGradient></defs>
+    <g transform="translate(84 58) scale(.15)"><rect x="18" y="136" width="44" height="10" rx="2" fill="#0b0b0c"/><rect x="682" y="136" width="44" height="10" rx="2" fill="#0b0b0c"/>
+    <rect x="2" y="4" width="740" height="134" rx="3" fill="url(#na${uid})"/><rect x="2" y="4" width="740" height="6" fill="#fff" opacity=".1"/>
+    <rect x="28" y="60" width="34" height="18" rx="4" fill="${on || standby ? "#4ade80" : "#5f6368"}"/><circle cx="100" cy="69" r="7" fill="#0b0b0c" stroke="#5f6368" stroke-width="3"/>${bezels}${slots}</g>${cables}`;
+};
+
 // The appliance, its feet on y = 80, centred on x = 140. `on`: running (or on standby for what has a screen),
 // `moving`: animated. `uid` keeps the gradients of several cards apart.
 export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accent, model, door, win, frost, phase, temp, hot, clock, lcd, ready, alarm, done, speed, art }) => {
@@ -929,6 +957,8 @@ export const pdDevice = (kind, { on, powered, standby, moving, uid, night, accen
         .join("");
       return `<rect x="112" y="4" width="56" height="76" rx="3" fill="${dark}"/>${units}<rect x="114" y="76" width="6" height="4" fill="#12151b"/><rect x="160" y="76" width="6" height="4" fill="#12151b"/>`;
     }
+    case "network_switch":
+      return pdNetworkSwitch({ on, standby, moving, night, uid });
     case "laptop":
       return `<path d="M118 30h44v40h-44z" fill="${dark}"/><rect x="121" y="33" width="38" height="34" rx="1" fill="${screen}"/>
         ${on ? '<path d="M125 58l8-8 6 5 8-10 8 6" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" fill="none"/>' : ""}

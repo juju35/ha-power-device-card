@@ -101,7 +101,7 @@ const browser = await launch();
 for (const theme of ["light", "dark"]) {
   const dark = theme === "dark";
   const suffix = dark ? "-dark" : "";
-  for (const scene of ["airfryer", "microwave", "tv", "rice-cooker", "rice-cooker-warm", "multicooker", "bread-maker", "bread-maker-rising", "oven", "oven-warm", "cooktop", "cooktop-boost", "washer-running", "pc", "homelab", "fridge", "fridge-door", "fridge-wine", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool", "tree", "water-heater", "water-heater-alert", "fan", "fan-ac", "dehumidifier", "dehumidifier-full", "ebike"]) {
+  for (const scene of ["airfryer", "microwave", "tv", "rice-cooker", "rice-cooker-warm", "multicooker", "bread-maker", "bread-maker-rising", "oven", "oven-warm", "cooktop", "cooktop-boost", "washer-running", "pc", "homelab", "network-switch", "fridge", "fridge-door", "fridge-wine", "freezer-chest", "coffee-filter", "coffee-filter-warm", "radiator", "radiator-towel", "radiator-climate", "outbuilding", "outbuilding-workshop", "outbuilding-studio", "outbuilding-pool", "tree", "water-heater", "water-heater-alert", "fan", "fan-ac", "dehumidifier", "dehumidifier-full", "ebike"]) {
     if (!mine()) continue;
     const name = `pd-${scene.replace("-running", "")}`;
     const s = { scene, theme };

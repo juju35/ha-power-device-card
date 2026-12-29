@@ -89,6 +89,7 @@ export default {
     k_tools: "Зарядно за инструменти",
     k_charger: "Зарядно за телефон",
     k_homelab: "Homelab шкаф",
+    k_network_switch: "Мрежов суич",
     k_laptop: "Лаптоп",
     k_monitor: "Компютърни екрани",
     k_pc: "Настолен компютър",

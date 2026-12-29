@@ -91,6 +91,7 @@ export default {
     k_tools: "Punjač za alat",
     k_charger: "Punjač za telefon",
     k_homelab: "Homelab orman",
+    k_network_switch: "Mrežni svič",
     k_laptop: "Laptop",
     k_monitor: "Računarski ekrani",
     k_pc: "Stoni računar",
