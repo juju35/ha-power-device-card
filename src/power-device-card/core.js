@@ -132,6 +132,8 @@ export const PD_WATER_HISTORY_MS = 72 * 3600000;
 // A timer's auto-off: the presets of its popup (minutes) and the step of its − / + buttons.
 export const PD_TIMER_PRESETS = [15, 30, 60, 120];
 export const PD_TIMER_STEP_MIN = 15;
+// How long the message of the power button stays (`power_button_mode: inform`).
+export const PD_NOTE_MS = 5000;
 // A Home Assistant duration ("0:30:00", "1 day, 2:00:00") in ms; null when it is none.
 export const pdHms = (v) => {
   const m = /^(?:(\d+) days?, )?(\d+):(\d{1,2}):(\d{1,2})/.exec(String(v ?? "").trim());

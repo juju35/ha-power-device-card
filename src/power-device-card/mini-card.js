@@ -2,7 +2,7 @@
 // The appliance on its banner: the state as the status pill after the title, the power and today's energy as chips
 // under it; the zoom button opens the full card in place.
 import { PD_SVG, pdIcon, pdPower } from "./illustration.js";
-import { rcCall, rcEsc } from "../shared/helpers.js";
+import { rcEsc } from "../shared/helpers.js";
 import { PowerDeviceCard } from "./card.js";
 import { PD_HELPERS, pdSchema } from "./editor.js";
 import { rcMorph } from "../shared/in-place-redraw.js";
@@ -24,7 +24,8 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     const banner = this._config.illustration !== false;
     const night = banner && this._night();
     const minute = Math.floor(Date.now() / 60000);
-    if (!this._changed(["mini", m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.alert, m.phase, m.model, m.temp?.v, m.target, m.humid?.v, m.rhTarget, m.watts, m.today, m.kind, m.name, m.sub, m.switchId, m.switchOn, banner, night, this._config.image, this._dark(), minute])) return;
+    const popup = this._pwPopup(m);
+    if (!this._changed(["mini", popup, m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.alert, m.phase, m.model, m.temp?.v, m.target, m.humid?.v, m.rhTarget, m.watts, m.today, m.kind, m.name, m.sub, m.switchId, m.switchOn, banner, night, this._config.image, this._dark(), minute])) return;
     this._holdHeight();
     const chip = (text, dim) => `<button class="r pill${dim ? " dim" : ""}" data-id="${rcEsc(m.id || "")}" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></button>`;
     // A dehumidifier's room humidity and its target (68 % → 55 %), like a fridge's temperature.
@@ -60,7 +61,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
         : "";
       const sub = !act && (shown.length || today) ? `<div class="rs">${[...shown, today].filter(Boolean).map((t) => chip(t, true)).join("")}</div>` : "";
       rcMorph(this.shadowRoot, `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-        <ha-card class="lvl-${this._lvl(m)} bn${act ? " wb" : ""}">${this._banner(m, sub, night, m.none ? "" : this._label(m))}${body}</ha-card>`);
+        <ha-card class="lvl-${this._lvl(m)} bn${act ? " wb" : ""}">${this._banner(m, sub, night, m.none ? "" : this._label(m))}${body}${popup}</ha-card>`);
       this._rewire();
       const root = this.shadowRoot;
       if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path, this._on);
@@ -76,7 +77,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     const picture = img
       ? `<div class="pb${m.state === "idle" || m.state === "offline" ? " dim" : ""}" aria-hidden="true"><img src="${rcEsc(img)}" alt=""></div>`
       : "";
-    this._paintMini({ level: this._lvl(m), icon: this._icon(m), status: "", chips, action: picture + act });
+    this._paintMini({ level: this._lvl(m), icon: this._icon(m), status: "", chips, action: picture + act + popup });
     this._bindMiniPower(m);
     const title = this.shadowRoot.querySelector(".mini .title");
     if (title) title.textContent = m.name;
@@ -92,11 +93,12 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
 
   // Its click (and Enter / Space) neither opens the navigation path of the title nor folds the card.
   _bindMiniPower(m) {
+    this._bindPwPopup(this.shadowRoot);
     const btn = this.shadowRoot.querySelector(".pw.sm");
     if (!btn) return;
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      rcCall(this._hass, m.switchId.split(".")[0], m.switchOn ? "turn_off" : "turn_on", { entity_id: m.switchId });
+      this._power(m);
     }, this._on);
     btn.addEventListener("keydown", (ev) => ev.stopPropagation(), this._on);
   }

@@ -85,11 +85,12 @@ const OWN_PICTURE = `data:image/svg+xml,${encodeURIComponent(
     '<text x="32" y="17" font-family="Arial" font-size="6" fill="#ff9a3c" text-anchor="middle">180°</text>' +
     '<rect x="16" y="28" width="32" height="26" rx="4" fill="#3a4046"/><rect x="26" y="36" width="12" height="5" rx="2.5" fill="#1d2125"/></svg>',
 )}`;
-// The auto-off timer (pd-timer) and its popup open (pd-timer-popup) close the list.
+// The auto-off timer (pd-timer), its popup open (pd-timer-popup) and the question of the power button (pd-confirm)
+// close the list.
 await shoot({
   prefix: "pd",
   tag: "power-device-card",
-  shots: [...scenes, ...still("pc-night", { scene: "pc", config: { illustration_theme: "night" } }), ...still("compact", { scene: "airfryer", config: { show_graph: false } }), ...still("image", { scene: "airfryer", config: { illustration: false, image: OWN_PICTURE } }), ...still("timer", { scene: "pc-timer" }), ...still("timer-popup", { scene: "pc-timer", open: ".tmb" })],
+  shots: [...scenes, ...still("pc-night", { scene: "pc", config: { illustration_theme: "night" } }), ...still("compact", { scene: "airfryer", config: { show_graph: false } }), ...still("image", { scene: "airfryer", config: { illustration: false, image: OWN_PICTURE } }), ...still("timer", { scene: "pc-timer" }), ...still("timer-popup", { scene: "pc-timer", open: ".tmb" }), ...still("confirm", { scene: "fridge", config: { power_button_mode: "confirm" }, open: ".pw" })],
   setup,
   ws: wsFor,
 });
