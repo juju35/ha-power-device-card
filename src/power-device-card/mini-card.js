@@ -72,7 +72,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     const chips = [this._label(m), ...rest].map((t, i) => chip(t, i > 0)).join("");
     // `image`: the user's own picture at the right of the row, the round icon kept at the left, only without the
     // banner (the banner always keeps its drawing), like the full card's picture beside the big reading.
-    const img = typeof this._config.image === "string" ? this._config.image.trim() : "";
+    const img = typeof this._config.image === "string" && this._config.image.trim() !== "auto" ? this._config.image.trim() : "";
     const picture = img
       ? `<div class="pb${m.state === "idle" || m.state === "offline" ? " dim" : ""}" aria-hidden="true"><img src="${rcEsc(img)}" alt=""></div>`
       : "";

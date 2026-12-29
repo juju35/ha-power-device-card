@@ -295,7 +295,7 @@ entities:
 | `navigation_path` | string | | A tap on the header opens this dashboard path |
 | `kind` | string | `auto` | The appliance (see the table above); `auto` finds it from the name |
 | `model` | string | `auto` | Both: a fridge's, a freezer's, a coffee maker's, a radiator's, a water heater's, a rice cooker's, an oven's, a fan's, an e-bike's or an outbuilding's look — `single`, `combi`, `american`, `multi_door`, `wine`; `drawers`, `chest`; `espresso`, `filter`; `column`, `oil`, `towel`; `vertical`, `horizontal`; `rice`, `multicooker`; `built_in`, `freestanding`; `fan`, `ac`; `bike`, `scooter`; `shed`, `workshop`, `studio`, `pool_house`; `auto` finds it from the name |
-| `image` | string | | Both: your own picture of the appliance (`/local/…`, a URL), shown only without the illustrated header (`illustration: false`) — beside the big reading on the full card, at the right of the row on the mini card (the round icon kept); it never replaces the banner's drawing |
+| `image` | string | | Both: your own picture of the appliance (`/local/…`, a URL), shown only without the illustrated header (`illustration: false`) — beside the big reading on the full card, at the right of the row on the mini card (the round icon kept); it never replaces the banner's drawing. Full card: `auto` shows the drawn appliance there, large, as in a tile unfolded on the overview |
 | `switch` | string | the plug's | The switch that turns the appliance on and off |
 | `timer` | entity | | Both: a `timer` entity — its countdown around the power button, set from the card (see [Auto-off timer](#auto-off-timer)) |
 | `timer_presets` | list | `[15, 30, 60, 120]` | YAML: the timer popup's presets, in minutes (up to 6) |
@@ -346,6 +346,7 @@ The options of the overview (`both` above is the full card and the mini card; an
 | `title` | string | the room's name | Card title |
 | `sort` | string | `power`, or `config` with `entities` | `power` (what draws the most first), `config` (the order of the list), `name` or `state` (what is running first). The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |
 | `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
+| `fold` | boolean / `auto` | — | Folds the card on its header, with the button of the mini cards: `true` folded, `false` unfolded, `auto` unfolded when an appliance is running, or something is wrong. Not set, nothing folds. **YAML only** |
 | `illustration`, `illustration_theme`, `animations`, `language` | | | As above |
 
 ### Auto-off timer
