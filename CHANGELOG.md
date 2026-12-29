@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.0 - 2026-12-30
+
+### Features
+- **`power_button_mode`**: what the power button of the card and of the mini card does. `confirm` asks before switching, in a popup at the top of the card, so that a stray tap on a wall tablet does not cut the fridge; `inform` switches at once and says so for 5 seconds. `immediate`, the default, changes nothing. Also in the visual editor.
+
 ## 1.18.1 - 2026-12-29
 
 ### Fixes

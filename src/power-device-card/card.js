@@ -1,11 +1,11 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
-import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DEHUMID_W, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_MODEL_LABELS, PD_NET_W, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TANK_MS, PD_TANK_RH, PD_TARGET_RH, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdColor, pdHms, pdHmsOut } from "./core.js";
+import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DEHUMID_W, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_MODEL_LABELS, PD_NET_W, PD_NOTE_MS, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TANK_MS, PD_TANK_RH, PD_TARGET_RH, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdColor, pdHms, pdHmsOut } from "./core.js";
 import { PD_SVG, pdArt, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
   static tag = "power-device-card";
   static i18n = PD_I18N;
-  static defaults = { illustration: true, illustration_theme: "auto", kind: "auto", model: "auto", threshold: 10, standby: 1, show_graph: true, animations: true, show_controls: true, alert_when_off: true, no_heat_alert: true };
+  static defaults = { illustration: true, illustration_theme: "auto", kind: "auto", model: "auto", threshold: 10, standby: 1, show_graph: true, animations: true, show_controls: true, power_button_mode: "immediate", alert_when_off: true, no_heat_alert: true };
 
   // The most likely appliance of the home: the power sensor of a smart plug.
   static getStubConfig(hass) {
@@ -871,6 +871,13 @@ export class PowerDeviceCard extends RcCard {
       this._tmClose();
     };
     window.addEventListener("click", this._tmOutside, true);
+    // The question of the power button closes the same way, or with Escape: nothing is sent.
+    this._pwOutside ??= (ev) => {
+      if (!this._pwAsk || (ev.type === "keydown" ? ev.key !== "Escape" : ev.composedPath().some((n) => n.classList?.contains?.("tpop")))) return;
+      this._pwClose();
+    };
+    window.addEventListener("click", this._pwOutside, true);
+    window.addEventListener("keydown", this._pwOutside, true);
     // The durations ("Running for 18 min") move on by the minute.
     this._tick ??= setInterval(() => {
       if (["running", "done", "cooling", "heating", "holding", "alert"].includes(this._items?.state) || this._items?.cold || this._items?.building || this._items?.festive || this._items?.dry || this._items?.timer?.state === "active") {
@@ -893,6 +900,90 @@ export class PowerDeviceCard extends RcCard {
     // Off the page (another view, a conditional card hidden): the popup closes, doing nothing.
     if (this._tmOutside) window.removeEventListener("click", this._tmOutside, true);
     this._tmOpen = false;
+    if (this._pwOutside) {
+      window.removeEventListener("click", this._pwOutside, true);
+      window.removeEventListener("keydown", this._pwOutside, true);
+    }
+    clearTimeout(this._pwTimer);
+    this._pwAsk = this._pwNote = null;
+  }
+
+  // The power button, by `power_button_mode`: switch at once, ask first, or switch and say so once Home Assistant took
+  // the command.
+  _power(m) {
+    const service = m.switchOn ? "turn_off" : "turn_on";
+    const mode = this._config.power_button_mode;
+    if (mode === "confirm") {
+      this._tmOpen = false;
+      this._pwAsk = { id: m.switchId, service };
+      this._redraw();
+      this.shadowRoot.querySelector('[data-k="pw-no"]')?.focus?.({ preventScroll: true });
+    } else if (mode === "inform") this._pwInform(m.switchId, service, m.name);
+    else this._pwSend(m.switchId, service);
+  }
+
+  _pwSend(id, service) {
+    return rcCall(this._hass, id.split(".")[0], service, { entity_id: id });
+  }
+
+  async _pwInform(id, service, name) {
+    if (this._pwBusy) return;
+    this._pwBusy = true;
+    try {
+      await this._hass.callService(id.split(".")[0], service, { entity_id: id });
+      if (this.isConnected === false) return;
+      this._pwNote = this._t("power_sent", { action: this._t(service), name });
+      clearTimeout(this._pwTimer);
+      this._pwTimer = setTimeout(() => {
+        this._pwNote = null;
+        this._redraw();
+      }, PD_NOTE_MS);
+      this._redraw();
+    } catch {
+      // Home Assistant shows the error itself.
+    } finally {
+      this._pwBusy = false;
+    }
+  }
+
+  _pwClose(send = false) {
+    const ask = this._pwAsk;
+    if (!ask) return;
+    this._pwAsk = null;
+    if (send) this._pwSend(ask.id, ask.service);
+    this._redraw();
+  }
+
+  _redraw() {
+    this._sig = null;
+    this._render();
+  }
+
+  // At the top of the card: the question of the power button, or what was just sent. The question goes when the plug
+  // was switched meanwhile: it would ask for what is already done.
+  _pwPopup(m) {
+    const ask = this._pwAsk;
+    if (ask && (ask.id !== m.switchId || ask.service !== (m.switchOn ? "turn_off" : "turn_on"))) this._pwAsk = null;
+    if (this._pwAsk) {
+      const action = this._t(ask.service);
+      const [open, close] = { fr: ["", "\u202f?"], es: ["¿", "?"], el: ["", ";"] }[this._lang()] || ["", "?"];
+      const text = rcEsc(`${m.name} · ${open}${action}${close}`);
+      return `
+      <div class="tpop ask" role="dialog" aria-label="${text}">
+        <div class="tph">${pdIcon(PD_SVG.power)}<span>${text}</span></div>
+        <div class="tcs"><button class="tp" data-k="pw-no">${rcEsc(this._t("pw_cancel"))}</button><button class="tp yes" data-k="pw-yes">${rcEsc(action)}</button></div>
+      </div>`;
+    }
+    return this._pwNote ? `
+      <div class="tpop ask" role="status"><div class="tph">${pdIcon(PD_SVG.power)}<span>${rcEsc(this._pwNote)}</span></div></div>` : "";
+  }
+
+  _bindPwPopup(root) {
+    for (const [k, send] of [["pw-no", false], ["pw-yes", true]])
+      root.querySelector(`[data-k="${k}"]`)?.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._pwClose(send);
+      }, this._on);
   }
 
   _tmClose() {
@@ -1147,7 +1238,8 @@ export class PowerDeviceCard extends RcCard {
     const graph = this._graph(m);
     const season = this._season(m);
     const tm = m.timer;
-    const parts = [tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, m.humid?.v, m.rhTarget, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, season, m.switchId, m.switchOn, m.offPeakBad, banner, night, c.image, this._dark(), minute];
+    const popup = this._pwPopup(m);
+    const parts = [popup, tm?.state, tm && Math.ceil((tm.left || 0) / 60000), tm?.total, !!this._tmOpen, m.none, m.state, m.alert, m.phase, m.mode, m.target, m.model, m.temp?.v, m.temp2?.v, m.humid?.v, m.rhTarget, this._label(m), m.kind, m.name, m.sub, m.watts, m.raw, tiles, this._chips(m), graph, season, m.switchId, m.switchOn, m.offPeakBad, banner, night, c.image, this._dark(), minute];
     if (!this._changed(parts)) return;
     this._holdHeight();
     const pill = m.none ? "" : this._label(m);
@@ -1188,7 +1280,7 @@ export class PowerDeviceCard extends RcCard {
         ${pic}<button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(m.bare && !m.timer ? "" : this._line(m))}</span></button>
         ${control}
       </div>${m.offPeakBad ? `<div class="warn" role="note">${rcEsc(this._t("off_peak_bad", { v: m.offPeakBad }))}</div>` : ""}`;
-    this._paint(this._lvl(m), head + readout + graph + season + this._tmPopup(m), tiles.map((t) => this._tile(t)).join(""));
+    this._paint(this._lvl(m), head + readout + graph + season + this._tmPopup(m) + popup, tiles.map((t) => this._tile(t)).join(""));
     this._fitPill();
   }
 
@@ -1205,8 +1297,9 @@ export class PowerDeviceCard extends RcCard {
     root.querySelector(".rv")?.addEventListener("click", () => rcMoreInfo(this, m.id), this._on);
     root.querySelector(".pw")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      rcCall(this._hass, m.switchId.split(".")[0], m.switchOn ? "turn_off" : "turn_on", { entity_id: m.switchId });
+      this._power(m);
     }, this._on);
+    this._bindPwPopup(root);
     for (const el of root.querySelectorAll('[data-k^="tm-"]')) {
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
@@ -1279,6 +1372,12 @@ export class PowerDeviceCard extends RcCard {
     .tpop { position: absolute; z-index: 3; top: 8px; left: 8px; right: 8px; box-sizing: border-box; padding: 10px 12px; border-radius: 14px;
             display: flex; flex-direction: column; gap: 10px; background: var(--card-background-color, var(--ha-card-background, #fff));
             border: 1px solid var(--divider-color, rgba(127,127,127,.25)); box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+    /* The power button's question and message; a mini card without its banner grows to hold them. */
+    .tpop.ask .tph span { overflow-wrap: anywhere; }
+    .tpop.ask .tcs { justify-content: flex-end; gap: 8px; }
+    .tpop.ask .tp { padding: 9px 16px; }
+    .tp.yes { color: color-mix(in srgb, var(--c) 55%, var(--primary-text-color, #212121)); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+    ha-card:has(> .mini .tpop.ask) { min-height: 124px; }
     .tph { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
     .tph > svg { width: 18px; height: 18px; flex: none; color: var(--c); }
     .tph span { flex: 1; min-width: 0; }

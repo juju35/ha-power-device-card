@@ -49,6 +49,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
   { name: "target_humidity", selector: { number: { min: 20, max: 90, step: 1, mode: "box", unit_of_measurement: "%" } } },
   ...rcBooleans(...booleans),
+  { name: "power_button_mode", selector: { select: { mode: "dropdown", options: ["immediate", "confirm", "inform"].map((value) => ({ value, label: rcT(PD_I18N, lang, `power_mode_${value}`) })) } } },
   { name: "active_color", selector: { ui_color: {} } },
   {
     name: "illustration_theme",

@@ -2322,3 +2322,49 @@ test("active_color: a running appliance in a colour of its own, names and CSS co
   assert.equal(card._items.state, "running");
   assert.match(card.shadowRoot.innerHTML, /stop-color="#2e9d5a"/);
 });
+
+test("power_button_mode: at once by default, asked first, or told once sent", async () => {
+  const popup = (card) => card.shadowRoot.innerHTML.match(/<div class="tpop ask"[\s\S]*?<\/div>\s*<\/div>/)?.[0];
+  const off = ["switch", "turn_off", { entity_id: "switch.fryer" }];
+  for (const [tag, button, extra] of [["power-device-card", ".pw", {}], ["power-device-mini-card", ".pw.sm", {}], ["power-device-mini-card", ".pw.sm", { illustration: false }]]) {
+    const open = async (config, language = "en") => {
+      const hass = makeHass({ history: HISTORY, language, locale: { language } });
+      const card = make(tag, { ...FRYER, title: "Fryer", ...extra, ...config }, hass);
+      await settle();
+      card._redraw();
+      return [card, hass];
+    };
+    const [plain, h0] = await open({});
+    click(plain, button);
+    assert.equal(popup(plain), undefined, tag);
+    assert.deepEqual(json(h0.calls), [off]);
+
+    const [ask, h1] = await open({ power_button_mode: "confirm" });
+    click(ask, button);
+    assert.match(popup(ask), /role="dialog" aria-label="Fryer · Turn off\?"/);
+    assert.deepEqual(json(h1.calls), [], "nothing sent before the answer");
+    ask._pwClose();
+    assert.equal(popup(ask), undefined);
+    assert.deepEqual(json(h1.calls), []);
+    click(ask, button);
+    ask._pwClose(true);
+    assert.deepEqual(json(h1.calls), [off]);
+    assert.equal(popup(ask), undefined);
+    // Switched meanwhile: the question goes. Off the page: too.
+    click(ask, button);
+    h1.states["switch.fryer"] = { ...h1.states["switch.fryer"], state: "off" };
+    ask.hass = { ...h1 };
+    assert.equal(popup(ask), undefined);
+    click(ask, button);
+    ask.disconnectedCallback();
+    assert.equal(ask._pwAsk, null);
+
+    const [tell, h2] = await open({ power_button_mode: "inform" });
+    click(tell, button);
+    click(tell, button);
+    await settle();
+    assert.deepEqual(json(h2.calls), [off], "a second tap waits for the first");
+    assert.match(popup(tell), /role="status"[\s\S]*Command sent · Turn off · Fryer/);
+    clearTimeout(tell._pwTimer);
+  }
+});
