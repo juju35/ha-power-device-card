@@ -1,6 +1,6 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
 import { PD_AUTO_OFF_MIN, PD_BREW_MIN, PD_BUILDING_ICONS, PD_CONTACTOR_MS, PD_COOK_MIN, PD_COOK_W, PD_CUT_MS, PD_DAY_MS, PD_DEHUMID_W, PD_DONE_MS, PD_FROST_C, PD_GAPS, PD_HISTORY_MS, PD_KIND_ICONS, PD_LONG_RUN_MIN, PD_MIN_HEAT_MS, PD_MODEL_ICONS, PD_MODEL_LABELS, PD_NET_W, PD_SEASON, PD_SEASON_MS, PD_SILENT_MS, PD_TANK_MS, PD_TANK_RH, PD_TARGET_RH, PD_TIMER_PRESETS, PD_TIMER_STEP_MIN, PD_TREE_W, PD_WARM_AFTER_MIN, PD_WATER_HISTORY_MS, PD_WEEK_MS, PD_WINE_MAX_C, pdColor, pdHms, pdHmsOut } from "./core.js";
-import { PD_SVG, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
+import { PD_SVG, pdArt, pdDur, pdIcon, pdPower, pdRoom, pdSame, pdScene } from "./illustration.js";
 
 export class PowerDeviceCard extends RcCard {
   static tag = "power-device-card";
@@ -1178,9 +1178,11 @@ export class PowerDeviceCard extends RcCard {
         : "";
     const control = m.timer && c.show_controls !== false ? this._tmButton(m, power) : power;
     // `image`: the user's own picture beside the big reading, only without the illustrated header (the banner always
-    // keeps the drawn appliance; the compact mini card shows none).
+    // keeps the drawn appliance; the compact mini card shows none). `auto`: the drawn appliance, large.
     const img = !banner && typeof c.image === "string" ? c.image.trim() : "";
-    const pic = img ? `<div class="pic${m.state === "idle" || m.state === "offline" ? " dim" : ""}" aria-hidden="true"><img src="${rcEsc(img)}" alt=""></div>` : "";
+    const pic = img === "auto"
+      ? `<div class="pic drawn" aria-hidden="true">${pdArt({ ...this._sceneOf(m), night: this._night(), uid: this._id(), animate: this._animate() })}</div>`
+      : img ? `<div class="pic${m.state === "idle" || m.state === "offline" ? " dim" : ""}" aria-hidden="true"><img src="${rcEsc(img)}" alt=""></div>` : "";
     const readout = `
       <div class="rd">
         ${pic}<button class="rv" title="${rcEsc(m.raw)}"><span class="big">${rcEsc(big[0])}</span><span class="u">${rcEsc(big[1])}</span><span class="rl">${rcEsc(m.bare && !m.timer ? "" : this._line(m))}</span></button>
@@ -1248,6 +1250,9 @@ export class PowerDeviceCard extends RcCard {
     .pic { flex: none; width: 64px; height: 64px; display: flex; align-items: flex-end; justify-content: center; }
     .pic img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; }
     .pic.dim img { opacity: .75; }
+    .pic.drawn { box-sizing: border-box; width: 132px; height: 104px; padding: 6px; border-radius: 14px; align-items: center; background: color-mix(in srgb, var(--primary-text-color, #212121) 7%, transparent); }
+    .pic.drawn svg { display: block; width: 100%; height: 100%; }
+    @container (max-width: 340px) { .pic.drawn { width: 96px; height: 78px; padding: 4px; } }
     /* The plug's switch: no filled button (ha-* charter) — a see-through face with a 1 px outline at 18 % of the text
        colour, a light accent tint on hover; on, its outline, its icon in the state's colour. border-box: same size. */
     .pw { all: unset; box-sizing: border-box; flex: none; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;

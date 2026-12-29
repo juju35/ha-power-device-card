@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.0 - 2026-12-29
+
+### Features
+- **Overview**: a tile unfolds with its appliance drawn large beside the power, in the state it is in. On the full card without its illustrated header (`illustration: false`), `image: auto` does the same.
+- The picture of a plug can be chosen from House Card (1.12.0 or later), among all the appliances and their models.
+
 ## 1.17.0 - 2026-12-29
 
 ### Features

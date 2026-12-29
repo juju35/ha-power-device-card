@@ -295,7 +295,7 @@ entities:
 | `navigation_path` | string | | A tap on the header opens this dashboard path |
 | `kind` | string | `auto` | The appliance (see the table above); `auto` finds it from the name |
 | `model` | string | `auto` | Both: a fridge's, a freezer's, a coffee maker's, a radiator's, a water heater's, a rice cooker's, an oven's, a fan's, an e-bike's or an outbuilding's look — `single`, `combi`, `american`, `multi_door`, `wine`; `drawers`, `chest`; `espresso`, `filter`; `column`, `oil`, `towel`; `vertical`, `horizontal`; `rice`, `multicooker`; `built_in`, `freestanding`; `fan`, `ac`; `bike`, `scooter`; `shed`, `workshop`, `studio`, `pool_house`; `auto` finds it from the name |
-| `image` | string | | Both: your own picture of the appliance (`/local/…`, a URL), shown only without the illustrated header (`illustration: false`) — beside the big reading on the full card, at the right of the row on the mini card (the round icon kept); it never replaces the banner's drawing |
+| `image` | string | | Both: your own picture of the appliance (`/local/…`, a URL), shown only without the illustrated header (`illustration: false`) — beside the big reading on the full card, at the right of the row on the mini card (the round icon kept); it never replaces the banner's drawing. Full card: `auto` shows the drawn appliance there, large, as in a tile unfolded on the overview |
 | `switch` | string | the plug's | The switch that turns the appliance on and off |
 | `timer` | entity | | Both: a `timer` entity — its countdown around the power button, set from the card (see [Auto-off timer](#auto-off-timer)) |
 | `timer_presets` | list | `[15, 30, 60, 120]` | YAML: the timer popup's presets, in minutes (up to 6) |

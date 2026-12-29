@@ -1025,6 +1025,9 @@ export const pdScene = ({ kind, state, active = "", night, uid, animate, dx = 0,
   return `${defs}${pdRoom(PD_ROOM[kind] || "wall", night)}<g${dx ? ` transform="translate(${-dx} 0)"` : ""}>${halo}${thing}</g>`;
 };
 
+// The appliance alone, cut close: on a tile, in a list to choose from, large beside its reading.
+export const pdArt = (opts) => `<svg viewBox="82 0 116 90" aria-hidden="true">${pdScene({ animate: false, ...opts, bare: true })}</svg>`;
+
 // Whether a name already says the kind ("Air fryer" and "Air fryer"): the subtitle does not repeat it.
 export const pdSame = (a, b) => {
   const n = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[^\p{L}\p{N}]/gu, "");

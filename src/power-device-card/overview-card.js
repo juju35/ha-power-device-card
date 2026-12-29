@@ -3,7 +3,7 @@
 // total, its plug's button, and the full card unfolded by a tap.
 import { PowerDeviceCard } from "./card.js";
 import { PD_ACCENTS, PD_MODEL_LABELS, pdColor } from "./core.js";
-import { PD_SVG, pdIcon, pdPower, pdScene } from "./illustration.js";
+import { PD_SVG, pdArt, pdIcon, pdPower } from "./illustration.js";
 
 // Never turned off with the others: what keeps food cold, and what the home relies on.
 const PD_KEEP_ON = new Set(["fridge", "freezer", "homelab", "network_switch"]);
@@ -16,7 +16,6 @@ const pdShort = (name, area) => {
   const rest = area && name.toLowerCase().startsWith(`${area.toLowerCase()} `) ? name.slice(area.length + 1).trim() : "";
   return rest ? rest[0].toUpperCase() + rest.slice(1) : name;
 };
-const pdArt = (opts) => `<svg viewBox="82 0 116 90" aria-hidden="true">${pdScene({ ...opts, animate: false, bare: true })}</svg>`;
 
 export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
   static tag = "power-device-overview-card";
@@ -27,6 +26,16 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
     .ovpic svg { display: block; width: 100%; height: 100%; }
     .ovall.sure { color: var(--error-color, #db4437); border-color: currentColor; }
     .banner .ovall.sure { color: #fff; background: var(--error-color, #db4437); }`;
+
+  // For a page that builds this card for a room and lets the picture of each plug be chosen: every kind, then its other
+  // models, as the `kind` and `model` of its entry, named in `language` and drawn.
+  static pictures({ language = "en", night = false } = {}) {
+    const draw = (kind, model, label) => ({ kind, ...(model && { model }), label, art: pdArt({ state: "standby", kind, model: model || pdModelOf(kind, "auto", ""), night, uid: `p${kind}${model || ""}` }) });
+    return PD_KINDS.flatMap((kind) => {
+      const name = rcT(PD_I18N, language, `k_${kind}`);
+      return [draw(kind, "", name), ...(PD_MODELS[kind] || []).filter(([v]) => v !== pdModelOf(kind, "auto", "")).map(([v]) => draw(kind, v, `${name} · ${rcT(PD_I18N, language, `m_${v}`)}`))];
+    });
+  }
 
   static getStubConfig() {
     return {};
@@ -198,7 +207,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
   _full({ conf, name }) {
     const { hidden, name: own, ...rest } = conf;
     const { language, animations } = this._config;
-    return ["power-device-card", { ...rest, title: own || name, illustration: false, animations, ...(language ? { language } : {}) }];
+    return ["power-device-card", { image: "auto", ...rest, title: own || name, illustration: false, animations, ...(language ? { language } : {}) }];
   }
 
   _act({ m }) {

@@ -66,7 +66,7 @@ test("a single appliance is its own card, unfolded with its own options", () => 
   const card = make({ entities: [{ entity: "sensor.fryer_power", name: "Crisps", threshold: 50 }] });
   assert.doesNotMatch(html(card), /class="ovt/);
   assert.match(html(card), />Crisps</);
-  assert.deepEqual(json(card._full(card._items[0])), ["power-device-card", { entity: "sensor.fryer_power", threshold: 50, title: "Crisps", illustration: false, animations: true }]);
+  assert.deepEqual(json(card._full(card._items[0])), ["power-device-card", { image: "auto", entity: "sensor.fryer_power", threshold: 50, title: "Crisps", illustration: false, animations: true }]);
   assert.match(html(make({ area: "laundry" })), /No power sensor found/);
 });
 
@@ -225,4 +225,34 @@ live("the button of a tile is round and its icon in its middle, on a phone too",
   });
   assert.ok(seen.length >= 3);
   assert.deepEqual([...new Set(seen)], ["40,40,true,true"]);
+});
+
+test("a tile unfolds with its appliance drawn large, the user's own picture kept", () => {
+  const full = (conf) => {
+    const card = make({ entities: [{ entity: "sensor.fryer_power", ...conf }, "sensor.tv_power"], illustration: false });
+    const [tag, config] = card._full(card._items[0]);
+    const el = new pd.cards[tag]();
+    el.setConfig(config);
+    el.hass = home();
+    return html(el);
+  };
+  assert.match(full({}), /class="pic drawn"[^>]*><svg/);
+  assert.doesNotMatch(full({}), /src="auto"/);
+  assert.match(full({ image: "/local/fryer.png" }), /<img src="\/local\/fryer.png"/);
+  assert.doesNotMatch(full({ image: "/local/fryer.png" }), /pic drawn/);
+  const mini = new pd.cards["power-device-mini-card"]();
+  mini.setConfig({ entity: "sensor.fryer_power", illustration: false, image: "auto" });
+  mini.hass = home();
+  assert.doesNotMatch(html(mini), /src="auto"/);
+});
+
+test("the pictures a page can offer for a plug: every kind and its other models, in its language", () => {
+  const all = pd.cards["power-device-overview-card"].pictures({ language: "fr" });
+  const of = (kind, model) => all.filter((c) => c.kind === kind && c.model === model);
+  assert.equal(of("network_switch").length, 1);
+  assert.equal(of("fridge").length, 1);
+  assert.equal(of("fridge", "wine").length, 1);
+  assert.equal(of("fridge", "single").length, 0);
+  assert.ok(all.every((c) => /^<svg/.test(c.art) && c.label && !/undefined|[km]_/.test(c.label)));
+  assert.equal(new Set(all.map((c) => c.label)).size, all.length);
 });
