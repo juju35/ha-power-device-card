@@ -1,6 +1,6 @@
 // ── Overview: one tile a device ──────────────────────────────────────────────
 // What the overviews of the ha-* cards have in common: a tile for each device, one of them unfolded into its full card
-// under the header, and nothing but that device when there is only one. `rcOverview(Base)` adds it to a card class; the
+// under its row, and nothing but that device when there is only one. `rcOverview(Base)` adds it to a card class; the
 // subclass says what a device is:
 //   _entryIds()        the entities found when `entities` is not set
 //   _item(conf)        a tile: { id, conf, name, state, tone, art, on, na, level, sig… } — `sig` is all that is shown of it
@@ -9,10 +9,11 @@
 //   _full(item)        the full card of a device: [tag, config]
 //   _act(item)         what the button of a tile does
 import { rcEsc, rcMoreInfo } from "./helpers.js";
-import { rcIsOwn } from "./in-place-redraw.js";
 import { rcOutside, watchOutside } from "./overviews.js";
 
 export const OV_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+// The tiles keep their places this long after they moved or the card was touched: never under a finger about to tap again.
+const OV_STEADY_MS = 60000;
 // The gaps of the grid are never empty: with an odd number of tiles on two columns, the last one takes the row.
 export const ovWide = (n, cols) => (cols === 2 && n % 2 ? n - 1 : -1);
 // An item of `entities`: an ID, or an object with its own options.
@@ -28,8 +29,12 @@ export const rcOverview = (Base) =>
     constructor() {
       super();
       this._fold = watchOutside(this, (ev) => {
-        if (this._opened && rcOutside(this, ev)) this._unfold(null);
+        if (this._opened && rcOutside(this, ev) && this._panelSeen()) this._unfold(null);
       });
+      const touched = () => {
+        this._settled = Date.now();
+      };
+      for (const type of ["pointerdown", "pointermove", "keydown"]) this.addEventListener?.(type, touched, { capture: true, passive: true });
     }
 
     connectedCallback() {
@@ -44,12 +49,12 @@ export const rcOverview = (Base) =>
       this._opened = null;
       this._detail?.remove();
       this._detail = null;
-      this._sig = null;
+      this._sig = this._places = null;
     }
 
     setConfig(config) {
       if (config.entities != null && !Array.isArray(config.entities)) throw new Error("`entities` must be a list");
-      this._opened = null;
+      this._opened = this._places = null;
       super.setConfig(config);
     }
 
@@ -78,10 +83,29 @@ export const rcOverview = (Base) =>
       return by ? items.sort(by) : items;
     }
 
-    _ovTile(x, wide) {
+    _render() {
+      if (!this._config || !this._hass || !this.shadowRoot) return;
+      this._items = this._steady(this._collect());
+      this._draw(this._items);
+    }
+
+    // The items in the order they had for a while after a move or a touch, and as long as one is unfolded. Then, or when a
+    // device comes or goes, the one worked out from their states.
+    _steady(items) {
+      const now = Date.now();
+      const old = this._places;
+      const by = new Map(items.map((x) => [x.id, x]));
+      if (old && old.length === items.length && old.every((id) => by.has(id)) && (this._opened || now - this._settled < OV_STEADY_MS)) return old.map((id) => by.get(id));
+      const places = items.map((x) => x.id);
+      if (old && places.join() !== old.join()) this._settled = now;
+      this._places = places;
+      return items;
+    }
+
+    _ovTile(x, wide, place) {
       const open = this._opened === x.id;
       const label = rcEsc(`${x.name} · ${x.state}`);
-      return `<div class="ovt${x.on ? " on" : ""}${x.na ? " na" : ""}${open ? " sel" : ""}${wide ? " wide" : ""}" data-id="${rcEsc(x.id)}" style="--t:${rcEsc(x.tone)}">
+      return `<div class="ovt${x.on ? " on" : ""}${x.na ? " na" : ""}${open ? " sel" : ""}${wide ? " wide" : ""}" data-id="${rcEsc(x.id)}" style="--t:${rcEsc(x.tone)};order:${place}">
         <button class="hit" data-k="o-${rcEsc(x.id)}" aria-expanded="${open}" aria-label="${label}" title="${label}"></button>
         <div class="ovr">${x.art}<span class="ovx"><span class="ovn">${rcEsc(x.name)}</span><span class="ovs">${rcEsc(x.state)}</span></span></div>${this._ovBar(x)}</div>`;
     }
@@ -101,7 +125,7 @@ export const rcOverview = (Base) =>
         const lone = items.length === 1;
         const wide = ovWide(items.length, cols);
         const head = !items.length ? this._none() : lone ? this._single(items[0]) : this._header(items);
-        this._paint(items.some((x) => x.on) ? "on" : "off", head, lone ? "" : items.map((x, i) => this._ovTile(x, i === wide)).join(""), " ov");
+        this._paint(items.some((x) => x.on) ? "on" : "off", head, lone ? "" : items.map((x, i) => this._ovTile(x, i === wide, i)).join(""), " ov");
         this._fitPill?.();
       }
       this._fillPanel(items.find((x) => x.id === this._opened));
@@ -113,6 +137,7 @@ export const rcOverview = (Base) =>
     }
 
     // The full card of the open device, made once and kept while it stays open: in-place redraws leave it alone.
+    // Right after its tile in the order of the grid, which fills the rest of the tile's row with the next ones.
     _fillPanel(item) {
       const box = this.shadowRoot.querySelector("ha-card");
       if (this._detail && (!item || this._detail._ovKey !== JSON.stringify(item.conf))) {
@@ -140,17 +165,26 @@ export const rcOverview = (Base) =>
         this._detail = panel;
       }
       this._detail.style.setProperty("--t", item.tone);
-      if (!rcIsOwn(box.querySelector(":scope > .ovp"))) box.insertBefore(this._detail, box.querySelector(":scope > .grid"));
+      const grid = box.querySelector(":scope > .grid");
+      if (this._detail.parentNode !== (grid || box)) (grid || box).append(this._detail);
+      const place = grid ? (this._items || []).indexOf(item) : "";
+      if (this._detail.style.order !== String(place)) this._detail.style.order = place;
       this._detail._ovCard.hass = this._hass;
     }
 
-    // Opens a device, or folds it back; the keyboard goes back to its tile.
+    // A click elsewhere leaves a panel scrolled out above alone: folded, it would move what is on screen.
+    _panelSeen() {
+      return !this._detail?.getBoundingClientRect || this._detail.getBoundingClientRect().bottom > 0;
+    }
+
+    // Opens a device, or folds it back; the keyboard goes back to its tile. The page only goes down, for a panel under its end.
     _unfold(id) {
       const from = this._opened;
       this._opened = id;
       this._sig = null;
       this._render();
-      if (id) this._detail?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+      // Once drawn: <ha-card> has no height before.
+      if (id) globalThis.requestAnimationFrame?.(() => this._detail?.getBoundingClientRect().bottom > window.innerHeight && this._detail.scrollIntoView({ block: "nearest", behavior: "smooth" }));
       else if (from && !this._byPointer) this.shadowRoot.querySelector(`[data-k="o-${CSS.escape(from)}"]`)?.focus({ preventScroll: true });
     }
 
@@ -231,7 +265,7 @@ export const rcOverview = (Base) =>
   };
 
 export const OV_STYLES = `
-  ha-card.ov > .grid { gap: 8px; margin-top: 12px; }
+  ha-card.ov > .grid { gap: 8px; margin-top: 12px; grid-auto-flow: dense; }
   .ovt { position: relative; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 10px;
          border-radius: 10px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
   .ovt.wide { grid-column: 1 / -1; }
@@ -255,7 +289,8 @@ export const OV_STYLES = `
   .ovb:not([role]) { cursor: default; pointer-events: none; }
   .ovb.void { opacity: .5; }
   .wide .ovb.void { display: none; }
-  .ovp { position: relative; margin-top: 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 60%, transparent);
+  /* Under its row; the margin shows its tile above it when the page scrolls to it. */
+  .ovp { grid-column: 1 / -1; min-width: 0; scroll-margin: 150px 0 12px; position: relative; border-radius: 12px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 60%, transparent);
          --ha-card-background: transparent; --ha-card-box-shadow: none; --ha-card-border-width: 0; --ov-close: 36px; }
   .ovclose { all: unset; box-sizing: border-box; position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
              cursor: pointer; color: var(--secondary-text-color); }

@@ -9,6 +9,8 @@ import { PD_SVG, pdIcon, pdPower, pdScene } from "./illustration.js";
 const PD_KEEP_ON = new Set(["fridge", "freezer", "homelab"]);
 // A second tap turns everything off, within this time (ms).
 const PD_SURE_MS = 5000;
+// But not the second click of a double click.
+const PD_GUARD_MS = 400;
 // The name on a tile, without the room's in front of it: the header says it.
 const pdShort = (name, area) => {
   const rest = area && name.toLowerCase().startsWith(`${area.toLowerCase()} `) ? name.slice(area.length + 1).trim() : "";
@@ -116,14 +118,14 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
       if (room && !x.conf.name) x.name = pdShort(x.name, room.name);
       x.share = total ? x.watts / total : 0;
       x.art = `<span class="ovpic">${x.pic}</span>`;
-      x.sig = [x.name, x.area?.name, x.state, x.label, x.tone, x.pic, Math.round(x.share * 100), Math.round(x.watts), x.m.today, x.m.switchOn, x.m.switchId];
+      x.sig = [x.name, x.area?.name, x.state, x.label, x.tone, x.pic, Math.round(x.share * 100), Math.round(x.watts), x.m.today == null ? null : this._kwh(x.m.today), x.m.switchOn, x.m.switchId];
     }
     return items;
   }
 
   // A tile is its drawing, its name and its reading, with the button of its plug.
-  _ovTile(x, wide) {
-    return super._ovTile(x, wide).replace('</div><div class="ovb', () => `${this._button(x)}</div><div class="ovb`);
+  _ovTile(x, wide, place) {
+    return super._ovTile(x, wide, place).replace('</div><div class="ovb', () => `${this._button(x)}</div><div class="ovb`);
   }
 
   // A fridge has none: turned off by mistake, it would spoil what it holds. Its full card has one.
@@ -216,11 +218,13 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
 
   // Everything off takes two taps: a computer or a screen may be among them.
   _all() {
+    if (this._sure && Date.now() - this._sureAt < PD_GUARD_MS) return;
     clearTimeout(this._sureTimer);
     if (this._sure) {
       const ids = this._offs(this._items);
       if (ids.length) rcCall(this._hass, "homeassistant", "turn_off", { entity_id: ids });
     } else {
+      this._sureAt = Date.now();
       this._sureTimer = setTimeout(() => {
         this._sure = false;
         this._render();

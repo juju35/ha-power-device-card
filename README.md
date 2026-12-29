@@ -125,7 +125,7 @@ The appliance's kind decides its illustration and its room; it is found from the
 
 `custom:power-device-overview-card` — The appliances of `entities`, else those on the smart plugs of `area`, else of the whole home, one tile each (a power meter with no switch is added in `entities`).
 
-- **On a tile**: the appliance drawn in its state, its power (or its state when it draws nothing), its share of the total as a bar, and its plug's button; a tap on the rest unfolds the **full card** under the header, folded back by its cross, a second tap or a click elsewhere; a long press opens its dialog
+- **On a tile**: the appliance drawn in its state, its power (or its state when it draws nothing), its share of the total as a bar, and its plug's button; a tap on the rest unfolds the **full card** under its row, folded back by its cross, a second tap or a click elsewhere; a long press opens its dialog
 - **In order**: what draws the most first, or the order of `entities` when it is given
 - **Illustrated header**: the appliance that draws the most in its room (an alert comes first), how many are running, their total power and energy today, and a button that turns them all off, in two taps; `illustration: false` for the plain header
 - **Never by mistake**: a fridge and a freezer have no button on their tile, and neither they, a homelab nor an appliance with `always_on: true` are turned off with the others
@@ -342,7 +342,7 @@ The options of the overview (`both` above is the full card and the mini card; an
 | `entities` | list | the smart plugs found | The appliances shown, by their power sensor or their switch. An item is an entity id, or an object with `entity` and its options: `name`, `kind`, `model`, `hidden: true` (kept in the list, not shown), `always_on: true` (never turned off with the others), `threshold`, `price`… |
 | `exclude` | list | | Appliances left out of the ones found (YAML only) |
 | `title` | string | the room's name | Card title |
-| `sort` | string | `power`, or `config` with `entities` | `power` (what draws the most first), `config` (the order of the list), `name` or `state` (what is running first) |
+| `sort` | string | `power`, or `config` with `entities` | `power` (what draws the most first), `config` (the order of the list), `name` or `state` (what is running first). The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |
 | `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
 | `illustration`, `illustration_theme`, `animations`, `language` | | | As above |
 

@@ -106,10 +106,14 @@ export const rcOverviewEditor = ({ card, fields, helpers, domains, options, choi
       return listed.length ? listed : this._probe()._collect().map((x) => x.conf);
     }
 
-    // The card itself, never shown: it names and draws the devices.
+    // The card itself, never shown: it names and draws the devices. Configured again only for another configuration.
     _probe(config = this._config) {
       const probe = (this._card ||= document.createElement(card.tag));
-      probe.setConfig({ ...config });
+      if (probe._ovFor !== config) {
+        probe._hass = null;
+        probe.setConfig({ ...config });
+        probe._ovFor = config;
+      }
       probe._hass = this._hass;
       return probe;
     }
