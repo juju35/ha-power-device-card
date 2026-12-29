@@ -758,6 +758,28 @@ export class PowerDeviceCard extends RcCard {
     return this._t(this._lvl(m) === "on" ? "st_plug_on" : `st_${m.state}`);
   }
 
+  // What the drawing of the appliance shows of its state.
+  _sceneOf(m) {
+    return {
+      kind: m.kind,
+      state: this._lvl(m),
+      active: this._active,
+      model: m.model,
+      door: m.alert === "door" || (m.building && m.doorSince != null),
+      win: m.building && m.windowSince != null,
+      frost: m.alert === "frost",
+      phase: m.phase,
+      cooling: m.cooling,
+      temp: m.temp ? `${Math.round(m.temp.v)}°` : m.humid ? `${Math.round(m.humid.v)}%` : "",
+      hot: m.alert === "warm",
+      clock: m.kind === "microwave" ? pdClock(this._lang()) : "",
+      lcd: m.kind === "rice_cooker" ? this._cookLcd(m) : m.kind === "oven" ? this._ovenLcd(m) : "",
+      speed: m.speed,
+      alarm: m.alert === "no_heat" || m.alert === "tank",
+      art: m.oven || m.hob,
+    };
+  }
+
   // The illustrated header: the badge (the appliance's icon, in the state's colour), the title and `sub` on the room's
   // wall at the left, the appliance in its room at the right, a 10 px ground strip edge to edge.
   _banner(m, sub, night, pill = "", act = "") {
@@ -775,28 +797,7 @@ export class PowerDeviceCard extends RcCard {
       : "";
     const scene = m.none
       ? pdRoom(room, night)
-      : pdScene({
-          kind: m.kind,
-          state: this._lvl(m),
-          active: this._active,
-          night,
-          uid: this._id(),
-          animate: this._animate(),
-          dx,
-          model: m.model,
-          door: m.alert === "door" || (m.building && m.doorSince != null),
-          win: m.building && m.windowSince != null,
-          frost: m.alert === "frost",
-          phase: m.phase,
-          cooling: m.cooling,
-          temp: m.temp ? `${Math.round(m.temp.v)}°` : m.humid ? `${Math.round(m.humid.v)}%` : "",
-          hot: m.alert === "warm",
-          clock: m.kind === "microwave" ? pdClock(this._lang()) : "",
-          lcd: m.kind === "rice_cooker" ? this._cookLcd(m) : m.kind === "oven" ? this._ovenLcd(m) : "",
-          speed: m.speed,
-          alarm: m.alert === "no_heat" || m.alert === "tank",
-          art: m.oven || m.hob,
-        });
+      : pdScene({ ...this._sceneOf(m), night, uid: this._id(), animate: this._animate(), dx });
     return `
       <div class="banner r-${room}${night ? " night" : ""}">
         <div class="head${nav ? " nav" : ""}"${nav ? ' role="link" tabindex="0"' : ""}${m.sub ? ` title="${rcEsc(m.sub)}"` : ""}>
@@ -1223,6 +1224,8 @@ export class PowerDeviceCard extends RcCard {
     ha-card.lvl-standby { --c: #4f7fd6; }
     ha-card.lvl-on      { --c: var(--rc-ok); }
     ha-card.lvl-idle, ha-card.lvl-offline { --c: var(--rc-idle); }
+    /* Unfolded in the overview, whose close button stands at the end of the header; alone there, the overview is its header. */
+    .head { display: var(--ov-head, flex); padding-right: var(--ov-close, 0); }
     .tt { flex: 1 1 0; min-width: 5ch; display: flex; flex-direction: column; }
     .tt .title { flex: none; }
     .subt { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.16.0 - 2026-12-29
+
+### Features
+- **Power Device Overview** (`custom:power-device-overview-card`): the appliances on the smart plugs of a room (`area`), of a list (`entities`) or of the whole home, one illustrated tile each: what each one draws, its share of the total and its plug's button. A tap on the rest of the tile unfolds the full card under its row.
+- What draws the most comes first, or the order of the list. The header is illustrated like the other cards' (`illustration: false` for the plain one), with how many appliances are running, their total power and their energy today, and a button that turns them all off in two taps — never a fridge, a freezer, a homelab or an appliance with `always_on: true`.
+- A room with a **single appliance** gets that appliance's own header, with its button, rather than a list of one.
+- Its visual editor lists the appliances: drag them in the order you want, tap a picture to choose another appliance or model, hide one with its eye.
+- The page never jumps: a card unfolds under the row of its tile, and the tiles keep their places for a minute after they moved or the card was touched.
+
 ## 1.15.1 - 2026-12-27
 
 ### Fixes

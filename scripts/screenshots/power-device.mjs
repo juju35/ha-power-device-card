@@ -1,7 +1,7 @@
 // Renders the power device cards with mock appliances and saves the README screenshots.
 // Usage: npm install && npm run build && node scripts/screenshots/power-device.mjs
 import { pair, shoot } from "./harness.mjs";
-import { setup, wsFor } from "./mock.mjs";
+import { setup, setupRoom, wsFor, wsForRoom } from "./mock.mjs";
 
 // Stills: animations: false draws the steam, drums and LEDs at a fixed moment, so a capture only changes when the card does.
 const still = (file, s) => pair(file, { ...s, config: { animations: false, ...s.config } });
@@ -117,4 +117,20 @@ await shoot({
   ],
   setup,
   ws: wsFor,
+});
+// The overview: a room (pd-overview-room), its plain header (pd-overview-plain), an appliance unfolded (pd-overview-open),
+// a room with a single one (pd-overview-single, pd-overview-single-plain).
+const ROOM = { scenes: ["radiator", "tv", "fridge", "tree", "kettle", "pc"], off: { kettle: "off" } };
+await shoot({
+  prefix: "pd-overview",
+  tag: "power-device-overview-card",
+  shots: [
+    ...still("room", ROOM),
+    ...still("plain", { ...ROOM, config: { illustration: false } }),
+    ...still("open", { ...ROOM, open: '[data-k="o-sensor.tv_power"]' }),
+    ...still("single", { scenes: ["tv"] }),
+    ...still("single-plain", { scenes: ["tv"], config: { illustration: false } }),
+  ],
+  setup: setupRoom,
+  ws: wsForRoom,
 });

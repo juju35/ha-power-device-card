@@ -92,7 +92,7 @@ export const load = () => {
   return vm.runInContext(
     `${code}
     ({ RcCard, RC_I18N, PD_I18N, PD_KINDS, PD_MODELS, rcLang, Date, pdFind, pdDevices, pdAnalyse, pdPoints, pdPrice, pdCostOf, pdKindOf, pdClock, pdCookPhases, pdOvenPhases, pdHob, pdHobZones, pdBakePhase, pdPlacePill, pdTextWidth, pdSpeed, pdQuiet, pdModelOf, pdSeason, pdSeasonDays, pdOffPeak, pdOffPeakHours, pdOffPeakBad, pdHours, pdMergeWindows, pdOffPeakEntity, pdOnSpans, pdSpans, pdCover, pdGaps, pdMissed, customElements, window,
-       cards: Object.fromEntries(${JSON.stringify([...cards, "power-device-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
+       cards: Object.fromEntries(${JSON.stringify([...cards, "power-device-mini-card", "power-device-overview-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );
 };

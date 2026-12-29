@@ -32,6 +32,7 @@ An illustrated Lovelace card for **any appliance on a smart plug or a power mete
 |---|---|---|
 | [Power device](#power-device) | `custom:power-device-card` | The appliance illustrated, its power and state, the 24-hour curve, three tiles, its cycles and the plug's switch. |
 | [Power device mini](#power-device-mini) | `custom:power-device-mini-card` | The same appliance on its illustrated banner: the state, the power and today's energy, a zoom to the full card. |
+| [Power device overview](#power-device-overview) | `custom:power-device-overview-card` | The appliances of a room or of the home, one illustrated tile each: what they draw, their button, unfolded into their full card. |
 
 | Running | Done | Standby | Mini |
 |---|---|---|---|
@@ -119,6 +120,26 @@ The appliance's kind decides its illustration and its room; it is found from the
 ### Power device mini
 
 `custom:power-device-mini-card` — The appliance on the same 90 px illustrated banner (two lines with `illustration: false`): the state and the live power as the status pill after the name (*Cooling · 96 W*, *Door open · 110 W*, *Heating · 980 W*…), then a fridge's, a freezer's or a radiator's temperature (and its target) or a dehumidifier's humidity (and its target), how long it has run or since it finished, and today's energy as chips. The **zoom** button (top right) opens the full card in place, a click anywhere else folds it back (`zoom: false` removes the button). With a `switch`, the banner keeps the name and the status pill and the readings move to two lines under it — the figure and the state's line, then today's energy — with the plug's on / off button at their right, like the other mini cards (`show_controls: false` removes the button and puts the chips back on the banner). With `illustration: false`, your own picture (`image`) shows at the right of the row, before the on / off button, in a rounded square in the state's tint, the round icon staying at the left; with the banner, it is not shown (the banner always keeps its drawing).
+
+### Power device overview
+
+`custom:power-device-overview-card` — The appliances of `entities`, else those on the smart plugs of `area`, else of the whole home, one tile each (a power meter with no switch is added in `entities`).
+
+- **On a tile**: the appliance drawn in its state, its power (or its state when it draws nothing), its share of the total as a bar, and its plug's button; a tap on the rest unfolds the **full card** under its row, folded back by its cross, a second tap or a click elsewhere; a long press opens its dialog
+- **In order**: what draws the most first, or the order of `entities` when it is given
+- **Illustrated header**: the appliance that draws the most in its room (an alert comes first), how many are running, their total power and energy today, and a button that turns them all off, in two taps; `illustration: false` for the plain header
+- **Never by mistake**: a fridge and a freezer have no button on their tile, and neither they, a homelab nor an appliance with `always_on: true` are turned off with the others
+- **A single appliance** gets a header of its own, with its button, rather than a list of one
+
+| Overview | Unfolded | A single appliance |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-room.png" alt="The appliances of a living room" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-open.png" alt="The TV unfolded" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-single.png" alt="The only appliance of a room" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-room-dark.png" alt="The appliances of a living room, dark theme" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-open-dark.png" alt="The TV unfolded, dark theme" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-single-dark.png" alt="The only appliance of a room, dark theme" width="400"> |
+
+| `illustration: false` | A single appliance, `illustration: false` |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-plain.png" alt="The overview without its picture" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-single-plain.png" alt="A single appliance without its picture" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-plain-dark.png" alt="The overview without its picture, dark theme" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-single-plain-dark.png" alt="A single appliance without its picture, dark theme" width="400"> |
 
 ## Supported integrations
 
@@ -246,6 +267,22 @@ timer_presets: [30, 60, 90]
 # On a phone dashboard
 type: custom:power-device-mini-card
 entity: sensor.kettle_power
+
+# The appliances of the living room
+type: custom:power-device-overview-card
+area: living_room
+
+# The appliances of a list, in its order
+type: custom:power-device-overview-card
+title: Kitchen
+entities:
+  - sensor.oven_power
+  - entity: sensor.old_fridge_power
+    name: Spare fridge
+    kind: fridge
+    model: american
+  - entity: sensor.router_power
+    always_on: true
 ```
 
 | Option | Type | Default | Description |
@@ -296,6 +333,18 @@ entity: sensor.kettle_power
 | `show_controls` | boolean | `true` | The plug's switch |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
+
+The options of the overview (`both` above is the full card and the mini card; an item of `entities` takes any option of the full card, which its unfolded card then has too):
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `area` | string | the whole home | The room whose smart plugs are shown |
+| `entities` | list | the smart plugs found | The appliances shown, by their power sensor or their switch. An item is an entity id, or an object with `entity` and its options: `name`, `kind`, `model`, `hidden: true` (kept in the list, not shown), `always_on: true` (never turned off with the others), `threshold`, `price`… |
+| `exclude` | list | | Appliances left out of the ones found (YAML only) |
+| `title` | string | the room's name | Card title |
+| `sort` | string | `power`, or `config` with `entities` | `power` (what draws the most first), `config` (the order of the list), `name` or `state` (what is running first). The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |
+| `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
+| `illustration`, `illustration_theme`, `animations`, `language` | | | As above |
 
 ### Auto-off timer
 
