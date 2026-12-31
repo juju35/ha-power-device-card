@@ -3,6 +3,7 @@
 // total, its plug's button, and the full card unfolded by a tap.
 import { PowerDeviceCard } from "./card.js";
 import { PD_ACCENTS, PD_MODEL_LABELS, pdColor } from "./core.js";
+import { pdPowerMode } from "./editor.js";
 import { PD_SVG, pdArt, pdIcon, pdPower } from "./illustration.js";
 
 // Never turned off with the others: what keeps food cold, and what the home relies on.
@@ -19,11 +20,13 @@ const pdShort = (name, area) => {
 
 export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
   static tag = "power-device-overview-card";
-  static defaults = { illustration: true, illustration_theme: "auto", columns: 2, animations: true };
+  static defaults = { illustration: true, illustration_theme: "auto", columns: 2, animations: true, power_button_mode: "immediate" };
   static styles = `${PowerDeviceCard.styles}${OV_STYLES}
     /* A plate behind the drawing: a dark appliance still shows on a dark card. */
     .ovpic { flex: none; box-sizing: border-box; width: 60px; height: 52px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--primary-text-color, #212121) 9%, transparent); }
     .ovpic svg { display: block; width: 100%; height: 100%; }
+    /* The question of a tile stands on it. */
+    ha-card.ov > .tpop { top: var(--at, 8px); }
     .ovall.sure { color: var(--error-color, #db4437); border-color: currentColor; }
     .banner .ovall.sure { color: #fff; background: var(--error-color, #db4437); }`;
 
@@ -77,7 +80,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
         this._render();
       };
     }
-    self._config = { ...PowerDeviceCard.defaults, ...own, title: name };
+    self._config = { ...PowerDeviceCard.defaults, power_max_age: this._config.power_max_age, ...own, title: name };
     self._ownThreshold = own.threshold != null && own.threshold !== "";
     self._active = pdColor(own.active_color);
     return PowerDeviceCard.prototype._collect.call(self);
@@ -134,7 +137,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
   }
 
   _look() {
-    return [this._night(), this._dark(), this._sure];
+    return [this._night(), this._dark(), this._sure, this._pwPopup()];
   }
 
   _icon(m) {
@@ -199,30 +202,78 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
     return wrap(`${hit}<div class="ovr">${x.art}<span class="ovx"><span class="trow"><span class="title">${rcEsc(x.name)}</span>${pill}</span>${sub ? `<span class="subt">${rcEsc(sub)}</span>` : ""}</span>${this._button(x)}</div>`);
   }
 
+  // The question of a tile's button or of the header's, or what was just sent. It goes once answered otherwise: the plug
+  // switched meanwhile, nothing left to turn off.
+  _pwPopup() {
+    const ask = this._pwAsk;
+    const items = this._items || [];
+    const x = ask && !ask.all && items.find((i) => i.m.switchId === ask.id);
+    if (ask && (ask.all ? !this._offs(items).length : !x || ask.service !== (x.m.switchOn ? "turn_off" : "turn_on"))) this._pwAsk = null;
+    return this._pwDialog(ask?.all ? this._title(items) : x?.name, ask && this._t(ask.all ? "turn_all_off" : ask.service));
+  }
+
+  _moves() {
+    return this._config.power_max_age != null || (Array.isArray(this._items) && this._items.some((x) => x.conf.power_max_age != null));
+  }
+
+  _bindAfter(root) {
+    super._bindAfter(root);
+    this._bindPwPopup(root);
+  }
+
+  // The popup on the tile it is about, whole in the card: at its top, it would be out of sight in a long list.
+  _pwPlace() {
+    const box = this.shadowRoot.querySelector("ha-card");
+    const pop = box?.querySelector?.(".tpop");
+    if (!pop?.getBoundingClientRect) return;
+    const tile = this._pwAt && [...box.querySelectorAll(".ovt")].find((el) => el.dataset.id === this._pwAt);
+    const card = box.getBoundingClientRect();
+    const top = tile ? tile.getBoundingClientRect().top - card.top : 8;
+    pop.style.setProperty("--at", `${Math.max(8, Math.min(top, card.height - pop.offsetHeight - 8))}px`);
+  }
+
   // The card's colour: the lone appliance's, else running, or an alert's.
-  _paint(level, ...rest) {
+  _paint(level, head, ...rest) {
     const items = this._items;
     const alert = items.some((x) => x.m.state === "alert");
-    super._paint(items.length === 1 ? this._lvl(items[0].m) : alert ? "alert" : level === "on" ? "running" : "idle", ...rest);
+    super._paint(items.length === 1 ? this._lvl(items[0].m) : alert ? "alert" : level === "on" ? "running" : "idle", head + this._pwPopup(), ...rest);
+    this._pwPlace();
   }
 
   _full({ conf, name }) {
     const { hidden, name: own, ...rest } = conf;
-    const { language, animations } = this._config;
-    return ["power-device-card", { image: "auto", ...rest, title: own || name, illustration: false, animations, ...(language ? { language } : {}) }];
+    const { language, animations, power_button_mode, power_max_age } = this._config;
+    return ["power-device-card", { image: "auto", ...(power_button_mode !== "immediate" ? { power_button_mode } : {}), ...(power_max_age != null ? { power_max_age } : {}), ...rest, title: own || name, illustration: false, animations, ...(language ? { language } : {}) }];
   }
 
-  _act({ m }) {
-    rcCall(this._hass, m.switchId.split(".")[0], m.switchOn ? "turn_off" : "turn_on", { entity_id: m.switchId });
+  _act({ id, name, conf, m }) {
+    const service = m.switchOn ? "turn_off" : "turn_on";
+    const mode = conf.power_button_mode || this._config.power_button_mode;
+    this._pwAt = id;
+    if (mode === "confirm") this._pwQuestion({ id: m.switchId, service, key: `a-${id}` });
+    else if (mode === "inform") this._pwInform(m.switchId, service, name);
+    else this._pwSend(m.switchId, service);
   }
 
-  // Everything off takes two taps: a computer or a screen may be among them.
+  // The answer to the header's question turns off what is on by then.
+  _pwSend(id, service) {
+    if (id) return super._pwSend(id, service);
+    const ids = this._offs(this._items);
+    return ids.length ? rcCall(this._hass, "homeassistant", "turn_off", { entity_id: ids }) : undefined;
+  }
+
+  // Everything off takes two taps, or an answer with `power_button_mode: confirm`: a computer or a screen may be among
+  // them.
   _all() {
+    if (this._config.power_button_mode === "confirm") {
+      this._pwAt = null;
+      this._pwQuestion({ all: true, key: "all" });
+      return;
+    }
     if (this._sure && Date.now() - this._sureAt < PD_GUARD_MS) return;
     clearTimeout(this._sureTimer);
     if (this._sure) {
-      const ids = this._offs(this._items);
-      if (ids.length) rcCall(this._hass, "homeassistant", "turn_off", { entity_id: ids });
+      this._pwSend();
     } else {
       this._sureAt = Date.now();
       this._sureTimer = setTimeout(() => {
@@ -239,7 +290,7 @@ const choice = (lang, values, prefix) => ({ select: { mode: "dropdown", options:
 
 export const PowerDeviceOverviewCardEditor = rcOverviewEditor({
   card: PowerDeviceOverviewCard,
-  helpers: ["area", "language"],
+  helpers: ["area", "power_max_age", "language"],
   domains: ["sensor", "switch", "input_boolean"],
   options: ["kind", "model"],
   // The kinds, then the models of the one shown.
@@ -254,6 +305,8 @@ export const PowerDeviceOverviewCardEditor = rcOverviewEditor({
     { name: "sort", selector: choice(lang, ["power", "config", "name", "state"], "sort_") },
     { name: "columns", selector: { number: { min: 1, max: 4, mode: "slider" } } },
     { type: "grid", name: "", schema: ["illustration", "animations"].map((name) => ({ name, selector: { boolean: {} } })) },
+    pdPowerMode(lang),
+    { name: "power_max_age", selector: { number: { min: 0, max: 86400, step: 1, mode: "box", unit_of_measurement: "s" } } },
     { name: "illustration_theme", selector: choice(lang, ["auto", "day", "night"], "ed_theme_") },
     ...rcAdvanced(PD_I18N, lang, "language"),
   ],

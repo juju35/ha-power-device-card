@@ -62,6 +62,95 @@ test("everything off takes two taps, and spares the fridge and what is always on
   assert.doesNotMatch(html(make({ entities: [{ entity: "sensor.fryer_power", always_on: true }, "sensor.fridge_power"] })), /class="ovall/);
 });
 
+test("power_button_mode: the overview asks before a tile's button and before turning everything off (#86)", async () => {
+  const popup = (card) => html(card).match(/<div class="tpop ask"[\s\S]*?<\/div>\s*<\/div>/)?.[0];
+  const off = ["switch", "turn_off", { entity_id: "switch.fryer" }];
+  const fryer = (card) => card._items.find((x) => x.id === "sensor.fryer_power");
+  const open = (config) => {
+    const hass = home();
+    return [make(config, hass), hass];
+  };
+  const [plain, h0] = open();
+  plain._act(fryer(plain));
+  assert.equal(popup(plain), undefined);
+  assert.deepEqual(json(h0.calls), [off]);
+
+  const [ask, h1] = open({ power_button_mode: "confirm" });
+  ask._act(fryer(ask));
+  assert.match(popup(ask), /role="dialog" aria-label="[^"]*fryer · Turn off\?"/i);
+  ask._pwClose();
+  assert.equal(popup(ask), undefined);
+  assert.deepEqual(h1.calls, [], "nothing sent before the answer, nor after Cancel");
+  ask._act(fryer(ask));
+  ask._pwClose(true);
+  assert.deepEqual(json(h1.calls.splice(0)), [off]);
+  // Everything off: one question in place of the two taps, for what is on by the answer.
+  ask._all();
+  assert.match(popup(ask), /Turn (?:all|everything) off\?/i);
+  assert.doesNotMatch(html(ask), /class="ovall sure"/);
+  assert.deepEqual(h1.calls, []);
+  h1.states["switch.tv"] = { ...h1.states["switch.tv"], state: "on" };
+  ask.hass = { ...h1 };
+  ask._pwClose(true);
+  assert.deepEqual(json(h1.calls.splice(0)).map((c) => [c[1], c[2].entity_id.sort()]), [["turn_off", ["switch.fryer", "switch.tv"]]]);
+  // Switched meanwhile: the question goes.
+  ask._act(fryer(ask));
+  h1.states["switch.fryer"] = { ...h1.states["switch.fryer"], state: "off" };
+  ask.hass = { ...h1 };
+  assert.equal(popup(ask), undefined);
+  assert.equal(ask._pwAsk, null);
+  // Its unfolded card asks too.
+  assert.equal(ask._full(fryer(ask))[1].power_button_mode, "confirm");
+
+  // One appliance only.
+  const [one, h2] = open({ entities: [{ entity: "sensor.fryer_power", power_button_mode: "confirm" }, "sensor.tv_power"] });
+  one._act(one._items[1]);
+  assert.equal(h2.calls.length, 1);
+  one._act(one._items[0]);
+  assert.equal(h2.calls.length, 1);
+  assert.ok(popup(one));
+
+  const [tell] = open({ power_button_mode: "inform" });
+  await tell._act(fryer(tell));
+  await new Promise((done) => setTimeout(done, 5));
+  assert.match(popup(tell), /role="status"[\s\S]*Command sent · Turn off/);
+  clearTimeout(tell._pwTimer);
+});
+
+test("power_max_age: an old reading above the threshold is unknown, one below still tells it is off (#86)", () => {
+  const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
+  const read = (config, w, times, tag = "power-device-overview-card") => {
+    const hass = home();
+    hass.states["sensor.fryer_power"] = { ...hass.states["sensor.fryer_power"], state: w, ...times };
+    const card = new pd.cards[tag]();
+    card.setConfig({ type: `custom:${tag}`, ...(tag.includes("overview") ? { entities: ["sensor.fryer_power", "sensor.tv_power"] } : { entity: "sensor.fryer_power" }), ...config });
+    card.hass = hass;
+    return card;
+  };
+  const old = { last_updated: ago(20) };
+  const state = (...args) => {
+    const card = read(...args);
+    const m = card._items.length ? card._items[0].m : card._items;
+    return [m.state, card._label(m), m.watts];
+  };
+  for (const tag of ["power-device-overview-card", "power-device-card", "power-device-mini-card"]) {
+    assert.deepEqual(state({}, "1800", old, tag), ["running", "Running", 1800], `${tag}: no limit by default`);
+    for (const age of [600, "600", "00:10:00", { minutes: 10 }]) assert.deepEqual(state({ power_max_age: age }, "1800", old, tag), ["offline", "Unknown", null], `${tag} ${JSON.stringify(age)}`);
+    for (const age of [0, "", "never", 1800]) assert.equal(state({ power_max_age: age }, "1800", old, tag)[0], "running", `${tag} ${JSON.stringify(age)}`);
+    // Reported again with the same value; nothing drawn; both are certain.
+    assert.equal(state({ power_max_age: 600 }, "1800", { ...old, last_reported: ago(1) }, tag)[0], "running");
+    assert.deepEqual(state({ power_max_age: 600 }, "0", old, tag), ["idle", "Plug on", 0]);
+  }
+  const card = read({ power_max_age: 600 }, "1800", old, "power-device-card");
+  assert.match(html(card), /Last reading 20 min ago/);
+  assert.equal(card._moves(), true);
+  // For one appliance of the overview, whose total leaves it out.
+  const ov = read({ entities: [{ entity: "sensor.fryer_power", power_max_age: 600 }, "sensor.tv_power"] }, "1800", old);
+  assert.equal(ov._items.reduce((s, x) => s + x.watts, 0), 0);
+  assert.equal(ov._full(read({ power_max_age: 600 }, "1800", old)._items[0])[1].power_max_age, undefined);
+  assert.equal(read({ power_max_age: 600 }, "1800", old)._full(ov._items[1])[1].power_max_age, 600);
+});
+
 test("a single appliance is its own card, unfolded with its own options", () => {
   const card = make({ entities: [{ entity: "sensor.fryer_power", name: "Crisps", threshold: 50 }] });
   assert.doesNotMatch(html(card), /class="ovt/);
@@ -255,4 +344,33 @@ test("the pictures a page can offer for a plug: every kind and its other models,
   assert.equal(of("fridge", "single").length, 0);
   assert.ok(all.every((c) => /^<svg/.test(c.art) && c.label && !/undefined|[km]_/.test(c.label)));
   assert.equal(new Set(all.map((c) => c.label)).size, all.length);
+});
+
+test("the question of a tile stands on it, whole in the card, and gives the keyboard back", { skip: !browser && "no Chromium" }, async () => {
+  for (const width of [260, 460]) {
+    const shot = { scenes: ["radiator", "tv", "fridge", "tree", "kettle", "pc"], theme: "light" };
+    const { setupRoom, wsForRoom } = await import("../scripts/screenshots/mock.mjs");
+    const { hass, config, now } = setupRoom(shot, "en");
+    const page = await harness.openPage(browser, { theme: "light", width, ws: wsForRoom(shot), now });
+    await harness.mountCard(page, { tag: "power-device-overview-card", hass, config: { ...config, power_button_mode: "confirm", columns: 1 } });
+    await page.waitForTimeout(300);
+    const out = await page.evaluate(async () => {
+      const el = document.querySelector("#root").firstElementChild;
+      const root = el.shadowRoot;
+      const box = (n) => n.getBoundingClientRect();
+      const last = [...root.querySelectorAll(".ova")].at(-1);
+      const { id } = last.closest(".ovt").dataset;
+      const closed = el.offsetHeight;
+      last.click();
+      for (let n = 0; n < 4; n++) await new Promise(requestAnimationFrame);
+      const pop = box(root.querySelector(".tpop"));
+      const card = box(root.querySelector("ha-card"));
+      const tile = box(root.querySelector(`.ovt[data-id="${id}"]`));
+      const same = el.offsetHeight === closed;
+      root.querySelector('[data-k="pw-no"]').click();
+      return { over: pop.top < tile.bottom && pop.bottom > tile.top, inside: pop.bottom <= card.bottom && pop.top >= card.top, same, focus: root.activeElement?.dataset.k === last.dataset.k };
+    });
+    assert.deepEqual(out, { over: true, inside: true, same: true, focus: true }, `${width} px`);
+    await page.close();
+  }
 });

@@ -1,6 +1,8 @@
 // ── Editor ───────────────────────────────────────────────────────────────────
 import { PowerDeviceCard } from "./card.js";
 
+export const pdPowerMode = (lang) => ({ name: "power_button_mode", selector: { select: { mode: "dropdown", options: ["immediate", "confirm", "inform"].map((value) => ({ value, label: rcT(PD_I18N, lang, `power_mode_${value}`) })) } } });
+
 export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "entity", selector: { entity: { domain: ["sensor", "switch", "input_boolean"] } } },
   { name: "title", selector: { text: {} } },
@@ -21,6 +23,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "timer", selector: { entity: { domain: "timer" } } },
   { name: "threshold", selector: { number: { min: 0, max: 5000, step: 1, mode: "box", unit_of_measurement: "W" } } },
   { name: "standby", selector: { number: { min: 0, max: 500, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
+  { name: "power_max_age", selector: { number: { min: 0, max: 86400, step: 1, mode: "box", unit_of_measurement: "s" } } },
   // A price typed by hand (a sensor id in `price`, from before `price_entity`, keeps its text field).
   typeof config?.price === "string" && /^[a-z_]+\.\w+$/.test(config.price.trim())
     ? { name: "price", selector: { text: {} } }
@@ -49,7 +52,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
   { name: "target_humidity", selector: { number: { min: 20, max: 90, step: 1, mode: "box", unit_of_measurement: "%" } } },
   ...rcBooleans(...booleans),
-  { name: "power_button_mode", selector: { select: { mode: "dropdown", options: ["immediate", "confirm", "inform"].map((value) => ({ value, label: rcT(PD_I18N, lang, `power_mode_${value}`) })) } } },
+  pdPowerMode(lang),
   { name: "active_color", selector: { ui_color: {} } },
   {
     name: "illustration_theme",
@@ -58,7 +61,7 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   ...rcAdvanced(PD_I18N, lang, "language"),
 ];
 
-export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "off_peak", "no_heat_alert", "cook_power", "bake_power", "zones", "max_power", "humidity", "target_humidity", "zoom", "language", "active_color"];
+export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "power_max_age", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "off_peak", "no_heat_alert", "cook_power", "bake_power", "zones", "max_power", "humidity", "target_humidity", "zoom", "language", "active_color"];
 
 export const PowerDeviceCardEditor = rcEditor({
   card: PowerDeviceCard,
