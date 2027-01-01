@@ -93,6 +93,15 @@ test("power_button_mode: the overview asks before a tile's button and before tur
   ask.hass = { ...h1 };
   ask._pwClose(true);
   assert.deepEqual(json(h1.calls.splice(0)).map((c) => [c[1], c[2].entity_id.sort()]), [["turn_off", ["switch.fryer", "switch.tv"]]]);
+  // Home Assistant lost: neither question is left to answer.
+  for (const press of [() => ask._act(fryer(ask)), () => ask._all()]) {
+    press();
+    ask.hass = { ...h1, connected: false };
+    assert.equal(popup(ask), undefined);
+    ask._pwClose(true);
+    assert.deepEqual(h1.calls, []);
+    ask.hass = { ...h1 };
+  }
   // Switched meanwhile: the question goes.
   ask._act(fryer(ask));
   h1.states["switch.fryer"] = { ...h1.states["switch.fryer"], state: "off" };

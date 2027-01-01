@@ -2350,6 +2350,15 @@ test("power_button_mode: at once by default, asked first, or told once sent", as
     ask._pwClose(true);
     assert.deepEqual(json(h1.calls), [off]);
     assert.equal(popup(ask), undefined);
+    // Home Assistant lost: the question goes, its answer sends nothing, and it does not come back by itself (#86).
+    h1.calls.splice(0);
+    click(ask, button);
+    ask.hass = { ...h1, connected: false };
+    assert.equal(popup(ask), undefined);
+    ask._pwClose(true);
+    ask.hass = { ...h1, connected: true };
+    assert.equal(popup(ask), undefined);
+    assert.deepEqual(json(h1.calls), []);
     // Switched meanwhile: the question goes. Off the page: too.
     click(ask, button);
     h1.states["switch.fryer"] = { ...h1.states["switch.fryer"], state: "off" };
