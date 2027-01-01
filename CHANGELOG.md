@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.21.0 - 2027-01-01
 
 ### Features
 - **Radiators**: *At temperature* is said only when the thermostat says so (`hvac_action: idle`) or the room is within a degree of its target. Otherwise a radiator that draws nothing is *At rest*, in grey, and *Off* when its plug is off (#86).
