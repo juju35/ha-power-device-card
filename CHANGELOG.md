@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.20.0 - 2027-01-01
+
+### Features
+- **Overview**: `power_button_mode` works there too. `confirm` asks before a tile's button, on the tile, and before turning everything off; `inform` tells what was sent. For the whole overview, or for one appliance in `entities`. Two taps still turn everything off without it (#86).
+- **`power_max_age`** on the card, the mini card and the overview: a power reading older than this no longer tells the appliance runs, it is *Unknown* with the time since the last reading. No limit by default (#86).
 
 ### Performance
 - The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster. Nothing else changes.

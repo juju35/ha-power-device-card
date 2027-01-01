@@ -133,7 +133,7 @@ The appliance's kind decides its illustration and its room; it is found from the
 - **On a tile**: the appliance drawn in its state, its power (or its state when it draws nothing), its share of the total as a bar, and its plug's button; a tap on the rest unfolds the **full card** under its row, folded back by its cross, a second tap or a click elsewhere; a long press opens its dialog
 - **In order**: what draws the most first, or the order of `entities` when it is given
 - **Illustrated header**: the appliance that draws the most in its room (an alert comes first), how many are running, their total power and energy today, and a button that turns them all off, in two taps; `illustration: false` for the plain header
-- **Never by mistake**: a fridge and a freezer have no button on their tile, and neither they, a homelab, a network switch nor an appliance with `always_on: true` are turned off with the others
+- **Never by mistake**: a fridge and a freezer have no button on their tile, and neither they, a homelab, a network switch nor an appliance with `always_on: true` are turned off with the others. `power_button_mode: confirm` asks before switching one of them, or all of them
 - **A single appliance** gets a header of its own, with its button, rather than a list of one
 
 | Overview | Unfolded | A single appliance |
@@ -145,6 +145,11 @@ The appliance's kind decides its illustration and its room; it is found from the
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-plain.png" alt="The overview without its picture" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-single-plain.png" alt="A single appliance without its picture" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-plain-dark.png" alt="The overview without its picture, dark theme" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-single-plain-dark.png" alt="A single appliance without its picture, dark theme" width="400"> |
+
+| Confirmation (`power_button_mode: confirm`) |
+|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-confirm.png" alt="The question before a TV is turned off" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-power-device-card/main/screenshots/pd-overview-confirm-dark.png" alt="The question before a TV is turned off, dark theme" width="400"> |
 
 ## Supported integrations
 
@@ -336,7 +341,8 @@ entities:
 | `show_graph` | boolean | `true` | The 24-hour curve |
 | `animations` | boolean | `true` | Steam, drums, fans and LEDs |
 | `show_controls` | boolean | `true` | The plug's switch |
-| `power_button_mode` | string | `immediate` | Both: what the power button does — `immediate` (switches at once), `confirm` (asks first, in a popup at the top of the card; Cancel, Escape or a tap elsewhere sends nothing) or `inform` (switches at once, then says so for 5 seconds once Home Assistant took the command) |
+| `power_button_mode` | string | `immediate` | Both, and the overview: what the power button does — `immediate` (switches at once), `confirm` (asks first, in a popup at the top of the card; Cancel, Escape or a tap elsewhere sends nothing) or `inform` (switches at once, then says so for 5 seconds once Home Assistant took the command). On the overview, `confirm` also asks before turning everything off, in place of the second tap; an item of `entities` can have its own |
+| `power_max_age` | number / string | — (no limit) | Both, and the overview: seconds (or `HH:MM:SS`) past which a power reading no longer tells the appliance runs. An older reading at or above `threshold` makes it **Unknown**, with how long ago it was read, and is left out of the totals; a lower one still counts, a plug that stays at 0 W sending nothing new. The age is that of `last_reported` when the dashboard has it, else of `last_updated`, which only moves when the value changes: leave it unset for a sensor that reports on change only |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
 
@@ -351,7 +357,7 @@ The options of the overview (`both` above is the full card and the mini card; an
 | `sort` | string | `power`, or `config` with `entities` | `power` (what draws the most first), `config` (the order of the list), `name` or `state` (what is running first). The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |
 | `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
 | `fold` | boolean / `auto` | — | Folds the card on its header, with the button of the mini cards: `true` folded, `false` unfolded, `auto` unfolded when an appliance is running, or something is wrong. A single device then has the header of a list. Not set, nothing folds. **YAML only** |
-| `illustration`, `illustration_theme`, `animations`, `language` | | | As above |
+| `illustration`, `illustration_theme`, `animations`, `power_button_mode`, `power_max_age`, `language` | | | As above |
 
 ### Auto-off timer
 

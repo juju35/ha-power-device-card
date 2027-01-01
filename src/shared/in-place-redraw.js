@@ -77,7 +77,9 @@ export const rcMorphChildren = (from, to) => {
     const k = newKey(n);
     let match = k != null ? (keyed.get(k) ?? null) : null;
     if (k == null) {
-      while (cursor < old.length && (used.has(old[cursor]) || oldKey(old[cursor]) != null)) cursor++;
+      // The blanks around a part that is gone (a popup) do not hide the element that came after it.
+      const skip = (o) => used.has(o) || oldKey(o) != null || (n.nodeType === 1 && o.nodeType === 3);
+      while (cursor < old.length && skip(old[cursor])) cursor++;
       if (old[cursor]?.nodeName === n.nodeName) match = old[cursor++];
     }
     if (match && !used.has(match)) {

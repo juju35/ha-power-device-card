@@ -209,11 +209,17 @@ export class PowerDeviceCard extends RcCard {
     const threshold = own ? Number(c.threshold) : PD_FESTIVE.has(kind) ? PD_TREE_W : PD_DRY.has(kind) ? PD_DEHUMID_W : PD_NETWORK.has(kind) ? PD_NET_W : 10;
     const gap = (c.cycle_gap != null && Number(c.cycle_gap) >= 0 ? Number(c.cycle_gap) : (PD_GAPS[kind] ?? 1)) * 60000;
     const standbyAt = Number(c.standby) >= 0 ? Number(c.standby) : 1;
-    const watts = pst && !rcUnavailable(pst) ? pdWatts(pst) : null;
+    const read = pst && !rcUnavailable(pst) ? pdWatts(pst) : null;
     // A switched-off plug draws nothing, whatever its sensor last said.
     const switchedOff = sst?.state === "off";
-    const w = switchedOff ? 0 : watts;
     const now = Date.now();
+    // A reading older than `power_max_age` no longer tells the appliance runs: dropped, the state is unknown. Below the
+    // threshold it is kept, a plug whose power stays at 0 W sending nothing new.
+    const maxAge = pdSpan(c.power_max_age);
+    const readAt = maxAge != null ? pdReadAt(pst) : null;
+    const stale = !switchedOff && readAt != null && read >= threshold && now - readAt > maxAge;
+    const watts = stale ? null : read;
+    const w = switchedOff ? 0 : watts;
     const midnight = new Date(now).setHours(0, 0, 0, 0);
     // A water heater with off-peak hours and its alert: 72 hours of history, its switch's with it, to tell a night it
     // did not heat; else 24 hours.
@@ -240,7 +246,7 @@ export class PowerDeviceCard extends RcCard {
     const bare = !pst && !!sst && !rcUnavailable(sst);
     let state;
     if (bare) state = "idle";
-    else if (!pst || (rcUnavailable(pst) && !switchedOff)) state = "offline";
+    else if (!pst || stale || (rcUnavailable(pst) && !switchedOff)) state = "offline";
     else if (w >= on || (last && w != null && now - last.end < gap)) state = "running";
     // Done for 15 minutes once the cycle is over — after its pauses when they are that long (a bread maker's).
     else if (last && now - last.end < (gap >= PD_DONE_MS ? gap + PD_DONE_MS : PD_DONE_MS) && last.end - last.start >= 60000) state = "done";
@@ -271,6 +277,7 @@ export class PowerDeviceCard extends RcCard {
       bare,
       raw: pst ? h.formatEntityState?.(pst) || pst.state : "",
       watts: bare ? null : w,
+      stale: stale ? readAt : null,
       threshold,
       series,
       peak: a?.peak ?? null,
@@ -656,6 +663,7 @@ export class PowerDeviceCard extends RcCard {
   // The status pill's words.
   _label(m) {
     if (m.state === "alert") return this._t(`al_${m.alert}`);
+    if (m.stale) return this._t("st_unknown");
     if (this._lvl(m) === "on" && !m.building && !(m.water && m.offPeakEnded)) return this._t("st_plug_on");
     if (m.festive) return this._t(m.state === "running" ? "st_lit" : `st_${m.state}`);
     if (m.onOff && m.state === "running") return this._t("st_on");
@@ -703,7 +711,7 @@ export class PowerDeviceCard extends RcCard {
   }
 
   _icon(m) {
-    if (m.state === "offline") return "mdi:power-plug-off-outline";
+    if (m.state === "offline" && !m.stale) return "mdi:power-plug-off-outline";
     if (m.alert === "no_heat") return "mdi:water-boiler-alert";
     return (m.building && PD_BUILDING_ICONS[m.model]) || PD_MODEL_ICONS[m.model] || PD_KIND_ICONS[m.kind] || "mdi:power-plug-outline";
   }
@@ -718,6 +726,7 @@ export class PowerDeviceCard extends RcCard {
     const now = Date.now();
     // A running timer says when the appliance turns off (an alert still comes first).
     if (m.timer && m.timer.state !== "idle" && m.timer.left != null && m.state !== "alert") return this._tmLine(m.timer);
+    if (m.stale && m.state !== "alert") return this._t("reading_ago", { d: pdDur(now - m.stale) });
     if (m.state === "alert" && m.building) {
       if (m.alert === "door") return m.doorSince ? this._t("door_for", { d: pdDur(now - m.doorSince) }) : this._t("al_door");
       if (m.alert === "window") return m.windowSince ? this._t("window_for", { d: pdDur(now - m.windowSince) }) : this._t("al_window");
@@ -880,11 +889,17 @@ export class PowerDeviceCard extends RcCard {
     window.addEventListener("keydown", this._pwOutside, true);
     // The durations ("Running for 18 min") move on by the minute.
     this._tick ??= setInterval(() => {
-      if (["running", "done", "cooling", "heating", "holding", "alert"].includes(this._items?.state) || this._items?.cold || this._items?.building || this._items?.festive || this._items?.dry || this._items?.timer?.state === "active") {
+      if (this._moves()) {
         this._sig = null;
         this._render();
       }
     }, 60000);
+  }
+
+  // Whether time alone changes what is shown.
+  _moves() {
+    const m = this._items;
+    return ["running", "done", "cooling", "heating", "holding", "alert"].includes(m?.state) || !!(m?.cold || m?.building || m?.festive || m?.dry || m?.stale) || m?.timer?.state === "active" || this._config?.power_max_age != null;
   }
 
   disconnectedCallback() {
@@ -915,11 +930,16 @@ export class PowerDeviceCard extends RcCard {
     const mode = this._config.power_button_mode;
     if (mode === "confirm") {
       this._tmOpen = false;
-      this._pwAsk = { id: m.switchId, service };
-      this._redraw();
-      this.shadowRoot.querySelector('[data-k="pw-no"]')?.focus?.({ preventScroll: true });
+      this._pwQuestion({ id: m.switchId, service });
     } else if (mode === "inform") this._pwInform(m.switchId, service, m.name);
     else this._pwSend(m.switchId, service);
+  }
+
+  // Cancel has the focus: Enter pressed twice sends nothing.
+  _pwQuestion(ask) {
+    this._pwAsk = ask;
+    this._redraw();
+    this.shadowRoot.querySelector('[data-k="pw-no"]')?.focus?.({ preventScroll: true });
   }
 
   _pwSend(id, service) {
@@ -954,7 +974,7 @@ export class PowerDeviceCard extends RcCard {
     // Answered from the popup: the keyboard goes back to the power button, not to the top of the page.
     const inside = this.shadowRoot.activeElement?.dataset?.k?.startsWith("pw-");
     this._redraw();
-    if (inside) this.shadowRoot.querySelector('[data-k="power"]')?.focus?.({ preventScroll: true });
+    if (inside) this.shadowRoot.querySelector(`[data-k="${CSS.escape(ask.key || "power")}"]`)?.focus?.({ preventScroll: true });
   }
 
   _redraw() {
@@ -967,18 +987,21 @@ export class PowerDeviceCard extends RcCard {
   _pwPopup(m) {
     const ask = this._pwAsk;
     if (ask && (ask.id !== m.switchId || ask.service !== (m.switchOn ? "turn_off" : "turn_on"))) this._pwAsk = null;
+    return this._pwDialog(m.name, ask && this._t(ask.service));
+  }
+
+  _pwDialog(name, action) {
     if (this._pwAsk) {
-      const action = this._t(ask.service);
       const [open, close] = { fr: ["", "\u202f?"], es: ["¿", "?"], el: ["", ";"] }[this._lang()] || ["", "?"];
-      const text = rcEsc(`${m.name} · ${open}${action}${close}`);
+      const text = rcEsc(`${name} · ${open}${action}${close}`);
       return `
-      <div class="tpop ask" role="dialog" aria-label="${text}">
+      <div class="tpop ask" data-key="popup" role="dialog" aria-label="${text}">
         <div class="tph">${pdIcon(PD_SVG.power)}<span>${text}</span></div>
         <div class="tcs"><button class="tp" data-k="pw-no">${rcEsc(this._t("pw_cancel"))}</button><button class="tp yes" data-k="pw-yes">${rcEsc(action)}</button></div>
       </div>`;
     }
     return this._pwNote ? `
-      <div class="tpop ask" role="status"><div class="tph">${pdIcon(PD_SVG.power)}<span>${rcEsc(this._pwNote)}</span></div></div>` : "";
+      <div class="tpop ask" data-key="popup" role="status"><div class="tph">${pdIcon(PD_SVG.power)}<span>${rcEsc(this._pwNote)}</span></div></div>` : "";
   }
 
   _bindPwPopup(root) {
@@ -1033,7 +1056,7 @@ export class PowerDeviceCard extends RcCard {
     if (tm.state !== "idle") ctl.push(btn("cancel", "close", this._t("tm_cancel")));
     const head = tm.state === "idle" || tm.left == null ? this._t("tm_idle") : this._tmLine(tm);
     return `
-      <div class="tpop" role="dialog" aria-label="${rcEsc(this._t("tm_title"))}">
+      <div class="tpop" data-key="popup" role="dialog" aria-label="${rcEsc(this._t("tm_title"))}">
         <div class="tph">${pdIcon(PD_SVG.hourglass)}<span>${rcEsc(head)}</span><button class="tc tx" data-k="tm-close" aria-label="${rcEsc(this._t("tm_close"))}" title="${rcEsc(this._t("tm_close"))}">${pdIcon(PD_SVG.close)}</button></div>
         <div class="tps">${list.map((n) => `<button class="tp" data-k="tm-p${n}" data-m="${n}">${rcEsc(n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${String(n % 60).padStart(2, "0")}` : ""}`)}</button>`).join("")}</div>
         ${ctl.length ? `<div class="tcs">${ctl.join("")}</div>` : ""}

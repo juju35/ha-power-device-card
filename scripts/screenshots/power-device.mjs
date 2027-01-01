@@ -122,6 +122,7 @@ await shoot({
   ws: wsFor,
 });
 // The overview: a room (pd-overview-room), its plain header (pd-overview-plain), an appliance unfolded (pd-overview-open),
+// the question of a button (pd-overview-confirm),
 // a room with a single one (pd-overview-single, pd-overview-single-plain).
 const ROOM = { scenes: ["radiator", "tv", "fridge", "tree", "kettle", "pc"], off: { kettle: "off" } };
 await shoot({
@@ -131,6 +132,7 @@ await shoot({
     ...still("room", ROOM),
     ...still("plain", { ...ROOM, config: { illustration: false } }),
     ...still("open", { ...ROOM, open: '[data-k="o-sensor.tv_power"]' }),
+    ...still("confirm", { ...ROOM, config: { power_button_mode: "confirm" }, open: '[data-k="a-sensor.tv_power"]' }),
     ...still("single", { scenes: ["tv"] }),
     ...still("single-plain", { scenes: ["tv"], config: { illustration: false } }),
   ],

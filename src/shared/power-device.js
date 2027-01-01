@@ -400,6 +400,20 @@ export const pdPrice = (v) => {
   const n = Number.parseFloat(v.trim().replace(/\s/g, "").replace(",", "."));
   return Number.isFinite(n) ? n : null;
 };
+// A duration given as a number of seconds, "HH:MM:SS" or { hours, minutes, seconds }: in ms, null when there is none.
+export const pdSpan = (v) => {
+  let s = null;
+  if (typeof v === "number") s = v;
+  else if (typeof v === "string" && v.trim()) s = v.trim().split(":").reduce((n, part) => n * 60 + Number(part), 0);
+  else if (v && typeof v === "object") s = Number(v.days || 0) * 86400 + Number(v.hours || 0) * 3600 + Number(v.minutes || 0) * 60 + Number(v.seconds || 0);
+  return Number.isFinite(s) && s > 0 ? s * 1000 : null;
+};
+// When a sensor last reported: `last_reported` when the dashboard has it (the same value again counts), else its last
+// change.
+export const pdReadAt = (st) => {
+  const at = Date.parse(st?.last_reported || st?.last_updated || "");
+  return Number.isFinite(at) ? at : null;
+};
 // A power in W, an energy in kWh, whatever the sensor's unit.
 export const pdWatts = (st) => {
   const v = pdNum(st);
