@@ -216,7 +216,7 @@ export const rcOverview = (Base) =>
       this._sig = null;
       this._render();
       // Once drawn: <ha-card> has no height before.
-      if (id) globalThis.requestAnimationFrame?.(() => this._detail?.getBoundingClientRect().bottom > window.innerHeight && this._detail.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+      if (id) globalThis.requestAnimationFrame?.(() => this._detail?.getBoundingClientRect().bottom > window.innerHeight && this._detail.scrollIntoView({ block: "nearest", behavior: this._plStill ? "auto" : "smooth" }));
       else if (from && !this._byPointer) this.shadowRoot.querySelector(`[data-k="o-${CSS.escape(from)}"]`)?.focus({ preventScroll: true });
     }
 
