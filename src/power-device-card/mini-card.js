@@ -25,7 +25,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     const night = banner && this._night();
     const minute = Math.floor(Date.now() / 60000);
     const popup = this._pwPopup(m);
-    if (!this._changed(["mini", popup, m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.alert, m.phase, m.model, m.temp?.v, m.target, m.humid?.v, m.rhTarget, m.watts, m.today, m.kind, m.name, m.sub, m.switchId, m.switchOn, banner, night, this._config.image, this._dark(), minute])) return;
+    if (!this._changed(["mini", popup, m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.rest, m.alert, m.phase, m.model, m.temp?.v, m.target, m.humid?.v, m.rhTarget, m.watts, m.today, m.kind, m.name, m.sub, m.switchId, m.switchOn, banner, night, this._config.image, this._dark(), minute])) return;
     this._holdHeight();
     const chip = (text, dim) => `<button class="r pill${dim ? " dim" : ""}" data-id="${rcEsc(m.id || "")}" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></button>`;
     // A dehumidifier's room humidity and its target (68 % → 55 %), like a fridge's temperature.

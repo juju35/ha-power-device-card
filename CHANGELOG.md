@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.21.0 - 2027-01-01
+
+### Features
+- **Radiators**: *At temperature* is said only when the thermostat says so (`hvac_action: idle`) or the room is within a degree of its target. Otherwise a radiator that draws nothing is *At rest*, in grey, and *Off* when its plug is off (#86).
+- **`power_max_age`**: for a radiator or a water heater, an old reading below the threshold is *Unknown* too, as its thermostat may have started heating again since (#86).
+
 ## 1.20.2 - 2027-01-01
 
 ### Fixes
