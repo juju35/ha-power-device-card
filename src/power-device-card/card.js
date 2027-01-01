@@ -935,6 +935,13 @@ export class PowerDeviceCard extends RcCard {
     else this._pwSend(m.switchId, service);
   }
 
+  // Home Assistant lost: the question goes, its answer would be sent late, or to an appliance switched meanwhile. Once
+  // it is back, the button is to be pressed again.
+  set hass(hass) {
+    if (hass?.connected === false) this._pwAsk = null;
+    super.hass = hass;
+  }
+
   // Cancel has the focus: Enter pressed twice sends nothing.
   _pwQuestion(ask) {
     this._pwAsk = ask;
@@ -970,7 +977,7 @@ export class PowerDeviceCard extends RcCard {
     const ask = this._pwAsk;
     if (!ask) return;
     this._pwAsk = null;
-    if (send) this._pwSend(ask.id, ask.service);
+    if (send && this._hass?.connected !== false) this._pwSend(ask.id, ask.service);
     // Answered from the popup: the keyboard goes back to the power button, not to the top of the page.
     const inside = this.shadowRoot.activeElement?.dataset?.k?.startsWith("pw-");
     this._redraw();

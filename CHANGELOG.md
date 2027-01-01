@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.2 - 2027-01-01
+
+### Fixes
+- **`power_button_mode: confirm`**: the question goes when the connection to Home Assistant is lost, and nothing is sent. Once it is back, the button is to be pressed again (#86).
+
 ## 1.20.1 - 2027-01-01
 
 ### Fixes
