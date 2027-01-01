@@ -995,13 +995,13 @@ export class PowerDeviceCard extends RcCard {
       const [open, close] = { fr: ["", "\u202f?"], es: ["¿", "?"], el: ["", ";"] }[this._lang()] || ["", "?"];
       const text = rcEsc(`${name} · ${open}${action}${close}`);
       return `
-      <div class="tpop ask" role="dialog" aria-label="${text}">
+      <div class="tpop ask" data-key="popup" role="dialog" aria-label="${text}">
         <div class="tph">${pdIcon(PD_SVG.power)}<span>${text}</span></div>
         <div class="tcs"><button class="tp" data-k="pw-no">${rcEsc(this._t("pw_cancel"))}</button><button class="tp yes" data-k="pw-yes">${rcEsc(action)}</button></div>
       </div>`;
     }
     return this._pwNote ? `
-      <div class="tpop ask" role="status"><div class="tph">${pdIcon(PD_SVG.power)}<span>${rcEsc(this._pwNote)}</span></div></div>` : "";
+      <div class="tpop ask" data-key="popup" role="status"><div class="tph">${pdIcon(PD_SVG.power)}<span>${rcEsc(this._pwNote)}</span></div></div>` : "";
   }
 
   _bindPwPopup(root) {
@@ -1056,7 +1056,7 @@ export class PowerDeviceCard extends RcCard {
     if (tm.state !== "idle") ctl.push(btn("cancel", "close", this._t("tm_cancel")));
     const head = tm.state === "idle" || tm.left == null ? this._t("tm_idle") : this._tmLine(tm);
     return `
-      <div class="tpop" role="dialog" aria-label="${rcEsc(this._t("tm_title"))}">
+      <div class="tpop" data-key="popup" role="dialog" aria-label="${rcEsc(this._t("tm_title"))}">
         <div class="tph">${pdIcon(PD_SVG.hourglass)}<span>${rcEsc(head)}</span><button class="tc tx" data-k="tm-close" aria-label="${rcEsc(this._t("tm_close"))}" title="${rcEsc(this._t("tm_close"))}">${pdIcon(PD_SVG.close)}</button></div>
         <div class="tps">${list.map((n) => `<button class="tp" data-k="tm-p${n}" data-m="${n}">${rcEsc(n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${String(n % 60).padStart(2, "0")}` : ""}`)}</button>`).join("")}</div>
         ${ctl.length ? `<div class="tcs">${ctl.join("")}</div>` : ""}

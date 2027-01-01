@@ -346,6 +346,7 @@ test("the pictures a page can offer for a plug: every kind and its other models,
   assert.equal(new Set(all.map((c) => c.label)).size, all.length);
 });
 
+// Tiles made again would move a page scrolled down (the browser anchors its scroll to one of them).
 test("the question of a tile stands on it, whole in the card, and gives the keyboard back", { skip: !browser && "no Chromium" }, async () => {
   for (const width of [260, 460]) {
     const shot = { scenes: ["radiator", "tv", "fridge", "tree", "kettle", "pc"], theme: "light" };
@@ -361,16 +362,19 @@ test("the question of a tile stands on it, whole in the card, and gives the keyb
       const last = [...root.querySelectorAll(".ova")].at(-1);
       const { id } = last.closest(".ovt").dataset;
       const closed = el.offsetHeight;
+      const tiles = [...root.querySelectorAll(".ovt")];
+      const kept = () => tiles.every((n, i) => n === root.querySelectorAll(".ovt")[i]);
       last.click();
       for (let n = 0; n < 4; n++) await new Promise(requestAnimationFrame);
       const pop = box(root.querySelector(".tpop"));
       const card = box(root.querySelector("ha-card"));
       const tile = box(root.querySelector(`.ovt[data-id="${id}"]`));
       const same = el.offsetHeight === closed;
+      const asked = kept();
       root.querySelector('[data-k="pw-no"]').click();
-      return { over: pop.top < tile.bottom && pop.bottom > tile.top, inside: pop.bottom <= card.bottom && pop.top >= card.top, same, focus: root.activeElement?.dataset.k === last.dataset.k };
+      return { over: pop.top < tile.bottom && pop.bottom > tile.top, inside: pop.bottom <= card.bottom && pop.top >= card.top, same, kept: asked && kept(), focus: root.activeElement?.dataset.k === last.dataset.k };
     });
-    assert.deepEqual(out, { over: true, inside: true, same: true, focus: true }, `${width} px`);
+    assert.deepEqual(out, { over: true, inside: true, same: true, kept: true, focus: true }, `${width} px`);
     await page.close();
   }
 });
