@@ -214,10 +214,11 @@ export class PowerDeviceCard extends RcCard {
     const switchedOff = sst?.state === "off";
     const now = Date.now();
     // A reading older than `power_max_age` no longer tells the appliance runs: dropped, the state is unknown. Below the
-    // threshold it is kept, a plug whose power stays at 0 W sending nothing new.
+    // threshold it is kept, a plug whose power stays at 0 W sending nothing new — but for what its own thermostat
+    // switches: it may have started again since (#86).
     const maxAge = pdSpan(c.power_max_age);
     const readAt = maxAge != null ? pdReadAt(pst) : null;
-    const stale = !switchedOff && readAt != null && read >= threshold && now - readAt > maxAge;
+    const stale = !switchedOff && readAt != null && (read >= threshold || (read != null && (PD_WARM.has(kind) || PD_WATER.has(kind)))) && now - readAt > maxAge;
     const watts = stale ? null : read;
     const w = switchedOff ? 0 : watts;
     const midnight = new Date(now).setHours(0, 0, 0, 0);
@@ -339,7 +340,7 @@ export class PowerDeviceCard extends RcCard {
       const bake = pdBakePhase(series, current, Number(c.bake_power) > 0 ? Number(c.bake_power) : PD_BAKE_W, now, PD_BAKE_MIN * 60000, PD_BAKED_MS);
       return bake.done ? { state: "done", doneSince: bake.doneSince } : bake;
     }
-    if (PD_WARM.has(kind)) return this._warm({ state });
+    if (PD_WARM.has(kind)) return this._warm({ state, switchedOff });
     if (PD_WATER.has(kind)) return this._water({ state, current, last, w, threshold, switchedOff, points, offs, gaps, cycles, now });
     if (PD_BUILDING.has(kind)) return this._building({ state, w, standbyAt, switchedOff, series, now });
     if (PD_FESTIVE.has(kind)) return this._festive({ state, w, threshold, series, now, midnight, id });
@@ -450,7 +451,7 @@ export class PowerDeviceCard extends RcCard {
 
   // What a radiator adds: its thermostat heating or holding, the room's temperature and its target (from its own
   // sensor, or a thermostat / pilot wire entity shared with ha-heating-card), its order, and the window left open.
-  _warm({ state }) {
+  _warm({ state, switchedOff }) {
     const h = this._hass;
     const c = this._config;
     const num = (v) => (v === undefined || v === null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
@@ -472,7 +473,14 @@ export class PowerDeviceCard extends RcCard {
     const out = { cold: true, warm: true, cooling: heating, temp: t1, target, mode, phase: mode, min, alert, windowSince: win ? Date.parse(win.last_changed) : null };
     if (alert) out.state = "alert";
     else if (heating) out.state = "heating";
-    else if (state !== "offline") out.state = "holding";
+    else if (switchedOff) out.state = "idle";
+    else if (state !== "offline") {
+      out.state = "holding";
+      // Nothing drawn says that it does not heat, not that the room is warm: that takes its thermostat's word, or the
+      // room within a degree of its target.
+      const warm = t1 && target != null && t1.v >= target - (t1.unit === "°F" ? 2 : 1);
+      out.rest = mode === "off" || !(cl?.attributes.hvac_action === "idle" || warm);
+    }
     return out;
   }
 
@@ -673,7 +681,7 @@ export class PowerDeviceCard extends RcCard {
     if (m.charge && (m.state === "running" || m.state === "done")) return this._t(m.state === "running" ? "st_charging" : "st_charged");
     if (m.state === "cooling") return this._t("st_cooling");
     if (m.state === "heating") return this._t("st_heating");
-    if (m.state === "holding") return this._t(m.mode === "off" ? "pw_off" : "st_holding");
+    if (m.state === "holding") return this._t(m.mode === "off" ? "pw_off" : m.rest ? "st_rest" : "st_holding");
     if (m.cold && m.state === "standby") return this._t("st_resting");
     if (m.phase && !m.warm) return this._t(`st_${m.phase}`);
     return this._t(`st_${m.state}`);
@@ -681,6 +689,7 @@ export class PowerDeviceCard extends RcCard {
 
   // The card's colour level: a plug switched on with nothing drawn is "on" (green), not "idle" like a switched-off one.
   _lvl(m) {
+    if (m.state === "holding" && m.rest) return "idle";
     return m.state === "idle" && m.switchOn ? "on" : m.state;
   }
 
@@ -761,6 +770,7 @@ export class PowerDeviceCard extends RcCard {
     if (m.state === "cooling" && m.since) return this._t("running_for", { d: this._ran(m, now) });
     if (m.state === "heating" && m.since) return this._t("heating_for", { d: this._ran(m, now) });
     if (m.water && m.state === "idle" && m.offPeakEnded) return this._t("st_off_peak_ended");
+    if (m.state === "holding" && m.rest) return m.lastCycle ? this._t("off_heat_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_rest");
     if (m.state === "holding") return m.lastCycle ? this._t("hold_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_holding");
     if (m.cold && m.state === "standby") return m.lastCycle ? this._t("rest_for", { d: pdDur(now - m.lastCycle.end) }) : this._t("st_resting");
     if (m.phase && !m.warm) return this._t(`${m.phase}_for`, { d: pdDur(now - m.phaseSince) });

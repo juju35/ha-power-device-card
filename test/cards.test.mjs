@@ -983,13 +983,43 @@ test("radiator: heating or at temperature, never done; the room's temperature bi
   assert.match(html, /Duty cycle/);
   assert.match(html, /lvl-heating/);
   assert.match(html, /mdi:radiator/);
-  const hold = make("power-device-card", RADIATOR, radiatorHass({ watts: "0.4", on: false }));
+  const hold = make("power-device-card", { ...RADIATOR, climate: "climate.office" }, radiatorHass({ watts: "0.4", on: false }));
   await settle();
   hold._render();
   assert.equal(hold._items.state, "holding");
   assert.match(hold.shadowRoot.innerHTML, /<span class="bpt">At temperature<\/span>/);
   assert.match(hold.shadowRoot.innerHTML, /At temperature for 30 min/);
   assert.match(hold.shadowRoot.innerHTML, /lvl-holding/);
+});
+
+test("radiator: nothing drawn is at temperature only when its thermostat or the room says so (#86)", async () => {
+  const shown = async (config, opts = {}, extra = {}) => {
+    const card = make("power-device-card", { ...RADIATOR, ...config }, radiatorHass({ watts: "0", on: false, ...opts }, extra));
+    await settle();
+    card._render();
+    return card;
+  };
+  const words = (card) => card.shadowRoot.innerHTML.match(/<span class="bpt">([^<]*)</)[1];
+  const thermostat = (attributes) => ({ "climate.office": st("climate.office", "heat", attributes) });
+  const climate = "climate.office";
+  const rest = await shown({});
+  assert.equal(words(rest), "At rest");
+  assert.match(rest.shadowRoot.innerHTML, /Not heating for 30 min/);
+  assert.match(rest.shadowRoot.innerHTML, /lvl-idle/);
+  assert.equal(words(await shown({ temperature: "sensor.room_temp" })), "At rest", "a room's temperature alone has no target");
+  assert.equal(words(await shown({ climate: "select.office_pilot_wire" })), "At rest");
+  assert.equal(words(await shown({ climate }, {}, thermostat({ current_temperature: 15, temperature: 19 }))), "At rest");
+  assert.equal(words(await shown({ climate }, {}, thermostat({ temperature: 19 }))), "At rest");
+  assert.equal(words(await shown({ climate }, {}, thermostat({ current_temperature: 18.4, temperature: 19 }))), "At temperature");
+  assert.equal(words(await shown({ climate }, {}, thermostat({ hvac_action: "idle" }))), "At temperature");
+  assert.equal(words(await shown({ climate }, { hvac: "off" })), "Off");
+  // An old zero: its thermostat may have started again since
+  const old = await shown({ climate, power_max_age: 900 });
+  old._hass.states[FRYER.entity] = { ...old._hass.states[FRYER.entity], last_updated: new Date(Date.now() - 1200000).toISOString() };
+  old._sig = null;
+  old._render();
+  assert.equal(words(old), "Unknown");
+  assert.match(old.shadowRoot.innerHTML, /Last reading 20 min ago/);
 });
 
 test("radiator with its thermostat or pilot wire: target, order and its colour; window open; too cold", async () => {
