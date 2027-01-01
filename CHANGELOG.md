@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.20.0 - 2027-01-01
 
 ### Features
 - **Overview**: `power_button_mode` works there too. `confirm` asks before a tile's button, on the tile, and before turning everything off; `inform` tells what was sent. For the whole overview, or for one appliance in `entities`. Two taps still turn everything off without it (#86).
