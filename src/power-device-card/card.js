@@ -55,6 +55,22 @@ export class PowerDeviceCard extends RcCard {
     return this._fmt(v, v >= 100 ? 0 : v >= 10 ? 1 : 2);
   }
 
+  // What comes from an estimated energy (`est`), behind an "≈" (its no-break space tells it in _aboutHtml).
+  _about(est, text) {
+    return est ? `≈\u00a0${text}` : text;
+  }
+
+  // The same once escaped, its "≈" read and explained as "estimated".
+  _aboutHtml(text) {
+    const say = rcEsc(this._t("estimated"));
+    return rcEsc(text).replaceAll("≈\u00a0", () => `<span role="img" aria-label="${say}" title="${say}">≈</span>\u00a0`);
+  }
+
+  // "Today 0.42 kWh"
+  _todayText(kwh, est) {
+    return `${this._t("t_today")} ${this._about(est, `${this._kwh(kwh)} kWh`)}`;
+  }
+
   // The price sensor: `price_entity`, else a sensor id in `price`.
   _priceEntity() {
     const c = this._config;
@@ -198,7 +214,7 @@ export class PowerDeviceCard extends RcCard {
     const h = this._hass;
     const c = this._config;
     const id = this._entityId();
-    const e = rcMemo((this._memo ||= {}), "find", [id, c.switch, c.energy, h.entities, h.devices], () => pdFind(h, id, { switch: c.switch, energy: c.energy }));
+    const e = rcMemo((this._memo ||= {}), "find", [id, c.switch, c.energy, c.energy_daily, h.entities, h.devices], () => pdFind(h, id, { switch: c.switch, energy: c.energy, daily: c.energy_daily }));
     const pst = e.power ? h.states[e.power] : undefined;
     const sst = e.switch ? h.states[e.switch] : undefined;
     const est = e.energy ? h.states[e.energy] : undefined;
@@ -261,7 +277,11 @@ export class PowerDeviceCard extends RcCard {
     // A model that names the appliance better than its kind: a towel rail, not "Radiator"; a multicooker, not "Rice cooker"; an e-bike or an e-scooter, its model
     const kindName = this._t(PD_MODEL_LABELS.has(model) ? `m_${model}` : `k_${kind}`);
     const todays = a ? a.cycles.filter((x) => x.end > midnight) : [];
-    const energy = est && !rcUnavailable(est) && e.dailyEnergy ? pdKwh(est) : a ? a.today : null;
+    let energy = est && !rcUnavailable(est) && e.dailyEnergy ? pdKwh(est) : a ? a.today : null;
+    // `energy_daily: true` with no value to read: the power's own count, told as estimated — none when nothing of today
+    // was read.
+    const estimated = c.energy_daily === true && !(est && !rcUnavailable(est) && pdKwh(est) != null);
+    if (estimated) energy = series?.some((p, i) => !p.gap && p.t < now && (series[i + 1]?.t ?? now) > midnight) ? a.today : null;
     // An outbuilding's last seven days: the six before today and today.
     const before = PD_BUILDING.has(kind) ? this._week(e, midnight) : null;
     return {
@@ -290,6 +310,7 @@ export class PowerDeviceCard extends RcCard {
       cycles: todays.length,
       avg: todays.length ? todays.reduce((s, x) => s + x.end - x.start, 0) / todays.length : null,
       today: energy,
+      todayEst: estimated && energy != null,
       cost: this._cost(energy, series, midnight, now),
       week: before != null && energy != null ? before + energy : null,
       switchId: sst && !rcUnavailable(sst) ? e.switch : null,
@@ -1192,11 +1213,11 @@ export class PowerDeviceCard extends RcCard {
     const before = s.stats ? [...s.stats.entries()].filter(([t]) => t >= s.from && t < s.today).reduce((a, [, v]) => a + v.kwh, 0) : null;
     const kwh = before != null && m.today != null ? before + m.today : null;
     const price = this._unitPrice();
-    const total = kwh != null ? [`${this._kwh(kwh)} kWh`, price != null ? this._money(kwh * price) : null].filter(Boolean).join(" · ") : "";
+    const total = kwh != null ? [`${this._kwh(kwh)} kWh`, price != null ? this._money(kwh * price) : null].filter(Boolean).map((v) => this._about(m.todayEst, v)).join(" · ") : "";
     const label = `${this._t("t_season")} · ${day(s.from, short)} → ${day(s.to, short)}`;
     return `
       <div class="ss">
-        <div class="gh">${pdIcon(PD_SVG.tree)}<span>${rcEsc(label)}</span>${total ? `<span class="gt">${rcEsc(total)}</span>` : ""}</div>
+        <div class="gh">${pdIcon(PD_SVG.tree)}<span>${rcEsc(label)}</span>${total ? `<span class="gt">${this._aboutHtml(total)}</span>` : ""}</div>
         <div class="cal" role="img" aria-label="${rcEsc(label)}">${cells}</div>
       </div>`;
   }
@@ -1214,14 +1235,14 @@ export class PowerDeviceCard extends RcCard {
 
   // Three tiles: this cycle's (or the last one's) energy, today's energy, today's cost — or the cycles and the peak.
   _tileList(m) {
-    const kwh = (v) => (v != null ? [this._kwh(v), "kWh"] : null);
+    const kwh = (v, est) => (v != null ? [this._about(est, this._kwh(v)), "kWh"] : null);
     const all = {
       duty: ["cycle", "t_duty", m.duty != null ? [this._fmt(m.duty * 100, 0), "%"] : null],
       cycle: ["bolt", `t_${m.state === "running" || m.cooling ? "" : "last_"}${m.charge ? "charge" : "cycle"}`, m.cycle ? kwh(m.cycle.kwh) : m.lastCycle ? kwh(m.lastCycle.kwh) : null],
-      today: ["bars", "t_today", kwh(m.today)],
-      cost: ["cost", "t_cost", m.cost ? [m.cost, ""] : null],
+      today: ["bars", "t_today", kwh(m.today, m.todayEst)],
+      cost: ["cost", "t_cost", m.cost ? [this._about(m.todayEst, m.cost), ""] : null],
       peak: ["peak", "t_peak", m.peak ? rcWatts(m.peak, this._lang()).split(" ") : null],
-      week: ["bars", "t_week", kwh(m.week)],
+      week: ["bars", "t_week", kwh(m.week, m.todayEst)],
       lit: ["clock", "t_lit_today", m.litMs != null ? (m.litMs >= 60000 ? [pdDur(m.litMs), ""] : ["0", "min"]) : null],
     };
     if (m.state === "offline") return [];
@@ -1232,7 +1253,7 @@ export class PowerDeviceCard extends RcCard {
   }
 
   _tile([icon, label, [value, unit]]) {
-    return `<div class="xt"><span class="xh">${pdIcon(PD_SVG[icon])}<span class="xl">${rcEsc(this._t(label))}</span></span><span class="xv">${rcEsc(value)}${unit ? `<small>${rcEsc(unit)}</small>` : ""}</span></div>`;
+    return `<div class="xt"><span class="xh">${pdIcon(PD_SVG[icon])}<span class="xl">${rcEsc(this._t(label))}</span></span><span class="xv">${this._aboutHtml(value)}${unit ? `<small>${rcEsc(unit)}</small>` : ""}</span></div>`;
   }
 
   // The chips under the tiles: today's cycles, their average, the last one's end.

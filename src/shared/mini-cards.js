@@ -172,6 +172,7 @@ export const rcAdvanced = (i18n, lang, ...names) => [
 // (list defaults such as `exclude: []` are not shown in the form: an empty list is never written anyway).
 // `autos` maps an option to its default worked out from the config (`(hass, config) => value`): shown in the form
 // while unset, and kept out of the YAML when left at it.
+// `bools`: booleans found by the card while unset, shown as a choice (auto, true, false) and written as booleans.
 // Entity lists the form edits with an entity picker (ids only): an item written `{ entity, name, icon }` in YAML shows as its entity,
 // and gets its name and icon back when the form changes the list (ha-room-card#77).
 export const RC_ENTITY_LISTS = ["include"];
@@ -179,7 +180,7 @@ export const rcListIds = (list) => (Array.isArray(list) ? list.map((e) => (typeo
 export const rcListKeep = (ids, before) =>
   Array.isArray(ids) ? ids.map((id) => (Array.isArray(before) ? before.find((e) => typeof e === "object" && e?.entity === id) : undefined) ?? id) : ids;
 
-export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
+export const rcEditor = ({ card, helpers, schema, autos = {}, bools = [] }) => {
   const i18n = card.i18n;
   const defaults = { show_title: true, ...Object.fromEntries(Object.entries(card.defaults).filter(([, v]) => !Array.isArray(v))) };
   return class extends HTMLElement {
@@ -206,6 +207,7 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
         this._form.addEventListener("value-changed", (ev) => {
           const config = { ...ev.detail.value };
           for (const k of RC_ENTITY_LISTS) if (k in config) config[k] = rcListKeep(config[k], this._config[k]);
+          for (const k of bools) config[k] = { true: true, false: false }[config[k]];
           for (const k of Object.keys(config)) {
             const v = config[k];
             if (v === "" || v == null || (Array.isArray(v) && !v.length) || defaults[k] === v) delete config[k];
@@ -227,6 +229,7 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
         const data = { ...defaults, ...this._config };
         for (const k of RC_ENTITY_LISTS) if (k in data) data[k] = rcListIds(data[k]);
         for (const [k, auto] of Object.entries(autos)) data[k] ??= auto(h, this._config);
+        for (const k of bools) data[k] = typeof data[k] === "boolean" ? String(data[k]) : "auto";
         return data;
       });
       // The language's translations load on demand (scripts/i18n-split.mjs): the card is redrawn with the same config
