@@ -448,7 +448,7 @@ export const pdDevices = (hass) => {
 };
 
 // The power sensor, the switch and the energy sensor of a device, from its `entity` (the power sensor or the plug's
-// switch); `overrides` (`switch`, `energy`) win.
+// switch); `overrides` (`switch`, `energy`) win, `daily` telling whether the energy sensor is today's total (#86).
 export const pdFind = (hass, entity, overrides = {}) => {
   const device = entity && pdDeviceOf(hass, entity);
   // An outlet of a multi-outlet plug is its own child device since Home Assistant 2026.12 (Matter, ZHA, HomeKit,
@@ -467,7 +467,7 @@ export const pdFind = (hass, entity, overrides = {}) => {
     power: overrides.power || power,
     switch: overrides.switch || sw,
     energy: overrides.energy || energies.find(daily) || energies[0],
-    dailyEnergy: overrides.energy ? daily(overrides.energy) : !!energies.find(daily),
+    dailyEnergy: typeof overrides.daily === "boolean" ? overrides.daily : overrides.energy ? daily(overrides.energy) : !!energies.find(daily),
   };
 };
 

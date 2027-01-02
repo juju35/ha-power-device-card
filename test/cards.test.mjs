@@ -707,6 +707,108 @@ test("translations: every language has every key of English, with the same place
   assert.match(fr.shadowRoot.innerHTML, /En marche/);
 });
 
+// An estimated energy's "≈", read and explained.
+const EST = '<span role="img" aria-label="estimated" title="estimated">≈</span>\u00a0';
+
+test("energy_daily: the energy sensor declared today's total, or not, whatever its name (#86)", async (t) => {
+  pinAfternoon(t);
+  const shown = async (config, state, { entity = "sensor.washer_power", energy = "sensor.washer_energy", history = HISTORY, tag = "power-device-card" } = {}) => {
+    const hass = makeHass({ history });
+    if (state === null) delete hass.states[energy];
+    else if (state !== undefined) hass.states[energy].state = state;
+    const card = make(tag, { entity, price: 0.25, ...config }, hass);
+    await settle();
+    return [card._items, card.shadowRoot.innerHTML];
+  };
+  // Not set: told from the name, as before, the power's count never marked.
+  const [auto, autoHtml] = await shown({}, "3.5");
+  assert.ok(auto.today > 0.4 && auto.today < 1, String(auto.today));
+  assert.equal(auto.todayEst, false);
+  const [gone, goneHtml] = await shown({}, "unavailable", { entity: "sensor.fryer_power", energy: "sensor.fryer_energy_today" });
+  assert.ok(gone.today > 0.4);
+  assert.equal(gone.todayEst, false);
+  for (const html of [autoHtml, goneHtml]) assert.doesNotMatch(html, /≈/);
+
+  // true: its value, a real 0 included.
+  for (const energy of [undefined, "sensor.washer_energy"]) {
+    const [m, html] = await shown({ energy_daily: true, energy }, "3.5");
+    assert.deepEqual([m.today, m.todayEst], [3.5, false]);
+    assert.doesNotMatch(html, /≈/);
+  }
+  const [zero, zeroHtml] = await shown({ energy_daily: true }, "0");
+  assert.deepEqual([zero.today, zero.todayEst], [0, false]);
+  assert.match(zeroHtml, /<span class="xv">0\.00<small>kWh/);
+  assert.match(zeroHtml, /€0\.00/);
+
+  // true with no value: the power's count, marked with its cost.
+  for (const state of ["unavailable", "unknown", "", null]) {
+    const [m, html] = await shown({ energy_daily: true, energy: "sensor.washer_energy" }, state);
+    assert.deepEqual([m.today, m.todayEst], [auto.today, true], String(state));
+    assert.ok(html.includes(`<span class="xv">${EST}0.`), String(state));
+    assert.ok(html.includes(`<span class="xv">${EST}€0.`), String(state));
+  }
+  // Nothing read today: no energy, never 0.
+  for (const history of [[], [[-1440, "unavailable"]]]) {
+    const [m, html] = await shown({ energy_daily: true }, "unavailable", { history });
+    assert.deepEqual([m.today, m.todayEst, m.cost], [null, false, null]);
+    assert.doesNotMatch(html, /≈/);
+  }
+
+  // An outbuilding's week counts it: marked too.
+  const shed = makeHass({ history: HISTORY, stats: { "sensor.washer_energy": [{ change: 5 }] } });
+  shed.states["sensor.washer_energy"].state = "unavailable";
+  const week = make("power-device-card", { entity: "sensor.washer_power", kind: "outbuilding", energy_daily: true }, shed);
+  await settle();
+  assert.ok(week.shadowRoot.innerHTML.includes(`<span class="xv">${EST}5.`));
+
+  // false: a sensor named "today" is not read.
+  const [no, noHtml] = await shown({ energy_daily: false }, "0.42", { entity: "sensor.fryer_power", energy: "sensor.fryer_energy_today" });
+  assert.equal(no.today, gone.today);
+  assert.equal(no.todayEst, false);
+  assert.doesNotMatch(noHtml, /≈/);
+});
+
+test("energy_daily: the mini card marks an estimated energy, with and without its banner (#86)", async (t) => {
+  pinAfternoon(t);
+  for (const config of [{}, { show_controls: false }, { illustration: false }]) {
+    const hass = makeHass({ history: HISTORY });
+    const card = make("power-device-mini-card", { ...FRYER, energy_daily: true, ...config }, hass);
+    await settle();
+    assert.match(card.shadowRoot.innerHTML, /Today 0\.42 kWh/);
+    assert.doesNotMatch(card.shadowRoot.innerHTML, /≈/);
+    card.hass = { ...hass, states: { ...hass.states, "sensor.fryer_energy_today": { ...hass.states["sensor.fryer_energy_today"], state: "unavailable" } } };
+    assert.ok(card.shadowRoot.innerHTML.includes(`Today ${EST}0.`), JSON.stringify(config));
+  }
+  const fr = make("power-device-mini-card", { ...FRYER, energy_daily: true, energy: "sensor.none", language: "fr" }, makeHass({ history: HISTORY }));
+  await settle();
+  assert.match(fr.shadowRoot.innerHTML, /aria-label="estimé"/);
+});
+
+test("energy_daily in the editors: automatic while unset, written as a boolean", () => {
+  for (const tag of ["power-device-card", "power-device-mini-card"]) {
+    const ed = new (pd.customElements.get(`${tag}-editor`))();
+    ed.appendChild = () => {};
+    ed.setConfig({ type: `custom:${tag}`, ...FRYER });
+    ed.hass = makeHass();
+    let out;
+    ed.dispatchEvent = (e) => (out = json(e.detail.config));
+    const pick = (energy_daily) => {
+      ed._form.listeners["value-changed"]({ detail: { value: { ...ed._form.data, energy_daily } } });
+      return out.energy_daily;
+    };
+    assert.equal(ed._form.data.energy_daily, "auto");
+    assert.equal(pick("true"), true);
+    assert.equal(pick("false"), false);
+    assert.equal(pick("auto"), undefined);
+    assert.ok(!("energy_daily" in out));
+    for (const v of [true, false]) {
+      ed.setConfig({ type: `custom:${tag}`, ...FRYER, energy_daily: v });
+      assert.equal(ed._form.data.energy_daily, String(v));
+      assert.equal(pick(ed._form.data.energy_daily), v, "kept when another option changes");
+    }
+  }
+});
+
 test("editors: defaults stay out of the YAML, every field has a label", () => {
   const flat = (schema) => schema.flatMap((f) => (f.schema ? flat(f.schema) : [f]));
   for (const tag of ["power-device-card", "power-device-mini-card"]) {

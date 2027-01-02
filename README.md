@@ -307,7 +307,8 @@ entities:
 | `switch` | string | the plug's | The switch that turns the appliance on and off |
 | `timer` | entity | | Both: a `timer` entity — its countdown around the power button, set from the card (see [Auto-off timer](#auto-off-timer)) |
 | `timer_presets` | list | `[15, 30, 60, 120]` | YAML: the timer popup's presets, in minutes (up to 6) |
-| `energy` | string | the device's | An energy sensor; a daily one (*today*, *jour*, *heute*…) gives today's energy, else it is worked out from the power |
+| `energy` | string | the device's | An energy sensor; a daily one (*today*, *jour*, *heute*…) gives today's energy, else it is worked out from the power (see `energy_daily`) |
+| `energy_daily` | boolean | — (from the sensor's name) | Both, and an item of the overview's `entities`: whether the energy sensor is already today's total. `true`: it is, whatever its name — its 0 stays 0 kWh, and while it has no value, today's energy is worked out from the power's history and marked as estimated (≈), with the cost and the totals it counts in. `false`: it is not, today's energy is always worked out from the power |
 | `threshold` | number | `10` (`1` for a network switch, `3` for a tree, `40` for a dehumidifier) | Watts at or above which the appliance runs (a tree is lit, a dehumidifier dries) |
 | `standby` | number | `1` | Watts at or above which it is on standby (below `threshold`) |
 | `cycle_gap` | number | by kind | YAML: minutes under the threshold that do not end a cycle |
@@ -351,7 +352,7 @@ The options of the overview (`both` above is the full card and the mini card; an
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `area` | string | the whole home | The room whose smart plugs are shown |
-| `entities` | list | the smart plugs found | The appliances shown, by their power sensor or their switch. An item is an entity id, or an object with `entity` and its options: `name`, `kind`, `model`, `hidden: true` (kept in the list, not shown), `always_on: true` (never turned off with the others), `threshold`, `price`… |
+| `entities` | list | the smart plugs found | The appliances shown, by their power sensor or their switch. An item is an entity id, or an object with `entity` and its options: `name`, `kind`, `model`, `hidden: true` (kept in the list, not shown), `always_on: true` (never turned off with the others), `threshold`, `price`, `energy_daily`… |
 | `exclude` | list | | Appliances left out of the ones found (YAML only) |
 | `title` | string | the room's name | Card title |
 | `sort` | string | `power`, or `config` with `entities` | `power` (what draws the most first), `config` (the order of the list), `name` or `state` (what is running first). The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |

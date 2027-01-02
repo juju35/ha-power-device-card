@@ -20,6 +20,8 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   { name: "image", selector: { text: {} } },
   { name: "switch", selector: { entity: { domain: ["switch", "input_boolean"] } } },
   { name: "energy", selector: { entity: { domain: "sensor", device_class: "energy" } } },
+  // Told from the sensor's name unless set: true or false (rcEditor's `bools`).
+  { name: "energy_daily", selector: { select: { mode: "dropdown", options: [["auto", "ed_auto"], ["true", "energy_daily_true"], ["false", "energy_daily_false"]].map(([value, key]) => ({ value, label: rcT(PD_I18N, lang, key) })) } } },
   { name: "timer", selector: { entity: { domain: "timer" } } },
   { name: "threshold", selector: { number: { min: 0, max: 5000, step: 1, mode: "box", unit_of_measurement: "W" } } },
   { name: "standby", selector: { number: { min: 0, max: 500, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
@@ -61,11 +63,12 @@ export const pdSchema = (booleans) => (lang, _hass, config) => [
   ...rcAdvanced(PD_I18N, lang, "language"),
 ];
 
-export const PD_HELPERS = ["entity", "title", "switch", "energy", "timer", "model", "image", "threshold", "standby", "power_max_age", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "off_peak", "no_heat_alert", "cook_power", "bake_power", "zones", "max_power", "humidity", "target_humidity", "zoom", "language", "active_color"];
+export const PD_HELPERS = ["entity", "title", "switch", "energy", "energy_daily", "timer", "model", "image", "threshold", "standby", "power_max_age", "price", "price_entity", "temperature", "freezer_temperature", "max_temp", "alert_when_off", "door", "climate", "window", "min_temp", "quiet_hours", "always_on", "off_peak", "no_heat_alert", "cook_power", "bake_power", "zones", "max_power", "humidity", "target_humidity", "zoom", "language", "active_color"];
 
 export const PowerDeviceCardEditor = rcEditor({
   card: PowerDeviceCard,
   helpers: PD_HELPERS,
+  bools: ["energy_daily"],
   schema: pdSchema(["show_title", "illustration", "show_graph", "animations", "show_controls"]),
 });
 

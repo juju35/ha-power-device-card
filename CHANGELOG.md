@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.0 - 2027-01-02
+
+### Features
+- **`energy_daily`** on the card, the mini card and each appliance of the overview: `true` says the energy sensor is already today's total, whatever its name. Its 0 stays 0 kWh, and while it has no value, today's energy is worked out from the power and marked as estimated (≈), with its cost and the overview's total. `false` says it is not. Not set, it is told from the sensor's name as before (#86).
+
 ## 1.21.0 - 2027-01-01
 
 ### Features

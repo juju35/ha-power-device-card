@@ -25,9 +25,9 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     const night = banner && this._night();
     const minute = Math.floor(Date.now() / 60000);
     const popup = this._pwPopup(m);
-    if (!this._changed(["mini", popup, m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.rest, m.alert, m.phase, m.model, m.temp?.v, m.target, m.humid?.v, m.rhTarget, m.watts, m.today, m.kind, m.name, m.sub, m.switchId, m.switchOn, banner, night, this._config.image, this._dark(), minute])) return;
+    if (!this._changed(["mini", popup, m.timer?.state, m.timer && Math.ceil((m.timer.left || 0) / 60000), m.state, m.rest, m.alert, m.phase, m.model, m.temp?.v, m.target, m.humid?.v, m.rhTarget, m.watts, m.today, m.todayEst, m.kind, m.name, m.sub, m.switchId, m.switchOn, banner, night, this._config.image, this._dark(), minute])) return;
     this._holdHeight();
-    const chip = (text, dim) => `<button class="r pill${dim ? " dim" : ""}" data-id="${rcEsc(m.id || "")}" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></button>`;
+    const chip = (text, dim) => `<button class="r pill${dim ? " dim" : ""}" data-id="${rcEsc(m.id || "")}" title="${rcEsc(text)}"><span>${this._aboutHtml(text)}</span></button>`;
     // A dehumidifier's room humidity and its target (68 % → 55 %), like a fridge's temperature.
     const power = m.humid
       ? `${this._rh(m.humid.v, m.humid.unit)} ${this._t("to_target", { t: this._rh(m.rhTarget, m.humid.unit) })}`
@@ -40,7 +40,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
     const line = ["running", "done", "cooling", "heating", "holding", "alert"].includes(m.state) || m.cold || m.dry || counting ? this._line(m) : null;
     // An outbuilding's temperature, beside what it draws.
     const inside = m.building && m.temp ? `${this._fmt(m.temp.v, m.temp.v % 1 ? 1 : 0)} ${m.temp.unit}` : null;
-    const today = m.today != null ? `${this._t("t_today")} ${this._kwh(m.today)} kWh` : null;
+    const today = m.today != null ? this._todayText(m.today, m.todayEst) : null;
     // A radiator's target with no room temperature to show it beside.
     const aim = m.target != null && !m.temp ? this._t("to_target", { t: `${this._fmt(m.target, m.target % 1 ? 1 : 0)}°` }) : null;
     const rest = [power, inside, aim, line, today].filter(Boolean);
@@ -54,7 +54,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
       // With the plug's power button: the banner keeps the title and the status pill, the readings go to two lines under it (the figures and the state's line, then today's energy)
       // with the button at the right, like the other mini cards (climate-air, smart-appliance). Without it: the banner
       // alone, the readings as chips on its wall.
-      const ln = (icon, parts) => (parts.length ? `<div class="ml"><ha-icon icon="${icon}"></ha-icon><span>${rcEsc(parts.join(" · "))}</span></div>` : "");
+      const ln = (icon, parts) => (parts.length ? `<div class="ml"><ha-icon icon="${icon}"></ha-icon><span>${this._aboutHtml(parts.join(" · "))}</span></div>` : "");
       const figure = m.humid ? "mdi:water-percent" : m.temp && !m.building ? "mdi:thermometer" : "mdi:flash-outline";
       const body = act
         ? `<div class="mbody"><div class="mlines">${ln(lead ? figure : inside ? "mdi:thermometer" : aim ? "mdi:thermostat" : "mdi:clock-outline", shown)}${ln("mdi:calendar-today-outline", [today].filter(Boolean))}</div>${act}</div>`
@@ -107,6 +107,7 @@ export class PowerDeviceMiniCard extends rcMini(PowerDeviceCard, "power-device-m
 export const PowerDeviceMiniCardEditor = rcEditor({
   card: PowerDeviceMiniCard,
   helpers: PD_HELPERS,
+  bools: ["energy_daily"],
   schema: pdSchema(["show_title", "illustration", "show_graph", "animations", "show_controls", "zoom"]),
 });
 

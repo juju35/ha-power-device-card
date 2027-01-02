@@ -168,6 +168,33 @@ test("a single appliance is its own card, unfolded with its own options", () => 
   assert.match(html(make({ area: "laundry" })), /No power sensor found/);
 });
 
+test("energy_daily: per appliance, its estimate marks its line and the total, and reaches its full card (#86)", async (t) => {
+  const afternoon = new Date().setHours(14, 0, 0, 0);
+  const real = [Date.now, pd.Date.now];
+  Date.now = pd.Date.now = () => afternoon;
+  t.after(() => ([Date.now, pd.Date.now] = real));
+  const EST = 'Today <span role="img" aria-label="estimated" title="estimated">≈</span>\u00a0';
+  const show = async (entities, energy, config = {}) => {
+    const hass = { ...makeHass({ history: [[-1440, 100]] }) };
+    hass.states["sensor.fryer_energy_today"].state = energy;
+    const card = make({ entities, ...config }, hass);
+    await new Promise((r) => setTimeout(r, 0));
+    return card;
+  };
+  const fryer = { entity: "sensor.fryer_power", energy_daily: true };
+  for (const illustration of [true, false]) {
+    for (const entities of [[fryer], [fryer, "sensor.washer_power"]]) {
+      const card = await show(entities, "unavailable", { illustration });
+      assert.ok(html(card).includes(EST), `${illustration} ${entities.length}`);
+      assert.doesNotMatch(html(await show(entities, "0", { illustration })), /≈/);
+      assert.doesNotMatch(html(await show(["sensor.fryer_power", ...entities.slice(1)], "unavailable", { illustration })), /≈/);
+    }
+  }
+  const card = await show([fryer, "sensor.washer_power"], "0");
+  assert.deepEqual(json(card._items.map((x) => [x.m.today === 0, x.m.todayEst])), [[true, false], [false, false]]);
+  assert.equal(card._full(card._items[0])[1].energy_daily, true);
+});
+
 // ── In a page ──
 let harness;
 try {

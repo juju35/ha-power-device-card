@@ -123,7 +123,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
       x.share = total ? x.watts / total : 0;
       x.art = `<span class="ovpic">${x.pic}</span>`;
       x.button = this._button(x);
-      x.sig = [x.name, x.area?.name, x.state, x.label, x.tone, x.pic, Math.round(x.share * 100), Math.round(x.watts), x.m.today == null ? null : this._kwh(x.m.today), x.m.switchOn, x.m.switchId];
+      x.sig = [x.name, x.area?.name, x.state, x.label, x.tone, x.pic, Math.round(x.share * 100), Math.round(x.watts), x.m.today == null ? null : this._todayText(x.m.today, x.m.todayEst), x.m.switchOn, x.m.switchId];
     }
     return items;
   }
@@ -166,7 +166,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
     const watts = items.reduce((s, x) => s + x.watts, 0);
     const measured = items.some((x) => !x.m.bare);
     const known = items.filter((x) => x.m.today != null);
-    const today = known.length ? `${this._t("t_today")} ${this._kwh(known.reduce((s, x) => s + x.m.today, 0))} kWh` : "";
+    const today = known.length ? this._todayText(known.reduce((s, x) => s + x.m.today, 0), known.some((x) => x.m.todayEst)) : "";
     const one = items.length === 1 && items[0];
     // A list of one: its state and its name, its button being on its tile
     const sub = [one && one.name, !one && measured && pdPower(watts, this._lang()), today].filter(Boolean).join(" · ");
@@ -180,7 +180,7 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
 
   // The illustrated header, or the plain one, with its button.
   _top(m, sub, status, button = "") {
-    const line = sub ? `<div class="subt">${rcEsc(sub)}</div>` : "";
+    const line = sub ? `<div class="subt">${this._aboutHtml(sub)}</div>` : "";
     if (this._config.illustration !== false) return this._banner(m, line, this._night(), status).replace('<div class="ground">', () => `${button}<div class="ground">`);
     return `<div class="head"><div class="badge"><ha-icon icon="${this._icon(m)}"></ha-icon></div>
       <div class="tt"><div class="trow"><div class="title">${rcEsc(m.name)}</div>${status ? `<span class="pill" title="${rcEsc(status)}" aria-label="${rcEsc(status)}"><span class="pt">${rcEsc(status)}</span></span>` : ""}</div>${line}</div>${button}</div>`;
@@ -193,13 +193,13 @@ export class PowerDeviceOverviewCard extends rcOverview(PowerDeviceCard) {
   // One appliance: its own header, with its plug's button.
   _single(x) {
     const m = { ...x.m, name: x.conf.name || x.m.name, sub: "" };
-    const today = m.today != null ? `${this._t("t_today")} ${this._kwh(m.today)} kWh` : "";
+    const today = m.today != null ? this._todayText(m.today, m.todayEst) : "";
     const sub = [x.area?.name, today].filter(Boolean).join(" · ");
     const hit = `<button class="hit" data-k="o-${rcEsc(x.id)}" aria-expanded="${this._opened === x.id}" aria-label="${rcEsc(`${x.name} · ${x.state}`)}"></button>`;
     const wrap = (html) => `<div class="lone" data-id="${rcEsc(x.id)}" style="--t:${rcEsc(x.tone)}">${html}</div>`;
     if (this._config.illustration !== false) return wrap(this._top(m, sub, x.label, hit + this._button(x, "ovall")));
     const pill = `<span class="pill" title="${rcEsc(x.state)}" aria-label="${rcEsc(x.state)}"><span class="pt">${rcEsc(x.state)}</span></span>`;
-    return wrap(`${hit}<div class="ovr">${x.art}<span class="ovx"><span class="trow"><span class="title">${rcEsc(x.name)}</span>${pill}</span>${sub ? `<span class="subt">${rcEsc(sub)}</span>` : ""}</span>${this._button(x)}</div>`);
+    return wrap(`${hit}<div class="ovr">${x.art}<span class="ovx"><span class="trow"><span class="title">${rcEsc(x.name)}</span>${pill}</span>${sub ? `<span class="subt">${this._aboutHtml(sub)}</span>` : ""}</span>${this._button(x)}</div>`);
   }
 
   // The question of a tile's button or of the header's, or what was just sent. It goes once answered otherwise: the plug
